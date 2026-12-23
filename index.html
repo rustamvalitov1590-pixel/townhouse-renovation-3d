@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таунхаус 161 м² · Паспорт ремонта и 3D-электрика</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f4ef;
+      --content: #efeae1;
+      --card: #ffffff;
+      --border: #ddd5c7;
+      --foreground: #1e2329;
+      --muted-foreground: #626b75;
+      --primary: #8c5e3c;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --warning: #d97706;
+    }
+    html.dark {
+      --background: #11141c;
+      --content: #191e2a;
+      --card: #1f2636;
+      --border: #2e374d;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #d49a6a;
+      --primary-foreground: #11141c;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem("site_theme_mode");
+      const isDark = saved ? saved === "dark" : false;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+    })();
+    function toggleSiteTheme() {
+      const nextDark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", nextDark);
+      document.documentElement.classList.toggle("light", !nextDark);
+      localStorage.setItem("site_theme_mode", nextDark ? "dark" : "light");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = nextDark ? "☀ Светлая" : "☾ Тёмная";
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
+    });
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <div class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="/" class="font-bold text-sm tracking-tight mr-2 whitespace-nowrap">Таунхаус 161 м²</a>
+        <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">Главная</a>
+        <a href="/passport" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">Паспорт ремонта</a>
+        <a href="/3d" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">3D Электрика и свет</a>
+        <a href="/startup" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">Концепция стартапа</a>
+      </div>
+      <button id="themeToggleBtn" onclick="toggleSiteTheme()" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-85">
+        ☾ Тёмная
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-10 space-y-8">
+    <!-- Hero -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Warm Contemporary / Japandi</span>
+          <span class="px-3 py-1 rounded-full text-xs border border-[var(--border)] text-[var(--muted-foreground)]">2 этажа · 161.0 м² · Отзеркаленный техпаспорт</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+          Интерактивный дизайн-проект и 3D-проверка ремонта дома
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
+          Единый портал для семьи, электрика и прораба без регистрации: отзеркаленная планировка БТИ, 3D-проверка всех 77 розеток, светильников (2700K–4000K) и датчиков протечки, аудит ошибок, смета в ₸ и трекер 18 рабочих чертежей.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a href="/3d" class="px-5 py-3 rounded-xl text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+            Открыть 3D-модель электрики →
+          </a>
+          <a href="/passport" class="px-5 py-3 rounded-xl text-sm font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+            Открыть Паспорт ремонта →
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <a href="/passport" class="group rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--content)]">
+          <img src="/assets/render_f1.jpg" alt="3D-план 1 этажа" class="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.03] transition" />
+          <div class="p-2.5 text-xs font-semibold flex justify-between">
+            <span>1 этаж · 80.6 м²</span>
+            <span class="text-[var(--muted-foreground)] font-mono">h=3.00</span>
+          </div>
+        </a>
+        <a href="/passport" class="group rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--content)]">
+          <img src="/assets/render_f2.jpg" alt="3D-план 2 этажа" class="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.03] transition" />
+          <div class="p-2.5 text-xs font-semibold flex justify-between">
+            <span>2 этаж · 80.4 м²</span>
+            <span class="text-[var(--muted-foreground)] font-mono">h=3.05</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Key Metrics -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Общая площадь</div>
+        <div class="text-2xl font-bold font-mono mt-1">161.0 м²</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">12 помещений · 2 этажа</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Точек в 3D-инспекторе</div>
+        <div class="text-2xl font-bold font-mono mt-1">77 шт.</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Розетки, свет, 4 AC, датчики</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Групп освещения</div>
+        <div class="text-2xl font-bold font-mono mt-1">19 гр.</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">2700K / 3000K / 3500K / 4000K</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Рабочий проект</div>
+        <div class="text-2xl font-bold font-mono mt-1">18 листов</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Трекер + смета в ₸</div>
+      </div>
+    </section>
+
+    <!-- 3 Modules -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a href="/3d" class="bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-5 space-y-2.5 transition block">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Модуль 1</span>
+        <h2 class="text-lg font-bold">3D-проверка электрики и света</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Вращайте оба этажа, включайте «Вечер» и «Рентген» (видно смещение ТВ 1 и ТВ 2 на 180 мм), кликайте по любой розетке для лазерного замера высоты H в миллиметрах и проверяйте датчики протечки и газа.
+        </p>
+        <div class="text-xs font-semibold text-[var(--primary)] pt-1">Открыть 3D-сцену →</div>
+      </a>
+
+      <a href="/passport" class="bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-5 space-y-2.5 transition block">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">Модуль 2</span>
+        <h2 class="text-lg font-bold">Паспорт ремонта, аудит и смета</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Кликабельный отзеркаленный план дома, сравнение слоёв и техпаспорта, 8 критических проверок до штробления, калькулятор материалов в ₸, сравнение «Оптимальный vs Премиум ChatGPT» и трекер 18 чертежей.
+        </p>
+        <div class="text-xs font-semibold text-[var(--primary)] pt-1">Открыть Паспорт (5 вкладок) →</div>
+      </a>
+
+      <a href="/startup" class="bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-2xl p-5 space-y-2.5 transition block">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">Модуль 3</span>
+        <h2 class="text-lg font-bold">Концепция стартапа и MVP-план</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Как упаковать этот инструмент в продукт «Мост между ИИ-картинкой и реальным ремонтом»: ров в эпоху ИИ, монетизация B2C/B2B в Казахстане (₸) и пошаговый план запуска за 4 недели.
+        </p>
+        <div class="text-xs font-semibold text-[var(--primary)] pt-1">Читать стратегию →</div>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

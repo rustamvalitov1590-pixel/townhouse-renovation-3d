@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Стартап-концепция · Мост между ИИ-дизайном и ремонтом</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f4ef;
+      --content: #efeae1;
+      --card: #ffffff;
+      --border: #ddd5c7;
+      --foreground: #1e2329;
+      --muted-foreground: #626b75;
+      --primary: #8c5e3c;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --warning: #d97706;
+    }
+    html.dark {
+      --background: #11141c;
+      --content: #191e2a;
+      --card: #1f2636;
+      --border: #2e374d;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #d49a6a;
+      --primary-foreground: #11141c;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem("site_theme_mode");
+      const isDark = saved ? saved === "dark" : false;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+    })();
+    function toggleSiteTheme() {
+      const nextDark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", nextDark);
+      document.documentElement.classList.toggle("light", !nextDark);
+      localStorage.setItem("site_theme_mode", nextDark ? "dark" : "light");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = nextDark ? "☀ Светлая" : "☾ Тёмная";
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
+    });
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <div class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="/" class="font-bold text-sm tracking-tight mr-2 whitespace-nowrap">Таунхаус 161 м²</a>
+        <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">Главная</a>
+        <a href="/passport" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">Паспорт ремонта</a>
+        <a href="/3d" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] whitespace-nowrap transition">3D Электрика и свет</a>
+        <a href="/startup" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">Концепция стартапа</a>
+      </div>
+      <button id="themeToggleBtn" onclick="toggleSiteTheme()" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-85">
+        ☾ Тёмная
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 sm:p-7 space-y-3">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Startup Blueprint · AI-Era Moat</span>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Мост между ИИ-дизайном и реальным ремонтом</h1>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Когда Gemini и ChatGPT рисуют рендеры и концепции за 30 секунд бесплатно, настоящие деньги переходят в <strong>инженерную верификацию, 3D-контроль коллизий и честную смету под локальный рынок</strong>.
+      </p>
+    </header>
+
+    <!-- Pipeline Visual -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <h2 class="text-base sm:text-lg font-bold">1. Пайплайн продукта</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="font-mono font-bold text-[var(--primary)]">01 · Вход</div>
+          <div class="font-semibold mt-1">Сырые исходники</div>
+          <p class="text-[var(--muted-foreground)] mt-1">Фото техпаспорта БТИ (даже зеркального), PDF электрики, рендеры ИИ.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="font-mono font-bold text-[var(--primary)]">02 · Геометрия</div>
+          <div class="font-semibold mt-1">Авто-зеркало и м²</div>
+          <p class="text-[var(--muted-foreground)] mt-1">Реальные стены, высоты потолков, площади пола и стен нетто.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="font-mono font-bold text-[var(--primary)]">03 · Аудит</div>
+          <div class="font-semibold mt-1">Поиск косяков ИИ</div>
+          <p class="text-[var(--muted-foreground)] mt-1">Розетки за техникой, забытые кондиционеры, датчики протечки и газа.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="font-mono font-bold text-[var(--primary)]">04 · 3D + Смета</div>
+          <div class="font-semibold mt-1">Проверка до штроб</div>
+          <p class="text-[var(--muted-foreground)] mt-1">3D-лазер высот H, режим Рентген, Кельвины света и микс бюджета в ₸.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="font-mono font-bold text-[var(--primary)]">05 · Выход</div>
+          <div class="font-semibold mt-1">Ссылка для всех</div>
+          <p class="text-[var(--muted-foreground)] mt-1">Семья согласует с телефона, прораб печатает чистый техлист в PDF.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monetization -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-mono text-[var(--primary)] font-bold">B2C · ВЛАДЕЛЬЦЫ</div>
+        <div class="text-lg font-bold">14 900 – 39 900 ₸</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Разовый платёж за объект. В 50 раз дешевле полного дизайн-проекта, а экономит от 1 до 5 млн ₸ на ошибках электрики и выборе отделки.
+        </p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-mono text-[var(--primary)] font-bold">B2B · ПРОРАБЫ И СТУДИИ</div>
+        <div class="text-lg font-bold">29 000 – 79 000 ₸ / мес</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Инструмент быстрого согласования с клиентом в 3D, чтобы навсегда убрать споры «я думал, розетка будет выше» и бесплатные переделки.
+        </p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-mono text-[var(--primary)] font-bold">ПАРТНЁРКА · МАТЕРИАЛЫ</div>
+        <div class="text-lg font-bold">3–7% комиссия</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Прямые заявки на расчёт SPC, керамогранита, систем защиты от протечек, кондиционеров и встроенных кухонь по уже готовой ведомости.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4-week MVP Roadmap -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+      <h2 class="text-base sm:text-lg font-bold">2. План запуска MVP за 4 недели</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-medium">Этап</th>
+              <th class="py-2 pr-3 font-medium">Фокус</th>
+              <th class="py-2 pr-3 font-medium">Действия</th>
+              <th class="py-2 font-medium">Метрика успеха</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-3 font-mono font-semibold whitespace-nowrap">Неделя 1</td>
+              <td class="py-2.5 pr-3 font-semibold">Dogfooding (дом родителей)</td>
+              <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">Обкатать 3D и Паспорт с родителями и электриком, закрыть недостающие 7 листов.</td>
+              <td class="py-2.5">Мастер реально работает по техлисту и 3D.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-mono font-semibold whitespace-nowrap">Неделя 2</td>
+              <td class="py-2.5 pr-3 font-semibold">Консьерж-MVP на соседях</td>
+              <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">В чате посёлка у всех та же или зеркальная планировка — предложить 5 соседям 3D-паспорт за 19 900 ₸.</td>
+              <td class="py-2.5">3+ реальные оплаты и живые отзывы.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-mono font-semibold whitespace-nowrap">Неделя 3</td>
+              <td class="py-2.5 pr-3 font-semibold">Генератор объектов</td>
+              <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">Загрузка фото БТИ/PDF → JSON-сцена с проверкой оператора за 15 мин + облачное сохранение правок.</td>
+              <td class="py-2.5">Сборка нового объекта ≤ 20 минут.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-mono font-semibold whitespace-nowrap">Неделя 4</td>
+              <td class="py-2.5 pr-3 font-semibold">Контент и B2B-бригады</td>
+              <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">Reels «5 косяков ИИ в ремонте, которые мы поймали в 3D» + партнёрство с 3–5 бригадами.</td>
+              <td class="py-2.5">20+ клиентов и первые B2B-подписки.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
