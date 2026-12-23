@@ -44,12 +44,15 @@
     .mirror-x { transform: scaleX(-1); }
     canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
-    /* Print mode: hide wizard chrome, print ONLY the clean Design Project Album */
+    /* Print mode: hide wizard chrome, print ONLY the 10-sheet A3 landscape RP album */
+    @page { size: A3 landscape; margin: 8mm; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #111827 !important; }
+      body { background: #ffffff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
       #step-6 { display: block !important; }
-      .print-only-album { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .print-only-album { border: none !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
+      .rp-sheet { box-shadow: none !important; border-radius: 0 !important; min-height: 92vh; }
       .print-break { page-break-before: always; break-before: page; }
       .print-avoid { break-inside: avoid; }
     }
@@ -509,17 +512,17 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 6: EXPORT COMPLETE DESIGN PROJECT ==================== -->
+    <!-- ==================== STEP 6: EXPORT COMPLETE DESIGN PROJECT (10-SHEET RP ALBUM) ==================== -->
     <section id="step-6" class="step-section hidden space-y-4">
       <div class="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 6 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Готовый дизайн-проект дома со всеми спецификациями</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Ниже собран чистый альбом проекта — выгрузите его в PDF для печати, Excel/CSV для закупок или автономный HTML для прораба.</p>
+          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 6 ИЗ 6 · РАБОЧИЙ ПРОЕКТ (СТАДИЯ РП · ФОРМАТ А3)</div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Готовый альбом чертежей и спецификаций</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">10 векторных листов формата А3 (обмер/мебель, полы, свет, разводка выключателей, розетки/ТВ/AC, радиаторы/вода/канализация и смета) со штампом РП.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="window.print()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-            Скачать / Печать PDF
+          <button onclick="printAllSheets()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
+            Печать / PDF Альбома А3
           </button>
           <button onclick="exportAllCsv()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
             Excel / CSV
@@ -530,12 +533,15 @@
         </div>
       </div>
 
-      <!-- PRINTABLE FULL DESIGN PROJECT ALBUM -->
-      <article id="projectAlbum" class="print-only-album bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-8 space-y-8"></article>
+      <!-- 10-Sheet Navigation Bar -->
+      <div id="rpSheetFilterBar" class="no-print flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- PRINTABLE 10-SHEET A3 ARCHITECTURAL ALBUM -->
+      <article id="projectAlbum" class="print-only-album space-y-6"></article>
 
       <div class="no-print flex items-center justify-between pt-2">
         <button onclick="goStep(5)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Вернуться в 3D-электрику</button>
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Печать / Сохранить в PDF</button>
+        <button onclick="printAllSheets()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Печать / Сохранить Альбом А3 в PDF</button>
       </div>
     </section>
 
@@ -1856,165 +1862,19 @@
       document.getElementById("addPtRoom").innerHTML = state.rooms.map(r => `<option value="${r.name}">${r.floor} эт. · ${r.name}</option>`).join("");
     }
 
-    // ==================== STEP 6: FULL DESIGN PROJECT EXPORT ====================
+    // ==================== STEP 6: 10-SHEET A3 WORKING DESIGN PROJECT (RP) ====================
     function renderStep6() {
-      const city = getCity(), style = getStyle(), tier = getTier();
-      const totalArea = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
-      const budgetRows = computeBudgetRows().filter(r => r.enabled);
-      const budgetTotal = budgetRows.reduce((s, r) => s + r.total, 0);
-      const today = new Date().toLocaleDateString("ru-RU");
+      if (typeof renderRpAlbum === "function") {
+        renderRpAlbum();
+      }
+    }
 
-      const sockets = state.points.filter(p => p.kind !== "light");
-      const lights = state.points.filter(p => p.kind === "light");
-
-      document.getElementById("projectAlbum").innerHTML = `
-        <!-- Cover -->
-        <div class="border-b-2 border-[var(--border)] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 print-avoid">
-          <div>
-            <div class="text-xs font-mono uppercase tracking-wider text-[var(--primary)] font-bold">Дизайн-проект и спецификации</div>
-            <h2 class="text-2xl sm:text-3xl font-bold mt-1">${state.title}</h2>
-            <div class="text-xs sm:text-sm text-[var(--muted)] mt-1">
-              Локация: <strong>${city.name}</strong> · Стиль: <strong>${style.name}</strong> · Класс отделки: <strong>${tier.name}</strong>
-            </div>
-          </div>
-          <div class="text-xs font-mono text-[var(--muted)] sm:text-right">
-            <div>Общая площадь: <strong class="text-[var(--fg)]">${totalArea.toFixed(1)} м²</strong></div>
-            <div>Высоты: <strong class="text-[var(--fg)]">${state.h1.toFixed(2)} / ${state.h2.toFixed(2)} м</strong></div>
-            <div>Дата выпуска: ${today}</div>
-          </div>
-        </div>
-
-        <!-- Section 1: Explication -->
-        <div class="space-y-2.5 print-avoid">
-          <h3 class="text-base font-bold">1. Экспликация помещений (по техпаспорту)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted)]">
-                  <th class="py-2 pr-3">Этаж</th><th class="py-2 pr-3">Помещение</th><th class="py-2 pr-3">Тип</th>
-                  <th class="py-2 pr-3 text-right">Размеры (м)</th><th class="py-2 pr-3 text-right">Пол (м²)</th><th class="py-2 text-right">Стены нетто (~м²)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${state.rooms.map(r => `
-                  <tr>
-                    <td class="py-1.5 pr-3 font-mono">${r.floor}</td>
-                    <td class="py-1.5 pr-3 font-medium">${r.name}</td>
-                    <td class="py-1.5 pr-3 text-[var(--muted)]">${ROOM_TYPES[r.type] || r.type}</td>
-                    <td class="py-1.5 pr-3 text-right font-mono">${r.w} × ${r.d}</td>
-                    <td class="py-1.5 pr-3 text-right font-mono font-semibold">${r.area}</td>
-                    <td class="py-1.5 text-right font-mono">${computeRoomWallNet(r)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Section 2: Style, Materials & User References -->
-        <div class="space-y-3 print-avoid">
-          <h3 class="text-base font-bold">2. Концепция стиля, материалы и референсы</h3>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="font-semibold">Палитра (${style.name}):</span>
-            ${style.swatches.map(c => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)]"><span class="w-3 h-3 rounded-full" style="background:${c}"></span><span class="font-mono">${c}</span></span>`).join("")}
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"><strong>Пол:</strong> ${style.materials.floor}</div>
-            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"><strong>Стены:</strong> ${style.materials.walls}</div>
-            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"><strong>Санузлы:</strong> ${style.materials.bath}</div>
-            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"><strong>Кухня / акценты:</strong> ${style.materials.counter} · ${style.materials.accent}</div>
-          </div>
-          ${state.styleNotes ? `<div class="text-xs p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)]"><strong>Пожелания заказчика:</strong> ${state.styleNotes}</div>` : ''}
-          ${state.refs.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-              ${state.refs.map(r => `<figure class="rounded-xl overflow-hidden border border-[var(--border)]"><img src="${r.dataUrl}" class="w-full h-32 object-cover" /><figcaption class="text-[11px] p-1.5 text-center">${r.caption}</figcaption></figure>`).join("")}
-            </div>` : ''}
-        </div>
-
-        <!-- Section 3: Electrical, TV, AC & Sensors Spec -->
-        <div class="space-y-2.5 print-break">
-          <h3 class="text-base font-bold">3. Спецификация розеток, выключателей, ТВ, кондиционеров и датчиков (${sockets.length} поз.)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted)]">
-                  <th class="py-2 pr-2">Эт.</th><th class="py-2 pr-3">Помещение</th><th class="py-2 pr-3">Элемент</th>
-                  <th class="py-2 pr-3 font-mono">Высота H</th><th class="py-2">Спецификация / Примечание</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${sockets.map(p => `
-                  <tr>
-                    <td class="py-1.5 pr-2 font-mono">${p.floor}</td>
-                    <td class="py-1.5 pr-3 whitespace-nowrap">${p.room}</td>
-                    <td class="py-1.5 pr-3 font-semibold">${p.label}</td>
-                    <td class="py-1.5 pr-3 font-mono whitespace-nowrap">${p.hMm === 0 ? '0 мм (пол)' : p.hMm + ' мм'}</td>
-                    <td class="py-1.5 text-[var(--muted)]">${p.spec}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Section 4: Lighting Spec -->
-        <div class="space-y-2.5 print-avoid">
-          <h3 class="text-base font-bold">4. Спецификация светильников, люстр, бра и LED (${lights.length} групп)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted)]">
-                  <th class="py-2 pr-2">Эт.</th><th class="py-2 pr-3">Помещение</th><th class="py-2 pr-3">Светильник</th>
-                  <th class="py-2 pr-3">Температура</th><th class="py-2 pr-3">Высота H</th><th class="py-2">Примечание</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${lights.map(p => `
-                  <tr>
-                    <td class="py-1.5 pr-2 font-mono">${p.floor}</td>
-                    <td class="py-1.5 pr-3 whitespace-nowrap">${p.room}</td>
-                    <td class="py-1.5 pr-3 font-semibold">${p.label}</td>
-                    <td class="py-1.5 pr-3 font-mono">${p.kelvin || 3000}K</td>
-                    <td class="py-1.5 pr-3 font-mono">${p.hMm} мм</td>
-                    <td class="py-1.5 text-[var(--muted)]">${p.spec}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Section 5: Estimate -->
-        <div class="space-y-2.5 print-avoid">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold">5. Предварительная смета ремонта (${city.name}, запас +${state.reservePct}%)</h3>
-            <span class="text-sm font-bold font-mono text-[var(--primary)]">Итого: ${fmtMoney(budgetTotal)} (${fmtMoney(budgetTotal / Math.max(1, totalArea))}/м²)</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-[var(--muted)]">
-                  <th class="py-2 pr-3">Статья расходов</th><th class="py-2 pr-3 text-right">Объём</th>
-                  <th class="py-2 pr-3 text-right">Цена за ед.</th><th class="py-2 text-right">Сумма</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${budgetRows.map(r => `
-                  <tr>
-                    <td class="py-1.5 pr-3 font-medium">${r.title}</td>
-                    <td class="py-1.5 pr-3 text-right font-mono">${r.qty} ${r.unit}</td>
-                    <td class="py-1.5 pr-3 text-right font-mono">${fmtMoney(r.unitPrice)}</td>
-                    <td class="py-1.5 text-right font-mono font-semibold">${fmtMoney(r.total)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-          <p class="text-[11px] text-[var(--muted)] pt-2 border-t border-[var(--border)]">
-            Примечание: все размеры и отметки высот (H от уровня чистового пола) подлежат контрольному замеру на объекте после выравнивания стен и стяжки. Силовые, газовые и сантехнические подключения выполняются профильными мастерами с соблюдением норм безопасности.
-          </p>
-        </div>
-      `;
+    function printAllSheets() {
+      const prev = typeof activeRpSheetFilter !== "undefined" ? activeRpSheetFilter : "all";
+      if (prev !== "all" && typeof setRpSheetFilter === "function") {
+        setRpSheetFilter("all");
+      }
+      setTimeout(() => { window.print(); }, 120);
     }
 
     function exportAllCsv() {
@@ -2026,17 +1886,20 @@
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "design_project_spec.csv";
+      a.download = "design_project_RP_spec.csv";
       a.click();
     }
 
     function exportStandaloneHtml() {
+      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") {
+        setRpSheetFilter("all");
+      }
       const albumHtml = document.getElementById("projectAlbum").innerHTML;
-      const doc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${state.title} — Дизайн-проект</title><script src="https://cdn.tailwindcss.com"><\/script><style>:root{--bg:#ffffff;--surface:#f7f5f0;--card:#ffffff;--border:#dfd8cb;--fg:#1b2026;--muted:#66707c;--primary:#8a5c38;--primary-fg:#ffffff;}body{font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--fg);padding:24px;max-width:960px;margin:0 auto;} table{width:100%;border-collapse:collapse;} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;}</style></head><body class="space-y-8">${albumHtml}</body></html>`;
+      const doc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${state.title} — Рабочий дизайн-проект (РП, А3)</title><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A3 landscape;margin:8mm;}body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#111827;padding:20px;max-width:1320px;margin:0 auto;} .print-break{page-break-before:always;break-before:page;} @media print{body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body class="space-y-6">${albumHtml}</body></html>`;
       const blob = new Blob([doc], { type: "text/html;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "design_project_album.html";
+      a.download = "rabochiy_proekt_RP_A3.html";
       a.click();
     }
 
@@ -2062,7 +1925,9 @@
       draw3d();
       requestAnimationFrame(loop);
     }
-
+  </script>
+  <script src="/cad-sheets.js"></script>
+  <script>
     renderAll();
     loop();
   </script>
