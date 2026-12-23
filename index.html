@@ -73,13 +73,13 @@
         <div class="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center font-bold text-sm shrink-0">3D</div>
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base tracking-tight truncate">ДомПлан 3D</div>
-          <div id="headerSubtitle" class="text-[11px] text-[var(--muted)] truncate">Техпаспорт → 3D-модель → Смета → Электрика → Проект</div>
+          <div id="headerSubtitle" class="text-[11px] text-[var(--muted)] truncate">Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="resetToDemo()" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
-          Пример 161 м²
+          Демо-объект
         </button>
         <button id="themeBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
           ☾ Тёмная
@@ -87,7 +87,6 @@
       </div>
     </div>
 
-    <!-- Clean 6-Step Horizontal Stepper -->
     <div class="border-t border-[var(--border)] bg-[var(--card)]">
       <nav id="stepperBar" class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></nav>
     </div>
@@ -95,70 +94,86 @@
 
   <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
 
-    <!-- ==================== STEP 1: TECH PASSPORT UPLOAD & RECOGNITION ==================== -->
+    <!-- ==================== STEP 1: TECH PASSPORT UPLOAD & DIGITAL COPY ==================== -->
     <section id="step-1" class="step-section space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 1 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Загрузка техпаспорта и распознавание размеров</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Загрузите чёткое фото или скан техпаспорта (чтобы читались все цифры) — система извлечёт помещения для построения 3D-модели.</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Загрузка техпаспорта и его цифровая копия</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Загрузите чёткое фото техпаспорта — система создаст точную векторную цифровую копию плана с размерами помещений для 3D-модели.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="loadDemoPassport()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
-            Загрузить пример (Таунхаус 161 м²)
+            Загрузить демо-объект
           </button>
           <button onclick="clearToBlankProject()" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--surface)]">
-            Новый пустой дом
+            Новый пустой проект
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Left: Upload + Mirrored Preview -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <!-- Left: Upload + Photo vs Digital Copy Viewer -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
               <button id="tpFloor1Btn" onclick="setTpFloor(1)" class="px-3 py-1 rounded-lg">1 этаж</button>
               <button id="tpFloor2Btn" onclick="setTpFloor(2)" class="px-3 py-1 rounded-lg">2 этаж</button>
             </div>
-            <button id="tpMirrorBtn" onclick="toggleTpMirror()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">
-              Отзеркалить: ВКЛ
+            <div class="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
+              <button id="tpViewSplitBtn" onclick="setTpView('split')" class="px-2.5 py-1 rounded-lg">Фото + Копия</button>
+              <button id="tpViewDigitalBtn" onclick="setTpView('digital')" class="px-2.5 py-1 rounded-lg">Цифровая копия</button>
+              <button id="tpViewPhotoBtn" onclick="setTpView('photo')" class="px-2.5 py-1 rounded-lg">Фото</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex-1 border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl px-3 py-2 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+              <input type="file" accept="image/*" class="hidden" onchange="handlePassportUpload(event)" />
+              <div class="text-xs font-semibold">+ Загрузить фото техпаспорта (<span id="tpUploadFloorLabel">1 этаж</span>)</div>
+            </label>
+            <button id="tpMirrorBtn" onclick="toggleTpMirror()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">
+              Зеркало ←→
+            </button>
+            <button onclick="runRecognition()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
+              Оцифровать
             </button>
           </div>
 
-          <!-- Upload Dropzone -->
-          <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 text-center cursor-pointer bg-[var(--surface)]/60 transition">
-            <input type="file" accept="image/*" class="hidden" onchange="handlePassportUpload(event)" />
-            <div class="text-xs font-semibold">Загрузить фото техпаспорта (<span id="tpUploadFloorLabel">1 этаж</span>)</div>
-            <div class="text-[11px] text-[var(--muted)] mt-0.5">JPG / PNG в высоком качестве, чтобы читались размеры</div>
-          </label>
-
-          <!-- Preview -->
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex items-center justify-center min-h-[280px] max-h-[420px] relative">
-            <img id="tpPreviewImg" alt="Техпаспорт" class="max-h-[420px] w-auto object-contain transition-transform duration-200" />
-            <div id="tpEmptyState" class="hidden p-6 text-center text-xs text-[var(--muted)]">
-              Фото техпаспорта не загружено.<br/>Загрузите файл выше или нажмите «Загрузить пример».
+          <!-- Dual / Single Preview: Photo & Vector Digital Copy -->
+          <div id="tpViewerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative">
+            <div id="tpPhotoPane" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col">
+              <div class="px-2.5 py-1.5 border-b border-[var(--border)] text-[11px] font-semibold flex justify-between">
+                <span>Исходник (фото техпаспорта)</span>
+                <span id="tpMirrorTag" class="font-mono text-[var(--primary)]">←→</span>
+              </div>
+              <div class="flex-1 flex items-center justify-center min-h-[260px] max-h-[420px] p-2">
+                <img id="tpPreviewImg" alt="Техпаспорт" class="max-h-[390px] w-auto object-contain transition-transform duration-200" />
+                <div id="tpEmptyState" class="hidden p-4 text-center text-xs text-[var(--muted)]">Загрузите фото техпаспорта выше</div>
+              </div>
             </div>
-            <div id="scanOverlay" class="hidden absolute inset-0 bg-black/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2">
+
+            <div id="tpDigitalPane" class="rounded-xl border border-[var(--border)] bg-white text-[#111827] overflow-hidden flex flex-col">
+              <div class="px-2.5 py-1.5 border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold flex justify-between">
+                <span>Цифровая копия техпаспорта (вектор)</span>
+                <span id="tpDigitalAreaTag" class="font-mono text-[#0f172a]">0 м²</span>
+              </div>
+              <div id="tpDigitalSvgWrap" class="flex-1 flex items-center justify-center min-h-[260px] max-h-[420px] p-1 overflow-auto"></div>
+            </div>
+
+            <div id="scanOverlay" class="hidden absolute inset-0 rounded-xl bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2 z-10">
               <div class="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              <div class="text-xs font-semibold">Распознаём стены, площади и высоты...</div>
+              <div class="text-xs font-semibold">Создаём точную цифровую копию техпаспорта...</div>
             </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <div class="text-[11px] text-[var(--muted)]" id="tpMirrorHint">Применено горизонтальное зеркало (←→) под ваш дом</div>
-            <button onclick="runRecognition()" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-              Распознать техпаспорт
-            </button>
           </div>
         </div>
 
         <!-- Right: Editable Recognized Rooms Table -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm sm:text-base font-bold">Распознанные помещения и размеры</h2>
-              <p class="text-xs text-[var(--muted)]">Проверьте цифры по техпаспорту — по ним автоматически строятся 3D-модель и смета.</p>
+              <h2 class="text-sm sm:text-base font-bold">Цифровая экспликация помещений</h2>
+              <p class="text-xs text-[var(--muted)]">Измените любые размеры — цифровая копия, 3D-модель и смета пересчитаются сразу.</p>
             </div>
             <span id="totalAreaBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--surface)] border border-[var(--border)]">0 м²</span>
           </div>
@@ -182,13 +197,13 @@
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-[var(--border)] text-[var(--muted)]">
-                  <th class="py-2 pr-2 font-medium">Эт.</th>
-                  <th class="py-2 pr-2 font-medium">Помещение</th>
-                  <th class="py-2 pr-2 font-medium">Тип</th>
-                  <th class="py-2 pr-2 font-medium text-right">Шир. (м)</th>
-                  <th class="py-2 pr-2 font-medium text-right">Длин. (м)</th>
-                  <th class="py-2 pr-2 font-medium text-right">Площадь (м²)</th>
-                  <th class="py-2 font-medium w-7"></th>
+                  <th class="py-2 pr-1.5 font-medium">Эт.</th>
+                  <th class="py-2 pr-1.5 font-medium">Помещение</th>
+                  <th class="py-2 pr-1.5 font-medium">Тип</th>
+                  <th class="py-2 pr-1.5 font-medium text-right">Ш (м)</th>
+                  <th class="py-2 pr-1.5 font-medium text-right">Д (м)</th>
+                  <th class="py-2 pr-1.5 font-medium text-right">м²</th>
+                  <th class="py-2 w-6"></th>
                 </tr>
               </thead>
               <tbody id="roomsEditTbody" class="divide-y divide-[var(--border)]"></tbody>
@@ -200,20 +215,20 @@
               + Добавить комнату
             </button>
             <button onclick="goStep(2)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-              Далее: Построить 3D-модель →
+              Далее: 3D-модель и расстановка →
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 2: 3D HOUSE MODEL (ARCHITECTURE & LAYOUT) ==================== -->
+    <!-- ==================== STEP 2: 3D MODEL + FURNITURE / APPLIANCES / PLUMBING PROPOSALS ==================== -->
     <section id="step-2" class="step-section hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 2 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">3D-модель дома по данным техпаспорта</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Чистая 3D-геометрия без искажений ИИ: проверьте пропорции комнат, проходы, окна, лестницу и расстановку мебели.</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">3D-модель дома и подбор расстановки мебели, техники и сантехники</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Проверьте геометрию стен и проходов (вкл. тамбур 2 этажа) и выберите оптимальную расстановку мебели, бытовой техники и сантехники.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
@@ -230,14 +245,15 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <!-- 3D Architecture Viewport -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-3">
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />
-                <span>Мебель</span>
+                <span>Мебель и сантехника</span>
               </label>
-              <span class="text-[var(--muted)] hidden sm:inline">ЛКМ — вращать · ПКМ/Shift — двигать · Колесо — зум</span>
+              <span class="text-[var(--muted)] hidden sm:inline">ЛКМ — вращать · ПКМ — двигать · Колесо — зум</span>
             </div>
             <div class="flex items-center gap-1">
               <button onclick="zoomCam(0.85)" class="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono font-bold">+</button>
@@ -246,107 +262,145 @@
               <button onclick="resetCam()" class="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">Сброс</button>
             </div>
           </div>
-          <div id="archCanvasHost" class="relative w-full h-[430px] sm:h-[540px] bg-[var(--surface)]"></div>
+          <div id="archCanvasHost" class="relative w-full h-[440px] sm:h-[550px] bg-[var(--surface)]"></div>
         </div>
 
-        <div class="lg:col-span-4 space-y-3">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">Помещения на плане</h2>
-            <p class="text-xs text-[var(--muted)]">Нажмите на любую комнату, чтобы приблизить камеру и проверить площади пола и стен.</p>
-            <div id="archRoomsList" class="space-y-1.5 max-h-[370px] overflow-y-auto pr-1"></div>
+        <!-- Right: Proposals for Furniture, Appliances & Plumbing + Room Focus -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
+              <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 rounded-lg">Расстановка</button>
+              <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 rounded-lg">Техника / Сантех.</button>
+              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 rounded-lg">Комнаты</button>
+            </div>
+
+            <!-- Subtab A: Recommended Furniture & Plumbing Layout Variants -->
+            <div id="s2PanelLayout" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+
+            <!-- Subtab B: Appliances & Plumbing Equipment Checklist -->
+            <div id="s2PanelEquip" class="hidden space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
+
+            <!-- Subtab C: Room Quick Camera Focus -->
+            <div id="s2PanelRooms" class="hidden space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
 
           <div class="flex items-center justify-between gap-2">
             <button onclick="goStep(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Техпаспорт</button>
-            <button onclick="goStep(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Референсы стиля →</button>
+            <button onclick="goStep(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Стиль и цвета →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 3: STYLE REFERENCES ==================== -->
+    <!-- ==================== STEP 3: EXPANDED STYLES, COLOR STUDIO & REFERENCES ==================== -->
     <section id="step-3" class="step-section hidden space-y-4">
       <div>
         <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 3 ИЗ 6</div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Стиль и ваши референсы</h1>
-        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Никаких случайных ИИ-картинок — загрузите реальные фото интерьеров, которые вам нравятся, и выберите базовое направление отделки.</p>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Стиль, цветовая палитра и ваши референсы</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Выберите одно из 10 направлений, настройте точную цветовую палитру под себя и загрузите любимые фото-референсы.</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Left: Style & Tier Selector -->
-        <div class="lg:col-span-6 space-y-4">
+        <!-- Left: 10 Styles + Color Palette Studio -->
+        <div class="lg:col-span-7 space-y-4">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">1. Направление стиля и палитра</h2>
-            <div id="styleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">1. Выберите стиль интерьера (10 направлений)</h2>
+              <span id="activeStyleBadge" class="text-xs font-semibold text-[var(--primary)]"></span>
+            </div>
+            <div id="styleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
+          <!-- Color Palette Presets + Custom Pickers -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">2. Класс материалов и отделки</h2>
-            <div id="tierCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Пожелания семьи к стилю и материалам:</label>
-              <textarea id="styleNotesInput" rows="3" oninput="updateMeta('styleNotes', this.value)" placeholder="Например: светлые матовые стены, пол SPC под дуб, без скрытых дверей, тёплый свет 2700K в спальнях..." class="w-full text-xs p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></textarea>
+            <h2 class="text-sm font-bold">2. Цветовая палитра (12 готовых схем + свой подбор)</h2>
+            <div id="palettePresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+            <div class="pt-2 border-t border-[var(--border)]">
+              <div class="text-xs font-semibold mb-2">Точная настройка оттенков вашего интерьера:</div>
+              <div id="customColorPickers" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
             </div>
           </div>
         </div>
 
-        <!-- Right: User Reference Photos Uploader -->
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+        <!-- Right: Finish Tier + User References -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-bold">3. Класс материалов и отделки</h2>
+            <div id="tierCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
             <div>
-              <h2 class="text-sm font-bold">3. Ваши фото-референсы (Pinterest / Instagram / галерея)</h2>
-              <p class="text-xs text-[var(--muted)]">Добавьте фото кухонь, ванных, гостиных — они войдут в итоговый альбом дизайн-проекта.</p>
+              <label class="block text-xs font-semibold mb-1">Пожелания к отделке и мебели:</label>
+              <textarea id="styleNotesInput" rows="2" oninput="updateMeta('styleNotes', this.value)" placeholder="Например: матовые стены, пол SPC дуб, без скрытых дверей..." class="w-full text-xs p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></textarea>
             </div>
-            <span id="refCountBadge" class="px-2 py-0.5 rounded-lg text-xs font-mono bg-[var(--surface)] border border-[var(--border)]">0 фото</span>
           </div>
 
-          <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-5 text-center cursor-pointer bg-[var(--surface)]/60 transition">
-            <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
-            <div class="text-sm font-semibold">+ Загрузить референсы с устройства</div>
-            <div class="text-xs text-[var(--muted)] mt-1">Можно выбрать сразу несколько фото (JPG, PNG, WebP)</div>
-          </label>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">4. Ваши фото-референсы</h2>
+                <p class="text-xs text-[var(--muted)]">Попадут на Лист РП-01 готового проекта.</p>
+              </div>
+              <span id="refCountBadge" class="px-2 py-0.5 rounded-lg text-xs font-mono bg-[var(--surface)] border border-[var(--border)]">0 фото</span>
+            </div>
 
-          <div id="refGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
+              <div class="text-xs font-semibold">+ Загрузить референсы (JPG / PNG / WebP)</div>
+            </label>
 
-          <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
-            <button onclick="goStep(2)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">← 3D-модель</button>
-            <button onclick="goStep(4)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Расчёт сметы →</button>
+            <div id="refGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="goStep(2)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← 3D-модель</button>
+            <button onclick="goStep(4)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Локация и смета →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 4: LOCATION-AWARE RENOVATION ESTIMATE ==================== -->
+    <!-- ==================== STEP 4: CASCADING LOCATION (COUNTRY -> REGION -> CITY) & ESTIMATE ==================== -->
     <section id="step-4" class="step-section hidden space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 4 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Расчёт ремонта и смета по локации дома</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Объёмы взяты напрямую из вашего техпаспорта, а расценки автоматически адаптированы под выбранный город и класс отделки.</p>
-        </div>
+      <div>
+        <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 4 ИЗ 6</div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Локация объекта и расчёт сметы ремонта</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Выберите страну, область и город — система автоматически учтёт местные расценки на материалы, работы и климат для расчёта отопления.</p>
       </div>
 
-      <!-- Location & Tier Control Strip -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
-          <label class="text-xs font-semibold block">Локация объекта (город / регион)</label>
-          <select id="citySelect" onchange="setCity(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
-          <div id="cityCoeffInfo" class="text-xs text-[var(--muted)]">Региональный индекс цен: ×1.00</div>
+      <!-- Cascading Country -> Region -> City Selector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="text-xs font-semibold block mb-1">1. Страна</label>
+            <select id="countrySelect" onchange="setCountry(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold block mb-1">2. Область / Регион</label>
+            <select id="regionSelect" onchange="setRegion(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold block mb-1">3. Город</label>
+            <select id="citySelect" onchange="setCity(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
+          </div>
         </div>
+        <div id="geoMetaStrip" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted)] pt-2 border-t border-[var(--border)]"></div>
+      </div>
 
-        <div class="md:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+      <!-- KPI + Reserve Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between text-xs font-semibold">
             <span>Запас материалов на подрезку</span>
             <span id="reservePctVal" class="font-mono text-[var(--primary)]">10%</span>
           </div>
           <input id="reserveSlider" type="range" min="5" max="20" value="10" oninput="setReserve(this.value)" class="w-full accent-[var(--primary)]" />
           <div class="flex items-center justify-between text-xs text-[var(--muted)]">
-            <span>Класс: <strong id="budgetTierName" class="text-[var(--fg)]">Оптимальный</strong></span>
-            <span>Срок: <strong id="budgetDuration" class="text-[var(--fg)]">~4–5 мес.</strong></span>
+            <span>Класс отделки: <strong id="budgetTierName" class="text-[var(--fg)]">Оптимальный</strong></span>
+            <span>Ориентир срока: <strong id="budgetDuration" class="text-[var(--fg)]">~4–5 мес.</strong></span>
           </div>
         </div>
 
-        <div class="md:col-span-4 bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 flex flex-col justify-between">
+        <div class="md:col-span-6 bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 flex flex-col justify-between">
           <div class="text-xs font-semibold text-[var(--primary)]">Примерная смета под ключ (материалы + работы)</div>
           <div id="budgetGrandTotal" class="text-2xl sm:text-3xl font-bold font-mono mt-1">0 ₸</div>
           <div id="budgetPerSqmLine" class="text-xs text-[var(--muted)] mt-0.5">0 ₸ / м²</div>
@@ -356,9 +410,9 @@
       <!-- Estimate Table -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-bold">Детализация сметы (можно редактировать любую цену)</h2>
+          <h2 class="text-sm sm:text-base font-bold">Детализация сметы (можно править любую цену вручную)</h2>
           <button onclick="recalcBudgetFromLocation()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--surface)]">
-            Сбросить к средним ценам города
+            Сбросить к ценам города
           </button>
         </div>
         <div class="overflow-x-auto">
@@ -378,19 +432,19 @@
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
-          <button onclick="goStep(3)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">← Референсы</button>
+          <button onclick="goStep(3)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">← Стиль и цвета</button>
           <button onclick="goStep(5)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: 3D-электрика и свет →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 5: 3D ELECTRICAL, LIGHTING, TV & AC INSPECTOR ==================== -->
+    <!-- ==================== STEP 5: 3D ELECTRICAL, TRACKS, CHANDELIERS, TV & AC ==================== -->
     <section id="step-5" class="step-section hidden space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2">
         <div>
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 5 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Розетки, выключатели, свет, ТВ и кондиционеры в 3D</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Кликните по любой точке в 3D — увидите лазерный замер высоты H (мм) от пола. Переключите «Вечер», чтобы проверить люстры, споты, бра и LED.</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Розетки, выключатели, треки, разные люстры, ТВ и кондиционеры в 3D</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Кликните по любому светильнику, чтобы сменить тип люстры (кольцевая, каскадная, классика, трек) и Кельвины — или по розетке для замера H (мм).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
@@ -410,17 +464,15 @@
         </div>
       </div>
 
-      <!-- Camera presets -->
       <div id="elecCamBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- 3D Electrical Viewport -->
         <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sockets', this.checked)" class="accent-[var(--primary)]" />Розетки/ТВ/AC</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('switches', this.checked)" class="accent-[var(--primary)]" />Выкл.</label>
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Свет/Бра/LED</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки/LED</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sensors', this.checked)" class="accent-[var(--primary)]" />Датчики</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />Мебель</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('heights', this.checked)" class="accent-[var(--primary)]" />Высоты H</label>
@@ -434,7 +486,6 @@
           </div>
 
           <div id="elecCanvasHost" class="relative w-full h-[460px] sm:h-[560px] bg-[var(--surface)]">
-            <!-- Single shared 3D canvas gets reparented cleanly between Step 2 & Step 5 -->
             <canvas id="scene3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
             <div class="pointer-events-none absolute left-2.5 bottom-2.5 flex flex-wrap gap-1.5 max-w-[95%]">
               <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f59e0b"></span>220V</span>
@@ -442,18 +493,17 @@
               <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6366f1"></span>ТВ+LAN</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#10b981"></span>Выкл.</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f43f5e"></span>Силовой/AC</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-3 h-1 inline-block bg-slate-800 border border-amber-400"></span>Трек</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 inline-block" style="background:#9333ea"></span>Датчики</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#fbbf24"></span>2700K <span class="w-2 h-2 rounded-full ml-1" style="background:#e0f2fe"></span>4000K</span>
             </div>
           </div>
         </div>
 
-        <!-- Right: Inspector + Light Switchboard + Add Point -->
         <div class="lg:col-span-4 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
               <button id="eTabInspect" onclick="setElecTab('inspect')" class="py-1.5 rounded-lg">Точка</button>
-              <button id="eTabLights" onclick="setElecTab('lights')" class="py-1.5 rounded-lg">Свет (19)</button>
+              <button id="eTabLights" onclick="setElecTab('lights')" class="py-1.5 rounded-lg">Свет</button>
               <button id="eTabAdd" onclick="setElecTab('add')" class="py-1.5 rounded-lg">+ Добавить</button>
             </div>
 
@@ -461,7 +511,7 @@
 
             <div id="ePanelLights" class="hidden space-y-2">
               <div class="flex items-center justify-between gap-1 text-xs pb-1.5 border-b border-[var(--border)]">
-                <span class="text-[var(--muted)]">Включайте группы в «Вечере»</span>
+                <span class="text-[var(--muted)]">Группы света + треки</span>
                 <div class="flex gap-1">
                   <button onclick="setAllLights(true)" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">Все ВКЛ</button>
                   <button onclick="masterOff()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)]">Мастер ВЫКЛ</button>
@@ -471,21 +521,26 @@
             </div>
 
             <div id="ePanelAdd" class="hidden space-y-2.5 text-xs">
-              <div class="font-semibold">Добавить свою точку в 3D и спецификацию</div>
+              <div class="font-semibold">Добавить точку, трек или люстру в 3D</div>
               <div>
                 <label class="text-[var(--muted)] block mb-1">Комната</label>
                 <select id="addPtRoom" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]"></select>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="text-[var(--muted)] block mb-1">Тип точки</label>
+                  <label class="text-[var(--muted)] block mb-1">Тип элемента</label>
                   <select id="addPtKind" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
                     <option value="socket">Розетка 220V</option>
                     <option value="ip44">Розетка IP44</option>
                     <option value="tv">Блок ТВ + LAN</option>
                     <option value="switch">Выключатель</option>
                     <option value="power">Силовой / Кондиционер</option>
-                    <option value="light">Бра / Светильник</option>
+                    <option value="track">Магнитный трек</option>
+                    <option value="chandelier_ring">Люстра кольцевая LED</option>
+                    <option value="chandelier_cascade">Люстра каскадная</option>
+                    <option value="chandelier_classic">Люстра классическая</option>
+                    <option value="chandelier_linear">Линейный подвес</option>
+                    <option value="sconce">Настенное бра</option>
                     <option value="sensor">Датчик протечки / газа</option>
                   </select>
                 </div>
@@ -496,7 +551,7 @@
               </div>
               <div>
                 <label class="text-[var(--muted)] block mb-1">Название / Назначение</label>
-                <input id="addPtLabel" type="text" placeholder="Например: Розетка для робота-пылесоса" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]" />
+                <input id="addPtLabel" type="text" placeholder="Например: Магнитный трек над островом" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]" />
               </div>
               <button onclick="addCustomElecPoint()" class="w-full py-2 rounded-xl font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">
                 + Добавить в 3D и проект
@@ -506,19 +561,19 @@
 
           <div class="flex items-center justify-between gap-2">
             <button onclick="goStep(4)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Смета</button>
-            <button onclick="goStep(6)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Выгрузить проект →</button>
+            <button onclick="goStep(6)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Альбом проекта →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 6: EXPORT COMPLETE DESIGN PROJECT (10-SHEET RP ALBUM) ==================== -->
+    <!-- ==================== STEP 6: EXPORT 10-SHEET WORKING DESIGN PROJECT (RP A3) ==================== -->
     <section id="step-6" class="step-section hidden space-y-4">
       <div class="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 6 ИЗ 6 · РАБОЧИЙ ПРОЕКТ (СТАДИЯ РП · ФОРМАТ А3)</div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Готовый альбом чертежей и спецификаций</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">10 векторных листов формата А3 (обмер/мебель, полы, свет, разводка выключателей, розетки/ТВ/AC, радиаторы/вода/канализация и смета) со штампом РП.</p>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">10 векторных листов формата А3 со штампом РП: экспликация, обмер/мебель, полы, свет и треки, разводка, розетки/ТВ/AC, вода/радиаторы и смета.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="printAllSheets()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
@@ -533,10 +588,7 @@
         </div>
       </div>
 
-      <!-- 10-Sheet Navigation Bar -->
       <div id="rpSheetFilterBar" class="no-print flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- PRINTABLE 10-SHEET A3 ARCHITECTURAL ALBUM -->
       <article id="projectAlbum" class="print-only-album space-y-6"></article>
 
       <div class="no-print flex items-center justify-between pt-2">
@@ -548,70 +600,175 @@
   </main>
 
   <script>
-    // ==================== DATA MODELS ====================
+    // ==================== 1. STEPS & CASCADING GEOGRAPHY (COUNTRY -> REGION -> CITY) ====================
     const STEPS = [
-      { n: 1, label: "1. Техпаспорт" },
-      { n: 2, label: "2. 3D-модель" },
-      { n: 3, label: "3. Стиль и референсы" },
-      { n: 4, label: "4. Смета по городу" },
-      { n: 5, label: "5. Электрика и свет 3D" },
-      { n: 6, label: "6. Выгрузка проекта" }
+      { n: 1, label: "1. Техпаспорт и копия" },
+      { n: 2, label: "2. 3D и расстановка" },
+      { n: 3, label: "3. Стиль и цвета" },
+      { n: 4, label: "4. Локация и смета" },
+      { n: 5, label: "5. Свет, треки, розетки" },
+      { n: 6, label: "6. Альбом РП (А3)" }
     ];
 
-    const CITIES = [
-      { id: "almaty", name: "Алматы (Казахстан)", cur: "₸", mult: 1.15, rate: 1 },
-      { id: "astana", name: "Астана (Казахстан)", cur: "₸", mult: 1.12, rate: 1 },
-      { id: "uralsk", name: "Уральск (Казахстан)", cur: "₸", mult: 0.92, rate: 1 },
-      { id: "shymkent", name: "Шымкент (Казахстан)", cur: "₸", mult: 0.95, rate: 1 },
-      { id: "atyrau", name: "Атырау / Актау (Казахстан)", cur: "₸", mult: 1.08, rate: 1 },
-      { id: "karaganda", name: "Караганда и др. города РК", cur: "₸", mult: 0.94, rate: 1 },
-      { id: "moscow", name: "Москва и МО (РФ)", cur: "₽", mult: 1.35, rate: 0.19 },
-      { id: "ru_regions", name: "Регионы РФ", cur: "₽", mult: 0.95, rate: 0.19 }
-    ];
-
-    const STYLES = [
+    const GEO_TREE = [
       {
-        id: "japandi", name: "Тёплый минимализм / Japandi",
-        desc: "Натуральный дуб, молочные стены, минимум визуального шума, скрытое хранение.",
-        swatches: ["#f5f2eb", "#dfd5c5", "#b6926c", "#3a3d42", "#8a5c38"],
-        materials: { floor: "SPC кварцвинил / доска под натуральный дуб", walls: "Матовая моющаяся краска (тёплый белый/молочный)", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / компакт-ламинат", accent: "Матовый чёрный или тёплая бронза" }
+        id: "kz", name: "Казахстан", cur: "₸", rate: 1,
+        regions: [
+          { id: "kz_zko", name: "Западно-Казахстанская область", cities: [
+            { id: "uralsk", name: "Уральск", mult: 0.92, heatW: 115 },
+            { id: "aksay", name: "Аксай", mult: 0.96, heatW: 115 }
+          ]},
+          { id: "kz_rep", name: "Города республиканского значения", cities: [
+            { id: "almaty", name: "Алматы", mult: 1.18, heatW: 95 },
+            { id: "astana", name: "Астана", mult: 1.15, heatW: 120 },
+            { id: "shymkent", name: "Шымкент", mult: 0.94, heatW: 85 }
+          ]},
+          { id: "kz_atyrau", name: "Атырауская область", cities: [
+            { id: "atyrau", name: "Атырау", mult: 1.10, heatW: 105 },
+            { id: "kulsary", name: "Кульсары", mult: 0.98, heatW: 105 }
+          ]},
+          { id: "kz_mang", name: "Мангистауская область", cities: [
+            { id: "aktau", name: "Актау", mult: 1.08, heatW: 95 },
+            { id: "zhanaozen", name: "Жанаозен", mult: 0.96, heatW: 95 }
+          ]},
+          { id: "kz_aktobe", name: "Актюбинская область", cities: [
+            { id: "aktobe", name: "Актобе", mult: 0.95, heatW: 115 }
+          ]},
+          { id: "kz_karag", name: "Карагандинская область", cities: [
+            { id: "karaganda", name: "Караганда", mult: 0.96, heatW: 120 },
+            { id: "temirtau", name: "Темиртау", mult: 0.92, heatW: 120 }
+          ]},
+          { id: "kz_alm", name: "Алматинская область", cities: [
+            { id: "konaev", name: "Конаев", mult: 1.04, heatW: 95 },
+            { id: "kaskelen", name: "Каскелен", mult: 1.06, heatW: 95 }
+          ]},
+          { id: "kz_vko", name: "Восточно-Казахстанская область", cities: [
+            { id: "oskemen", name: "Усть-Каменогорск", mult: 0.95, heatW: 120 }
+          ]},
+          { id: "kz_pvl", name: "Павлодарская область", cities: [
+            { id: "pavlodar", name: "Павлодар", mult: 0.94, heatW: 120 }
+          ]},
+          { id: "kz_kst", name: "Костанайская область", cities: [
+            { id: "kostanay", name: "Костанай", mult: 0.93, heatW: 120 }
+          ]},
+          { id: "kz_turk", name: "Туркестанская область", cities: [
+            { id: "turkestan", name: "Туркестан", mult: 0.92, heatW: 85 }
+          ]}
+        ]
       },
       {
-        id: "neoclassic", name: "Современная классика",
-        desc: "Светлые стены с тонкими молдингами, тёплая латунь, фрезерованные фасады.",
-        swatches: ["#f4f4f2", "#d8d6d0", "#c2a878", "#475569", "#8c6d46"],
-        materials: { floor: "Ёлочка SPC / инженерная доска орех", walls: "Краска + лаконичные молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварцевый агломерат с тонкой жилкой", accent: "Сатинированная латунь" }
+        id: "ru", name: "Россия", cur: "₽", rate: 0.19,
+        regions: [
+          { id: "ru_msk", name: "Москва и Московская область", cities: [
+            { id: "moscow", name: "Москва", mult: 1.40, heatW: 110 },
+            { id: "odintsovo", name: "Одинцово / МО", mult: 1.25, heatW: 110 }
+          ]},
+          { id: "ru_spb", name: "Санкт-Петербург и Ленобласть", cities: [
+            { id: "spb", name: "Санкт-Петербург", mult: 1.24, heatW: 110 }
+          ]},
+          { id: "ru_tat", name: "Республика Татарстан", cities: [
+            { id: "kazan", name: "Казань", mult: 1.05, heatW: 115 }
+          ]},
+          { id: "ru_krd", name: "Краснодарский край", cities: [
+            { id: "krasnodar", name: "Краснодар", mult: 1.02, heatW: 85 },
+            { id: "sochi", name: "Сочи", mult: 1.22, heatW: 80 }
+          ]},
+          { id: "ru_ekb", name: "Свердловская область", cities: [
+            { id: "ekb", name: "Екатеринбург", mult: 1.04, heatW: 120 }
+          ]}
+        ]
       },
       {
-        id: "scandi", name: "Скандинавский уют",
-        desc: "Много белого света, светлое дерево, практичный текстиль и простые формы.",
-        swatches: ["#ffffff", "#e9ecef", "#d4b895", "#64748b", "#5c7a67"],
-        materials: { floor: "Светлый дуб / ясень", walls: "Чистый белый / светло-серый", bath: "Матовый светлый керамогранит + дерево", counter: "Деревянная или белая матовая столешница", accent: "Чёрный мат + оливковый текстиль" }
+        id: "uz", name: "Узбекистан", cur: "сум", rate: 25.5,
+        regions: [
+          { id: "uz_tash", name: "Ташкентская область", cities: [{ id: "tashkent", name: "Ташкент", mult: 0.96, heatW: 85 }] },
+          { id: "uz_sam", name: "Самаркандская область", cities: [{ id: "samarkand", name: "Самарканд", mult: 0.88, heatW: 85 }] }
+        ]
       },
       {
-        id: "loft", name: "Современный графит / Лофт",
-        desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.",
-        swatches: ["#e5e7eb", "#94a3b8", "#5c4738", "#1e293b", "#0f172a"],
-        materials: { floor: "Крупный керамогранит под бетон + тёмный дуб", walls: "Декоративная штукатурка / графит", bath: "Тёмный сланец / микроцемент", counter: "Чёрный / графитовый камень", accent: "Графит и чёрный металл" }
+        id: "kg", name: "Кыргызстан", cur: "сом", rate: 0.175,
+        regions: [
+          { id: "kg_chuy", name: "Чуйская область", cities: [{ id: "bishkek", name: "Бишкек", mult: 0.90, heatW: 95 }] },
+          { id: "kg_osh", name: "Ошская область", cities: [{ id: "osh", name: "Ош", mult: 0.84, heatW: 90 }] }
+        ]
+      },
+      {
+        id: "ae", name: "ОАЭ", cur: "AED", rate: 0.0074,
+        regions: [
+          { id: "ae_dxb", name: "Эмират Дубай", cities: [{ id: "dubai", name: "Дубай", mult: 2.35, heatW: 0 }] },
+          { id: "ae_auh", name: "Эмират Абу-Даби", cities: [{ id: "abudhabi", name: "Абу-Даби", mult: 2.20, heatW: 0 }] }
+        ]
       }
     ];
 
+    // ==================== 2. 10 STYLES & 12 COLOR PALETTES ====================
+    const STYLES = [
+      { id: "japandi", name: "Тёплый минимализм / Japandi", desc: "Натуральный дуб, молочные стены, минимум шума, мягкий рассеянный свет.", swatches: ["#f6f3ec","#dfd6c6","#b6926c","#43484f","#8a5c38"], materials: { floor: "SPC / инженерная доска дуб", walls: "Матовая краска тёплый белый", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / кварц", accent: "Матовый чёрный или бронза" }},
+      { id: "neoclassic", name: "Современная неоклассика", desc: "Светлые стены с тонкими молдингами, тёплая латунь, фрезерованные фасады.", swatches: ["#f5f4f0","#d9d6cf","#c3a877","#475569","#8c6d46"], materials: { floor: "Ёлочка SPC / орех", walls: "Краска + тонкие молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварцевый агломерат с жилкой", accent: "Сатинированная латунь" }},
+      { id: "scandi", name: "Скандинавский уют", desc: "Чистый белый, светлый ясень, фактурный текстиль, простота и воздух.", swatches: ["#ffffff","#eaedf0","#d5ba96","#64748b","#5c7a67"], materials: { floor: "Светлый дуб / ясень", walls: "Белая / светло-серая краска", bath: "Светлая плитка + дерево", counter: "Деревянная / белая матовая", accent: "Чёрный мат + шалфей" }},
+      { id: "contemporary", name: "Контемпорари (Современный)", desc: "Универсальный баланс уюта и геометрии, магнитные треки, мягкие контрасты.", swatches: ["#f3f1ed","#cfc9be","#8f7b68","#2d323a","#1e293b"], materials: { floor: "Широкоформатная доска / SPC", walls: "Гладкая покраска + акцентные панели", bath: "Крупноформат 60×120", counter: "Кварц / акриловый камень", accent: "Графит и тёплое дерево" }},
+      { id: "quiet_luxury", name: "Тихая роскошь (Quiet Luxury)", desc: "Благородный травертин, шпон ореха, скрытые подсветки и тактильные ткани.", swatches: ["#f2ece1","#d5c7b2","#7c6047","#38312b","#b08d57"], materials: { floor: "Инженерная доска орех", walls: "Декоративная штукатурка / замша", bath: "Травертин крупный формат", counter: "Кварцит / натуральный камень", accent: "Брашированная бронза" }},
+      { id: "loft", name: "Современный графит / Лофт", desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.", swatches: ["#e5e7eb","#94a3b8","#5c4738","#1e293b","#0f172a"], materials: { floor: "Керамогранит под бетон + тёмный дуб", walls: "Микроцемент / графит", bath: "Тёмный сланец / бетон", counter: "Графитовый камень", accent: "Чёрный металл" }},
+      { id: "wabi_sabi", name: "Ваби-саби (Природный)", desc: "Фактура известковой штукатурки, необработанное дерево, керамика и лён.", swatches: ["#efe9de","#d6c9b4","#a68b6c","#6b6359","#4a443c"], materials: { floor: "Матовая брашированная доска", walls: "Известковая / глиняная штукатурка", bath: "Микроцемент песочный", counter: "Матовый тёплый камень", accent: "Тёмное состаренное дерево" }},
+      { id: "mediterranean", name: "Средиземноморский / Биофильный", desc: "Солнечный белый, терракота, оливковые акценты, арки и много зелени.", swatches: ["#fbf8f1","#e8dcc8","#c47d58","#657a5c","#8c5a3c"], materials: { floor: "Тёплый керамогранит / светлое дерево", walls: "Фактурная белая покраска", bath: "Терракота + светлая плитка", counter: "Светлый тёплый камень", accent: "Оливковый и тёплая глина" }},
+      { id: "midcentury", name: "Мид-сенчури модерн", desc: "Тёплый тик и орех, геометричные люстры, горчичные и изумрудные акценты.", swatches: ["#f5f0e6","#d8c3a5","#9c5e35","#2f5d50","#c88a32"], materials: { floor: "Паркет ёлочка тёплый орех", walls: "Светлая краска + шпон", bath: "Геометрическая плитка + латунь", counter: "Белый кварц / терраццо", accent: "Латунь, орех, изумруд" }},
+      { id: "hitech", name: "Хай-тек / Умный дом", desc: "Идеальные линии, теневые профили, линейный LED и сценарный свет.", swatches: ["#f8fafc","#cbd5e1","#64748b","#1e293b","#0284c7"], materials: { floor: "Крупноформатный керамогранит / наливной", walls: "Идеально гладкая краска + стекло", bath: "Монолитный керамогранит", counter: "Керамогранит / нержавеющая сталь", accent: "Хром, графит, чёрный" }}
+    ];
+
+    const PALETTE_PRESETS = [
+      { name: "Молоко и дуб", colors: ["#f6f3ec","#c8a47e","#e5dfd3","#8a5c38","#1f242b"] },
+      { name: "Песок и терракота", colors: ["#f5efe6","#b88a60","#e6d7c3","#b85d3b","#3b332c"] },
+      { name: "Холодный мрамор", colors: ["#f8fafc","#cbd5e1","#e2e8f0","#334155","#0f172a"] },
+      { name: "Олива и орех", colors: ["#f4f2ec","#8c6849","#ded9cd","#5f7359","#2b2e33"] },
+      { name: "Графит и бетон", colors: ["#e5e7eb","#6b5747","#94a3b8","#1e293b","#090d14"] },
+      { name: "Карамель и латунь", colors: ["#f7f1e8","#a8794c","#e8dccb","#b08946","#3c2f24"] },
+      { name: "Шалфей и лён", colors: ["#f5f6f2","#c9b497","#e2e6dc","#6d8774","#374151"] },
+      { name: "Тёплый какао", colors: ["#f0e8df","#8d6d55","#d6c5b3","#6b4c3b","#241e1a"] },
+      { name: "Белый сканди", colors: ["#ffffff","#d6bc98","#f1f5f9","#475569","#111827"] },
+      { name: "Синий и золото", colors: ["#f4f5f7","#b08c62","#dce3ec","#1e3a5f","#b88a44"] },
+      { name: "Пудровый беж", colors: ["#f7f0ec","#c49f85","#e8d9d1","#a66f62","#3b3533"] },
+      { name: "Эко-мох", colors: ["#f2f3ee","#9c7c58","#dfe2d7","#4b634e","#272c27"] }
+    ];
+
+    const COLOR_ROLES = [
+      { idx: 0, label: "Стены" },
+      { idx: 1, label: "Пол / дерево" },
+      { idx: 2, label: "Мебель" },
+      { idx: 3, label: "Акцент" },
+      { idx: 4, label: "Фурнитура" }
+    ];
+
     const TIERS = [
-      { id: "opt", name: "Оптимальный", mult: 1.0, desc: "SPC пол, краска, аккуратные классические двери, разумный свет." },
-      { id: "comfort", name: "Комфорт", mult: 1.32, desc: "Усиленная шумоизоляция, кварц на кухне, расширенный LED и автоматика." },
-      { id: "premium", name: "Премиум", mult: 1.72, desc: "Инженерная доска, скрытые двери, теневые профили, шпон и встроенная сантехника." }
+      { id: "opt", name: "Оптимальный", mult: 1.0, desc: "SPC, краска, классические двери, разумный свет." },
+      { id: "comfort", name: "Комфорт", mult: 1.32, desc: "Кварц на кухне, магнитные треки, расширенный LED." },
+      { id: "premium", name: "Премиум", mult: 1.72, desc: "Инженерка, скрытые двери, шпон, встроенная сантехника." }
     ];
 
     const ROOM_TYPES = {
       living: "Жилая (зал/спальня)",
       kitchen: "Кухня",
       bath: "Санузел / ванная",
-      hall: "Прихожая / лестница",
+      hall: "Прихожая / проход",
       wardrobe: "Гардеробная",
       tech: "Котельная / кладовая"
     };
 
-    // Default townhouse rooms from real mirrored tech passport (161.0 m²)
+    // ==================== 3. LIGHT FIXTURE TYPES (TRACKS + CHANDELIER VARIETIES) ====================
+    const FIXTURE_TYPES = {
+      track: "Магнитная трековая система",
+      chandelier_ring: "Люстра кольцевая LED",
+      chandelier_linear: "Линейный подвес",
+      chandelier_cascade: "Люстра каскадная",
+      chandelier_classic: "Люстра классическая",
+      pendant: "Одиночные подвесы",
+      spot: "Встроенные споты",
+      sconce: "Настенные бра",
+      mirror: "Подсветка зеркала",
+      led: "Скрытая LED-лента",
+      led_steps: "Подсветка ступеней"
+    };
+
+    // ==================== 4. FIXED FLOOR 2 GEOMETRY (WITH CORRIDOR ALCOVE & WALLS!) ====================
     const DEMO_ROOMS = [
       { id: "f1_living", floor: 1, name: "Зал / Столовая", type: "living", w: 6.62, d: 4.96, area: 32.8, x: 0, z: 0, sx: 6.50, sz: 4.72 },
       { id: "f1_stairs", floor: 1, name: "Лестница / холл 1 эт.", type: "hall", w: 4.89, d: 2.45, area: 12.2, x: 0, z: 4.72, sx: 4.85, sz: 2.28 },
@@ -619,15 +776,18 @@
       { id: "f1_kitchen", floor: 1, name: "Кухня", type: "kitchen", w: 3.58, d: 4.96, area: 17.7, x: 0, z: 7.00, sx: 3.55, sz: 5.00 },
       { id: "f1_hall", floor: 1, name: "Прихожая / холл", type: "hall", w: 2.92, d: 4.18, area: 12.2, x: 3.55, z: 7.00, sx: 2.95, sz: 5.00 },
       { id: "f1_boiler", floor: 1, name: "Котельная / щитовая", type: "tech", w: 1.21, d: 1.81, area: 2.0, x: 5.05, z: 10.15, sx: 1.45, sz: 1.85 },
-      { id: "f2_bed1", floor: 2, name: "Спальня 1", type: "living", w: 3.38, d: 5.02, area: 17.0, x: 0, z: 0, sx: 3.25, sz: 4.78 },
-      { id: "f2_bed2", floor: 2, name: "Спальня 2", type: "living", w: 3.10, d: 4.32, area: 13.4, x: 3.25, z: 0, sx: 3.25, sz: 4.78 },
-      { id: "f2_stairs", floor: 2, name: "Лестница + коридор 2 эт.", type: "hall", w: 4.89, d: 2.90, area: 14.2, x: 0, z: 4.78, sx: 4.85, sz: 2.22 },
+      // Floor 2 — NOW INCLUDES THE REAL CORRIDOR ALCOVE (Проход 2.0 м²) AND PROPER L-SHAPED BEDROOM 2!
+      { id: "f2_bed1", floor: 2, name: "Спальня 1 (левая)", type: "living", w: 3.38, d: 5.02, area: 17.0, x: 0, z: 0, sx: 3.25, sz: 4.78 },
+      { id: "f2_bed2", floor: 2, name: "Спальня 2 (правая)", type: "living", w: 3.10, d: 5.03, area: 13.4, x: 3.25, z: 0, sx: 3.25, sz: 4.78, poly: [[3.25,0],[6.50,0],[6.50,4.78],[4.45,4.78],[4.45,3.35],[3.25,3.35]] },
+      { id: "f2_alcove", floor: 2, name: "Проход (тамбур спален)", type: "hall", w: 1.20, d: 1.43, area: 2.0, x: 3.25, z: 3.35, sx: 1.20, sz: 1.43 },
+      { id: "f2_stairs", floor: 2, name: "Лестница 2 эт.", type: "hall", w: 4.85, d: 2.46, area: 12.2, x: 0, z: 4.78, sx: 4.85, sz: 2.22 },
       { id: "f2_master", floor: 2, name: "Мастер-спальня", type: "living", w: 4.97, d: 5.00, area: 24.8, x: 0, z: 7.00, sx: 4.85, sz: 5.00 },
-      { id: "f2_bath", floor: 2, name: "Ванная 2 эт. (объед.)", type: "bath", w: 1.50, d: 4.88, area: 7.3, x: 4.85, z: 4.78, sx: 1.65, sz: 4.22 },
+      { id: "f2_bath", floor: 2, name: "Ванная 2 эт.", type: "bath", w: 1.50, d: 4.88, area: 7.3, x: 4.85, z: 4.78, sx: 1.65, sz: 4.22 },
       { id: "f2_wardrobe", floor: 2, name: "Гардеробная", type: "wardrobe", w: 1.50, d: 2.49, area: 3.7, x: 4.85, z: 9.00, sx: 1.65, sz: 3.00 }
     ];
 
     const DEMO_WALLS = [
+      // FLOOR 1
       { floor: 1, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [{ t0: 0.14, t1: 0.42, y0: 0.05, y1: 2.25, kind: "window" }, { t0: 0.62, t1: 0.88, y0: 0.85, y1: 2.25, kind: "window" }] },
       { floor: 1, x1: 6.50, z1: 0, x2: 6.50, z2: 12.00, outer: true, nx: 1, nz: 0, openings: [] },
       { floor: 1, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [{ t0: 0.25, t1: 0.40, y0: 0, y1: 2.15, kind: "door" }, { t0: 0.60, t1: 0.86, y0: 0.90, y1: 2.20, kind: "window" }] },
@@ -640,269 +800,416 @@
       { floor: 1, x1: 3.55, z1: 7.00, x2: 3.55, z2: 12.00, outer: false, nx: 1, nz: 0, openings: [{ t0: 0.08, t1: 0.28, y0: 0, y1: 2.1, kind: "door" }] },
       { floor: 1, x1: 5.05, z1: 10.15, x2: 6.50, z2: 10.15, outer: false, nx: 0, nz: -1, openings: [] },
       { floor: 1, x1: 5.05, z1: 10.15, x2: 5.05, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.15, t1: 0.60, y0: 0, y1: 2.1, kind: "door" }] },
+
+      // FLOOR 2 (FIXED! Real corridor alcove X=3.25..4.45, Z=3.35..4.78 with proper walls & doors into BOTH upper bedrooms!)
       { floor: 2, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [{ t0: 0.14, t1: 0.38, y0: 0.85, y1: 2.25, kind: "window" }, { t0: 0.62, t1: 0.86, y0: 0.85, y1: 2.25, kind: "window" }] },
       { floor: 2, x1: 6.50, z1: 0, x2: 6.50, z2: 12.00, outer: true, nx: 1, nz: 0, openings: [] },
       { floor: 2, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [{ t0: 0.07, t1: 0.18, y0: 1.0, y1: 2.2, kind: "window" }, { t0: 0.56, t1: 0.86, y0: 0.85, y1: 2.25, kind: "window" }] },
       { floor: 2, x1: 0, z1: 12.00, x2: 0, z2: 0, outer: true, nx: -1, nz: 0, openings: [] },
-      { floor: 2, x1: 3.25, z1: 0, x2: 3.25, z2: 4.78, outer: false, nx: 1, nz: 0, openings: [] },
-      { floor: 2, x1: 0, z1: 4.78, x2: 3.25, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [{ t0: 0.68, t1: 0.94, y0: 0, y1: 2.1, kind: "door" }] },
-      { floor: 2, x1: 4.30, z1: 4.78, x2: 6.50, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [] },
+      // Shared wall between Bed 1 & Bed 2 (solid Z=0..3.35)
+      { floor: 2, x1: 3.25, z1: 0, x2: 3.25, z2: 3.35, outer: false, nx: 1, nz: 0, openings: [] },
+      // Wall between Bed 1 & Corridor Alcove (Z=3.35..4.78) with DOOR into Bed 1!
+      { floor: 2, x1: 3.25, z1: 3.35, x2: 3.25, z2: 4.78, outer: false, nx: 1, nz: 0, openings: [{ t0: 0.18, t1: 0.78, y0: 0, y1: 2.1, kind: "door" }] },
+      // TOP horizontal wall of Corridor Alcove (Z=3.35, X=3.25..4.45) with DOOR into Bed 2 (upper-right bedroom)!
+      { floor: 2, x1: 3.25, z1: 3.35, x2: 4.45, z2: 3.35, outer: false, nx: 0, nz: 1, openings: [{ t0: 0.15, t1: 0.85, y0: 0, y1: 2.1, kind: "door" }] },
+      // RIGHT vertical wall of Corridor Alcove (X=4.45, Z=3.35..4.78) enclosing Bed 2 wardrobe niche!
+      { floor: 2, x1: 4.45, z1: 3.35, x2: 4.45, z2: 4.78, outer: false, nx: -1, nz: 0, openings: [] },
+      // Solid wall separating Bed 1 from Stairs (Z=4.78, X=0..3.25)
+      { floor: 2, x1: 0, z1: 4.78, x2: 3.25, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [] },
+      // Solid wall separating Bed 2 from Bathroom/Stairs (Z=4.78, X=4.45..6.50) — open portal to alcove is X=3.25..4.45
+      { floor: 2, x1: 4.45, z1: 4.78, x2: 6.50, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [] },
+      // Master / Stairs / Bath / Wardrobe walls
       { floor: 2, x1: 0, z1: 7.00, x2: 4.05, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [] },
       { floor: 2, x1: 4.85, z1: 4.78, x2: 4.85, z2: 9.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.14, t1: 0.34, y0: 0, y1: 2.1, kind: "door" }] },
       { floor: 2, x1: 4.85, z1: 9.00, x2: 6.50, z2: 9.00, outer: false, nx: 0, nz: 1, openings: [] },
       { floor: 2, x1: 4.85, z1: 9.00, x2: 4.85, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.55, t1: 0.84, y0: 0, y1: 2.1, kind: "door" }] }
     ];
 
-    const DEMO_FURNITURE = [
-      { floor: 1, x: 0.55, y: 0, z: 1.05, w: 2.65, h: 0.78, d: 1.05, color: "#c8b8a4" },
-      { floor: 1, x: 2.15, y: 0, z: 2.05, w: 1.05, h: 0.45, d: 0.85, color: "#c8b8a4" },
-      { floor: 1, x: 1.05, y: 0, z: 2.55, w: 1.05, h: 0.38, d: 0.65, color: "#9c7552" },
-      { floor: 1, x: 1.25, y: 1.15, z: 4.58, w: 1.45, h: 0.82, d: 0.08, color: "#1e293b" },
-      { floor: 1, x: 4.45, y: 0, z: 1.15, w: 1.05, h: 0.75, d: 2.25, color: "#a47a52" },
-      { floor: 1, x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85, color: "#b68b5e" },
-      { floor: 1, x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85, color: "#ad8154" },
-      { floor: 1, x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85, color: "#a3784c" },
-      { floor: 1, x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85, color: "#9c7146" },
-      { floor: 1, x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85, color: "#91673d" },
-      { floor: 1, x: 5.80, y: 0, z: 5.35, w: 0.62, h: 0.84, d: 1.00, color: "#e2e8f0" },
-      { floor: 1, x: 5.85, y: 0, z: 6.45, w: 0.55, h: 0.45, d: 0.40, color: "#f1f5f9" },
-      { floor: 1, x: 0.04, y: 0, z: 9.10, w: 0.62, h: 0.88, d: 2.84, color: "#d6cec2" },
-      { floor: 1, x: 0.66, y: 0, z: 11.32, w: 2.25, h: 0.88, d: 0.62, color: "#dfd8cd" },
-      { floor: 1, x: 2.88, y: 0, z: 9.20, w: 0.62, h: 2.25, d: 2.74, color: "#c2b8a8" },
-      { floor: 1, x: 1.10, y: 0, z: 7.45, w: 1.35, h: 0.75, d: 0.85, color: "#a47a52" },
-      { floor: 1, x: 5.82, y: 0, z: 7.15, w: 0.62, h: 2.45, d: 2.80, color: "#bfb5a6" },
-      { floor: 2, x: 0.08, y: 0, z: 1.45, w: 2.05, h: 0.52, d: 1.65, color: "#cfc3b4" },
-      { floor: 2, x: 0.08, y: 0, z: 0.85, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-      { floor: 2, x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-      { floor: 2, x: 3.12, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
-      { floor: 2, x: 0.15, y: 0, z: 4.10, w: 1.95, h: 2.40, d: 0.60, color: "#c2b5a3" },
-      { floor: 2, x: 4.38, y: 0, z: 1.45, w: 2.04, h: 0.52, d: 1.65, color: "#cfc3b4" },
-      { floor: 2, x: 5.94, y: 0, z: 0.85, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-      { floor: 2, x: 5.94, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-      { floor: 2, x: 3.30, y: 1.05, z: 1.93, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
-      { floor: 2, x: 4.65, y: 0, z: 4.10, w: 1.75, h: 2.40, d: 0.60, color: "#c2b5a3" },
-      { floor: 2, x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.54, d: 1.95, color: "#c9bbae" },
-      { floor: 2, x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" },
-      { floor: 2, x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" },
-      { floor: 2, x: 4.20, y: 0, z: 9.20, w: 0.55, h: 0.75, d: 1.35, color: "#a47a52" },
-      { floor: 2, x: 5.05, y: 0, z: 4.86, w: 1.38, h: 0.14, d: 1.05, color: "#cbd5e1" },
-      { floor: 2, x: 5.82, y: 0, z: 6.15, w: 0.60, h: 0.85, d: 0.90, color: "#e2e8f0" },
-      { floor: 2, x: 5.55, y: 0, z: 7.25, w: 0.85, h: 0.58, d: 1.65, color: "#f8fafc" },
-      { floor: 2, x: 5.82, y: 0, z: 9.10, w: 0.60, h: 2.45, d: 2.75, color: "#b69c7e" }
+    // ==================== 5. INTERACTIVE FURNITURE, APPLIANCE & PLUMBING PROPOSALS ====================
+    const LAYOUT_PROPOSALS = [
+      {
+        zone: "living", floor: 1, title: "Гостиная + Столовая",
+        options: [
+          { id: "a", name: "Угловой диван + стол на 6 персон", desc: "Классическая семейная зона отдыха, широкий проход к террасе." },
+          { id: "b", name: "Прямой диван + 2 кресла + стол на 8", desc: "Удобно для приёма больших компаний и гостей." },
+          { id: "c", name: "Угловой диван + рабочий стол у окна", desc: "Выделенное светлое рабочее место на 1 этаже." }
+        ]
+      },
+      {
+        zone: "kitchen", floor: 1, title: "Кухня (мебель + бытовая техника)",
+        options: [
+          { id: "a", name: "П-образная с мойкой у окна + стол", desc: "Варка слева, мойка + ПММ у окна, пеналы (холодильник + духовка/СВЧ) справа." },
+          { id: "b", name: "Г-образная + барный полуостров", desc: "Современная посадка за полуостровом + максимум рабочей поверхности." }
+        ]
+      },
+      {
+        zone: "bath1", floor: 1, title: "Санузел 1 этажа (сантехника)",
+        options: [
+          { id: "a", name: "Гостевой с/у + постирочная колонна", desc: "Инсталляция, тумба с раковиной, стиральная + сушильная машины." },
+          { id: "b", name: "Гостевой с/у с душевой 90×90", desc: "Полноценный второй душ на 1 этаже + компактная раковина." }
+        ]
+      },
+      {
+        zone: "bath2", floor: 2, title: "Ванная 2 этажа (сантехника)",
+        options: [
+          { id: "a", name: "Ванна 170 + строительный душ (2-в-1)", desc: "Максимум комфорта: и быстрый душ, и полноценная ванна." },
+          { id: "b", name: "Две раковины + ванна 180 + хозшкаф", desc: "Удобно утром вдвоём + глубокий шкаф для полотенец." }
+        ]
+      },
+      {
+        zone: "master", floor: 2, title: "Мастер-спальня (мебель)",
+        options: [
+          { id: "a", name: "Кровать 180×200 + туалетный столик", desc: "Две тумбы, туалетный столик с зеркалом и кресло для чтения." },
+          { id: "b", name: "Кровать 180×200 + кабинет + ТВ-комод", desc: "Полноценный рабочий стол 140 см у окна + комод напротив кровати." }
+        ]
+      }
     ];
 
+    const EQUIPMENT_CATALOG = [
+      { id: "eq_dw", cat: "Техника кухни", name: "Встроенная посудомоечная машина 60 см", def: true },
+      { id: "eq_oven", cat: "Техника кухни", name: "Духовой шкаф + встроенная СВЧ в пенале", def: true },
+      { id: "eq_fridge", cat: "Техника кухни", name: "Встроенный холодильник (неотключаемая линия)", def: true },
+      { id: "eq_disposal", cat: "Техника кухни", name: "Измельчитель пищевых отходов + фильтр воды", def: true },
+      { id: "eq_dryer", cat: "Постирочная", name: "Стиральная + сушильная машина (колонна)", def: true },
+      { id: "eq_robo", cat: "Уборка", name: "Станция робота-пылесоса (розетка в холле/шкафу)", def: true },
+      { id: "eq_bidet", cat: "Сантехника", name: "Гигиенический душ в обоих санузлах", def: true },
+      { id: "eq_towel", cat: "Сантехника", name: "Электрополотенцесушители скрытого монтажа", def: true },
+      { id: "eq_leak", cat: "Безопасность", name: "Система защиты от протечек (шаровые краны + 4 датчика)", def: true },
+      { id: "eq_gas", cat: "Безопасность", name: "Датчики утечки газа и дыма (кухня + котельная)", def: true }
+    ];
+
+    function buildDynamicFurniture() {
+      const lp = state.layouts;
+      const items = [
+        // Stairs (always on F1)
+        { floor: 1, x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85, color: "#b68b5e" },
+        { floor: 1, x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85, color: "#ad8154" },
+        { floor: 1, x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85, color: "#a3784c" },
+        { floor: 1, x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85, color: "#9c7146" },
+        { floor: 1, x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85, color: "#91673d" },
+        // Hall wardrobe
+        { floor: 1, x: 5.82, y: 0, z: 7.15, w: 0.62, h: 2.45, d: 2.80, color: "#bfb5a6" },
+        // Bedroom 1 & Bedroom 2 & Wardrobe (Floor 2)
+        { floor: 2, x: 0.08, y: 0, z: 1.45, w: 2.05, h: 0.52, d: 1.65, color: "#cfc3b4" },
+        { floor: 2, x: 0.08, y: 0, z: 0.85, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
+        { floor: 2, x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
+        { floor: 2, x: 3.12, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
+        { floor: 2, x: 0.15, y: 0, z: 4.10, w: 2.15, h: 2.40, d: 0.60, color: "#c2b5a3" },
+        { floor: 2, x: 4.38, y: 0, z: 1.15, w: 2.04, h: 0.52, d: 1.65, color: "#cfc3b4" },
+        { floor: 2, x: 5.94, y: 0, z: 0.55, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
+        { floor: 2, x: 5.94, y: 0, z: 2.88, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
+        { floor: 2, x: 3.30, y: 1.05, z: 1.93, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
+        { floor: 2, x: 4.55, y: 0, z: 4.10, w: 1.85, h: 2.40, d: 0.60, color: "#c2b5a3" },
+        { floor: 2, x: 5.82, y: 0, z: 9.10, w: 0.60, h: 2.45, d: 2.75, color: "#b69c7e" }
+      ];
+
+      // Living Room layout options
+      items.push({ floor: 1, x: 1.25, y: 1.15, z: 4.58, w: 1.45, h: 0.82, d: 0.08, color: "#1e293b" });
+      if (lp.living === "b") {
+        items.push(
+          { floor: 1, x: 0.65, y: 0, z: 1.15, w: 2.45, h: 0.78, d: 0.98, color: "#c8b8a4" },
+          { floor: 1, x: 0.45, y: 0, z: 2.55, w: 0.82, h: 0.75, d: 0.82, color: "#b59d84" },
+          { floor: 1, x: 2.65, y: 0, z: 2.55, w: 0.82, h: 0.75, d: 0.82, color: "#b59d84" },
+          { floor: 1, x: 1.45, y: 0, z: 2.65, w: 0.95, h: 0.38, d: 0.65, color: "#9c7552" },
+          { floor: 1, x: 4.35, y: 0, z: 0.95, w: 1.10, h: 0.75, d: 2.75, color: "#a47a52" }
+        );
+      } else if (lp.living === "c") {
+        items.push(
+          { floor: 1, x: 0.55, y: 0, z: 1.25, w: 2.55, h: 0.78, d: 0.98, color: "#c8b8a4" },
+          { floor: 1, x: 2.15, y: 0, z: 2.20, w: 0.95, h: 0.45, d: 0.80, color: "#c8b8a4" },
+          { floor: 1, x: 1.05, y: 0, z: 2.75, w: 0.95, h: 0.38, d: 0.58, color: "#9c7552" },
+          { floor: 1, x: 4.55, y: 0, z: 0.25, w: 1.45, h: 0.75, d: 0.65, color: "#8c6543" },
+          { floor: 1, x: 4.55, y: 0, z: 1.95, w: 1.00, h: 0.75, d: 1.60, color: "#a47a52" }
+        );
+      } else {
+        items.push(
+          { floor: 1, x: 0.55, y: 0, z: 1.05, w: 2.65, h: 0.78, d: 1.05, color: "#c8b8a4" },
+          { floor: 1, x: 2.15, y: 0, z: 2.05, w: 1.05, h: 0.45, d: 0.85, color: "#c8b8a4" },
+          { floor: 1, x: 1.05, y: 0, z: 2.55, w: 1.05, h: 0.38, d: 0.65, color: "#9c7552" },
+          { floor: 1, x: 4.45, y: 0, z: 1.15, w: 1.05, h: 0.75, d: 2.25, color: "#a47a52" }
+        );
+      }
+
+      // Kitchen layout options
+      if (lp.kitchen === "b") {
+        items.push(
+          { floor: 1, x: 0.04, y: 0, z: 8.40, w: 0.62, h: 0.88, d: 3.54, color: "#d6cec2" },
+          { floor: 1, x: 0.66, y: 0, z: 11.32, w: 2.84, h: 0.88, d: 0.62, color: "#dfd8cd" },
+          { floor: 1, x: 1.10, y: 0, z: 8.65, w: 1.95, h: 0.90, d: 0.85, color: "#b59d84" } // Peninsula
+        );
+      } else {
+        items.push(
+          { floor: 1, x: 0.04, y: 0, z: 9.10, w: 0.62, h: 0.88, d: 2.84, color: "#d6cec2" },
+          { floor: 1, x: 0.66, y: 0, z: 11.32, w: 2.25, h: 0.88, d: 0.62, color: "#dfd8cd" },
+          { floor: 1, x: 2.88, y: 0, z: 9.20, w: 0.62, h: 2.25, d: 2.74, color: "#c2b8a8" },
+          { floor: 1, x: 1.10, y: 0, z: 7.45, w: 1.35, h: 0.75, d: 0.85, color: "#a47a52" }
+        );
+      }
+
+      // Bath 1 options
+      if (lp.bath1 === "b") {
+        items.push(
+          { floor: 1, x: 5.55, y: 0, z: 4.82, w: 0.90, h: 0.16, d: 0.90, color: "#cbd5e1" },
+          { floor: 1, x: 5.88, y: 0, z: 5.85, w: 0.55, h: 0.84, d: 0.55, color: "#e2e8f0" },
+          { floor: 1, x: 5.85, y: 0, z: 6.50, w: 0.55, h: 0.45, d: 0.40, color: "#f1f5f9" }
+        );
+      } else {
+        items.push(
+          { floor: 1, x: 5.80, y: 0, z: 5.35, w: 0.62, h: 0.84, d: 1.00, color: "#e2e8f0" },
+          { floor: 1, x: 5.85, y: 0, z: 6.45, w: 0.55, h: 0.45, d: 0.40, color: "#f1f5f9" }
+        );
+      }
+
+      // Bath 2 options
+      if (lp.bath2 === "b") {
+        items.push(
+          { floor: 2, x: 5.82, y: 0, z: 5.05, w: 0.60, h: 0.85, d: 1.55, color: "#e2e8f0" },
+          { floor: 2, x: 5.55, y: 0, z: 7.15, w: 0.88, h: 0.58, d: 1.75, color: "#f8fafc" },
+          { floor: 2, x: 5.00, y: 0, z: 6.10, w: 0.45, h: 2.20, d: 0.55, color: "#cbd5e1" }
+        );
+      } else {
+        items.push(
+          { floor: 2, x: 5.05, y: 0, z: 4.86, w: 1.38, h: 0.14, d: 1.05, color: "#cbd5e1" },
+          { floor: 2, x: 5.82, y: 0, z: 6.15, w: 0.60, h: 0.85, d: 0.90, color: "#e2e8f0" },
+          { floor: 2, x: 5.55, y: 0, z: 7.25, w: 0.85, h: 0.58, d: 1.65, color: "#f8fafc" }
+        );
+      }
+
+      // Master Bedroom options
+      items.push(
+        { floor: 2, x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.54, d: 1.95, color: "#c9bbae" },
+        { floor: 2, x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" },
+        { floor: 2, x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" }
+      );
+      if (lp.master === "b") {
+        items.push(
+          { floor: 2, x: 1.60, y: 0, z: 11.20, w: 1.45, h: 0.75, d: 0.65, color: "#8c6543" },
+          { floor: 2, x: 4.25, y: 0, z: 8.80, w: 0.50, h: 0.72, d: 1.65, color: "#a47a52" },
+          { floor: 2, x: 4.68, y: 1.10, z: 9.05, w: 0.08, h: 0.72, d: 1.15, color: "#1e293b" }
+        );
+      } else {
+        items.push(
+          { floor: 2, x: 4.20, y: 0, z: 9.20, w: 0.55, h: 0.75, d: 1.35, color: "#a47a52" },
+          { floor: 2, x: 2.85, y: 0, z: 10.85, w: 0.80, h: 0.75, d: 0.80, color: "#c2b5a3" }
+        );
+      }
+      return items;
+    }
+
+    // ==================== 6. LIGHTING GROUPS & ELECTRICAL POINTS (WITH TRACKS & CHANDELIER TYPES!) ====================
     const LIGHT_GROUPS = [
-      { id: "g1", floor: 1, code: "Гр. 1", kelvin: 2700, name: "Гостиная: люстра + 6 спотов + торшер", posts: "У входа в зал · 2700K" },
+      { id: "g1", floor: 1, code: "Гр. 1", kelvin: 2700, name: "Гостиная: люстра (кольцевая LED) + торшер", posts: "У входа в зал · 2700K" },
+      { id: "g1_track", floor: 1, code: "Трек 1", kelvin: 3000, name: "Магнитный трек гостиной (П-образный)", posts: "Отд. клавиша / диммер · 3000K" },
       { id: "g_tv_led", floor: 1, code: "ТВ LED", kelvin: 2700, name: "Подсветка ТВ-панели", posts: "Отд. клавиша · 2700K" },
-      { id: "g2", floor: 1, code: "Гр. 2", kelvin: 2700, name: "Столовая: подвес над центром стола", posts: "Независимо от Гр. 1 · 2700K" },
-      { id: "g3", floor: 1, code: "Гр. 3", kelvin: 3000, name: "Лестница: общий свет", posts: "Проходной 1 эт. ↔ 2 эт." },
+      { id: "g2", floor: 1, code: "Гр. 2", kelvin: 2700, name: "Столовая: линейный подвес над столом", posts: "Независимо от Гр. 1 · 2700K" },
+      { id: "g3", floor: 1, code: "Гр. 3", kelvin: 3000, name: "Лестница: каскадная люстра + споты", posts: "Проходной 1 эт. ↔ 2 эт." },
       { id: "g3a", floor: 1, code: "Гр. 3А", kelvin: 2700, name: "Подсветка ступеней лестницы (8 т.)", posts: "Отдельная группа · 2700K" },
-      { id: "g_k_main", floor: 1, code: "Кухня", kelvin: 3000, name: "Кухня: 4 встроенных спота", posts: "2-кл. выкл. у входа" },
+      { id: "g_k_main", floor: 1, code: "Трек К", kelvin: 3000, name: "Кухня: линейный магнитный трек + споты", posts: "2-кл. выкл. у входа" },
       { id: "g_k_led", floor: 1, code: "Фартук", kelvin: 4000, name: "LED фартука и фасадов кухни", posts: "Рабочий 4000K" },
-      { id: "g_hall", floor: 1, code: "Холл", kelvin: 3000, name: "Прихожая (3 спота) + Котельная (1)", posts: "У входной двери" },
-      { id: "g_hall_led", floor: 1, code: "Холл LED", kelvin: 3000, name: "Зеркало в пол + LED шкафа прихожей", posts: "Отд. клавиша" },
-      { id: "g_b1", floor: 1, code: "С/У 1", kelvin: 3500, name: "С/У 1 эт.: 2 спота IP44 + зеркало", posts: "Выкл. снаружи H=900" },
+      { id: "g_hall", floor: 1, code: "Трек Х", kelvin: 3000, name: "Прихожая: трек + LED зеркала/шкафа", posts: "У входной двери" },
+      { id: "g_b1", floor: 1, code: "С/У 1", kelvin: 3500, name: "С/У 1 эт.: споты IP44 + зеркало 4000K", posts: "Выкл. снаружи H=900" },
       { id: "g_a2", floor: 1, code: "А2", kelvin: 3000, name: "Бра уличное у балконной двери", posts: "У выхода на террасу" },
-      { id: "g7", floor: 2, code: "Гр. 7", kelvin: 2700, name: "Спальня 1: люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
+      { id: "g7", floor: 2, code: "Гр. 7", kelvin: 2700, name: "Спальня 1: кольцевая люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
       { id: "g7_bra", floor: 2, code: "Бра С1", kelvin: 2700, name: "Спальня 1: 2 прикроватных бра", posts: "Над тумбами H=1550" },
       { id: "g8", floor: 2, code: "Гр. 8", kelvin: 2700, name: "Спальня 2: люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
       { id: "g8_bra", floor: 2, code: "Бра С2", kelvin: 2700, name: "Спальня 2: 2 прикроватных бра", posts: "Над тумбами H=1550" },
-      { id: "g10", floor: 2, code: "Гр. 10", kelvin: 2700, name: "Мастер-спальня: люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
+      { id: "g10", floor: 2, code: "Гр. 10", kelvin: 2700, name: "Мастер-спальня: люстра + магнитный трек", posts: "3 поста (вход + 2 тумбы)" },
       { id: "g10_bra", floor: 2, code: "Бра М", kelvin: 2700, name: "Мастер: 2 бра + свет столика (3500K)", posts: "У тумб и столика" },
-      { id: "g9", floor: 2, code: "Гр. 9/9А", kelvin: 3500, name: "Ванная 2 эт.: 2 спота IP44 + зеркало", posts: "Выкл. снаружи H=900" },
-      { id: "g11", floor: 2, code: "Гр. 11/11А", kelvin: 3500, name: "Гардероб: спот + LED шкафов", posts: "Выкл. снаружи H=900" }
+      { id: "g9", floor: 2, code: "Гр. 9/9А", kelvin: 3500, name: "Ванная 2 эт.: споты IP44 + зеркало", posts: "Выкл. снаружи H=900" },
+      { id: "g11", floor: 2, code: "Гр. 11/11А", kelvin: 3500, name: "Гардероб: трек + LED шкафов", posts: "Выкл. снаружи H=900" }
     ];
 
     const DEMO_POINTS = [
       // Floor 1 electrical
       { id: "p1", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. балкон + бра А2", spec: "1КЛ у террасной двери", hMm: 900, x: 0.65, y: 0.90, z: 0.06 },
       { id: "p2", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Розетка у балкона", spec: "1×220V (рамка 1х)", hMm: 300, x: 0.65, y: 0.30, z: 0.06 },
-      { id: "p3", floor: 1, room: "Зал / Столовая", kind: "power", isAc: true, label: "Кондиционер (1 эт.)", spec: "Отд. линия + трасса + дренаж (вне обдува дивана)", hMm: 2700, x: 3.15, y: 2.70, z: 0.14 },
+      { id: "p3", floor: 1, room: "Зал / Столовая", kind: "power", isAc: true, label: "Кондиционер (1 эт.)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 3.15, y: 2.70, z: 0.14 },
       { id: "p4", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Сбоку от дивана", spec: "2×220V + USB (торшер / зарядки)", hMm: 300, x: 0.06, y: 0.30, z: 1.55 },
-      { id: "p5", floor: 1, room: "Зал / Столовая", kind: "tv", label: "ТВ + LAN (Гостиная)", spec: "3×220V + UTP RJ45 (рамка 4х), без тумбы", hMm: 1600, x: 1.95, y: 1.60, z: 4.66 },
+      { id: "p5", floor: 1, room: "Зал / Столовая", kind: "tv", label: "ТВ + LAN (Гостиная)", spec: "3×220V + UTP RJ45 (рамка 4х)", hMm: 1600, x: 1.95, y: 1.60, z: 4.66 },
       { id: "p6", floor: 1, room: "Зал / Столовая", kind: "tv", label: "Резерв ТВ за картиной", spec: "3×220V + LAN (рамка 4х)", hMm: 1600, x: 6.44, y: 1.60, z: 1.65 },
       { id: "p7", floor: 1, room: "Зал / Столовая", kind: "socket", label: "У обеденного стола", spec: "1×220V", hMm: 300, x: 6.44, y: 0.30, z: 2.75 },
-      { id: "p8", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. Зал + Стол + ТВ LED", spec: "3 клавиши на входе в зал", hMm: 900, x: 3.45, y: 0.90, z: 4.66 },
+      { id: "p8", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. Зал + Трек + Стол", spec: "3 клавиши на входе в зал", hMm: 900, x: 3.45, y: 0.90, z: 4.66 },
       { id: "p9", floor: 1, room: "Лестница / холл 1 эт.", kind: "switch", label: "Проходной лестницы (низ)", spec: "1КЛ проходной + клавиша ступеней", hMm: 900, x: 3.55, y: 0.90, z: 4.78 },
       { id: "p10", floor: 1, room: "Санузел 1 этажа", kind: "switch", label: "Выкл. С/У 1 (снаружи)", spec: "2-кл. (споты + зеркало)", hMm: 900, x: 4.79, y: 0.90, z: 5.70 },
       { id: "p11", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "У раковины (IP44)", spec: "Влагозащищённая IP44 через УЗО 30 мА", hMm: 1050, x: 6.44, y: 1.05, z: 5.50 },
       { id: "p12", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "Стиралка + сушка (IP44)", spec: "2×IP44 отд. линия сбоку от машин", hMm: 500, x: 6.44, y: 0.50, z: 6.05 },
-      { id: "p13", floor: 1, room: "Кухня", kind: "switch", label: "Выкл. кухни (2-кл.)", spec: "Споты + LED фартука", hMm: 900, x: 3.49, y: 0.90, z: 7.25 },
-      { id: "p14", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 1 (3×220V)", spec: "+150 мм над столешницей (H=1050)", hMm: 1050, x: 0.06, y: 1.05, z: 9.55 },
+      { id: "p13", floor: 1, room: "Кухня", kind: "switch", label: "Выкл. кухни (2-кл.)", spec: "Трек кухни + LED фартука", hMm: 900, x: 3.49, y: 0.90, z: 7.25 },
+      { id: "p14", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 1 (3×220V)", spec: "+150 мм над столешницей", hMm: 1050, x: 0.06, y: 1.05, z: 9.55 },
       { id: "p15", floor: 1, room: "Кухня", kind: "power", label: "Варочная + Вытяжка", spec: "Силовой H=500 + вытяжка H=2400", hMm: 500, x: 0.06, y: 0.50, z: 10.45 },
       { id: "p16", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 2 (2×220V)", spec: "Чайник / кофемашина", hMm: 1050, x: 0.06, y: 1.05, z: 11.15 },
-      { id: "p17", floor: 1, room: "Кухня", kind: "ip44", label: "ПММ (IP44) + Фильтр", spec: "Строго в секции под мойкой (не за ПММ!)", hMm: 400, x: 1.75, y: 0.40, z: 11.94 },
-      { id: "p18", floor: 1, room: "Кухня", kind: "power", label: "Духовка + СВЧ", spec: "В цоколе H=100 мм (чтобы техника встала вплотную)", hMm: 100, x: 3.49, y: 0.10, z: 9.80 },
-      { id: "p19", floor: 1, room: "Кухня", kind: "power", label: "Холодильник (неоткл.)", spec: "Отд. линия мимо Мастер-выключателя, цоколь H=100", hMm: 100, x: 3.49, y: 0.10, z: 10.95 },
+      { id: "p17", floor: 1, room: "Кухня", kind: "ip44", label: "ПММ (IP44) + Фильтр", spec: "В секции под мойкой (не за ПММ)", hMm: 400, x: 1.75, y: 0.40, z: 11.94 },
+      { id: "p18", floor: 1, room: "Кухня", kind: "power", label: "Духовка + СВЧ", spec: "В цоколе H=100 мм", hMm: 100, x: 3.49, y: 0.10, z: 9.80 },
+      { id: "p19", floor: 1, room: "Кухня", kind: "power", label: "Холодильник (неоткл.)", spec: "Отд. линия мимо Мастер-выкл., цоколь H=100", hMm: 100, x: 3.49, y: 0.10, z: 10.95 },
       { id: "p20", floor: 1, room: "Кухня", kind: "socket", label: "У обеденного стола кухни", spec: "2×220V", hMm: 300, x: 1.75, y: 0.30, z: 7.06 },
-      { id: "p21", floor: 1, room: "Прихожая / холл", kind: "switch", isMaster: true, label: "МАСТЕР-ВЫКЛЮЧАТЕЛЬ", spec: "Выкл. весь свет при выходе (кроме котла/холод./роутера)", hMm: 1200, x: 4.98, y: 1.20, z: 11.55 },
-      { id: "p22", floor: 1, room: "Прихожая / холл", kind: "socket", label: "Сушка обуви / пылесос", spec: "1×220V", hMm: 300, x: 3.61, y: 0.30, z: 9.20 },
-      { id: "p23", floor: 1, room: "Котельная / щитовая", kind: "power", label: "Электрощит + Модем (4×RJ45)", spec: "ЩР + реле напряжения + свод LAN + котёл", hMm: 1600, x: 6.44, y: 1.60, z: 11.05 },
+      { id: "p21", floor: 1, room: "Прихожая / холл", kind: "switch", isMaster: true, label: "МАСТЕР-ВЫКЛЮЧАТЕЛЬ", spec: "Выкл. весь свет при выходе", hMm: 1200, x: 4.98, y: 1.20, z: 11.55 },
+      { id: "p22", floor: 1, room: "Прихожая / холл", kind: "socket", label: "Робот-пылесос / сушка обуви", spec: "1×220V", hMm: 300, x: 3.61, y: 0.30, z: 9.20 },
+      { id: "p23", floor: 1, room: "Котельная / щитовая", kind: "power", label: "Электрощит + Модем (4×RJ45)", spec: "ЩР + реле напряжения + LAN + котёл", hMm: 1600, x: 6.44, y: 1.60, z: 11.05 },
 
       // Safety sensors
       { id: "s1", floor: 1, room: "Кухня", kind: "sensor", sensorType: "water", label: "Датчик протечки (Мойка)", spec: "На полу под мойкой/ПММ", hMm: 0, x: 1.75, y: 0.05, z: 11.62 },
       { id: "s2", floor: 1, room: "Санузел 1 этажа", kind: "sensor", sensorType: "water", label: "Датчик протечки (С/У 1)", spec: "На полу у стиральной машины", hMm: 0, x: 5.75, y: 0.05, z: 5.80 },
-      { id: "s3", floor: 1, room: "Котельная / щитовая", kind: "sensor", sensorType: "water", label: "Контроллер протечек (краны)", spec: "Блок перекрытия ХВС/ГВС + датчик", hMm: 400, x: 5.75, y: 0.40, z: 11.45 },
+      { id: "s3", floor: 1, room: "Котельная / щитовая", kind: "sensor", sensorType: "water", label: "Контроллер протечек (краны)", spec: "Блок перекрытия ХВС/ГВС", hMm: 400, x: 5.75, y: 0.40, z: 11.45 },
       { id: "s4", floor: 1, room: "Кухня", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Кухня)", spec: "Под потолком над газовой плитой", hMm: 2850, x: 0.42, y: 2.85, z: 10.45 },
       { id: "s5", floor: 1, room: "Котельная / щитовая", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Котельная)", spec: "Над газовым котлом", hMm: 2850, x: 5.85, y: 2.85, z: 10.65 },
-      { id: "s6", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "sensor", sensorType: "water", label: "Датчик протечки (Ванная 2)", spec: "Защита потолка 1 этажа", hMm: 0, x: 5.72, y: 0.05, z: 6.75 },
+      { id: "s6", floor: 2, room: "Ванная 2 эт.", kind: "sensor", sensorType: "water", label: "Датчик протечки (Ванная 2)", spec: "Защита потолка 1 этажа", hMm: 0, x: 5.72, y: 0.05, z: 6.75 },
 
-      // Floor 2 electrical
-      { id: "p24", floor: 2, room: "Спальня 1", kind: "power", isAc: true, label: "Кондиционер (Спальня 1)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.55, y: 2.70, z: 0.14 },
-      { id: "p25", floor: 2, room: "Спальня 1", kind: "socket", label: "Тумба 1 (Спальня 1)", spec: "1×220V + дубль света + бра (над тумбой 520 мм)", hMm: 650, x: 0.06, y: 0.65, z: 1.08 },
-      { id: "p26", floor: 2, room: "Спальня 1", kind: "socket", label: "Тумба 2 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 3.42 },
-      { id: "p27", floor: 2, room: "Спальня 1", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "Рамка 4х на общей перегородке (H=1400)", hMm: 1400, x: 3.19, y: 1.40, z: 2.30 },
-      { id: "p28", floor: 2, room: "Спальня 1", kind: "switch", label: "Входной пост Гр.7", spec: "Проходной 2КЛ у входа", hMm: 900, x: 2.15, y: 0.90, z: 4.72 },
-      { id: "p29", floor: 2, room: "Спальня 2", kind: "power", isAc: true, label: "Кондиционер (Спальня 2)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 3.95, y: 2.70, z: 0.14 },
-      { id: "p30", floor: 2, room: "Спальня 2", kind: "socket", label: "Тумба 1 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 1.08 },
-      { id: "p31", floor: 2, room: "Спальня 2", kind: "socket", label: "Тумба 2 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 3.42 },
-      { id: "p32", floor: 2, room: "Спальня 2", kind: "tv", label: "ТВ 2 (смещ. +180 мм)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм!)", hMm: 1400, x: 3.31, y: 1.40, z: 2.48 },
+      // Floor 2 electrical (aligned with fixed corridor alcove doors!)
+      { id: "p24", floor: 2, room: "Спальня 1 (левая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 1)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.55, y: 2.70, z: 0.14 },
+      { id: "p25", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 1 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 1.08 },
+      { id: "p26", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 2 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 3.42 },
+      { id: "p27", floor: 2, room: "Спальня 1 (левая)", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "Рамка 4х на общей перегородке (H=1400)", hMm: 1400, x: 3.19, y: 1.40, z: 2.30 },
+      { id: "p28", floor: 2, room: "Спальня 1 (левая)", kind: "switch", label: "Входной пост Гр.7 (из тамбура)", spec: "Проходной 2КЛ у двери тамбура", hMm: 900, x: 3.18, y: 0.90, z: 3.55 },
+      { id: "p29", floor: 2, room: "Спальня 2 (правая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 2)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 3.95, y: 2.70, z: 0.14 },
+      { id: "p30", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 1 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 0.80 },
+      { id: "p31", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 2 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 3.10 },
+      { id: "p32", floor: 2, room: "Спальня 2 (правая)", kind: "tv", label: "ТВ 2 (смещ. +180 мм)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм)", hMm: 1400, x: 3.31, y: 1.40, z: 2.48 },
+      { id: "p32s", floor: 2, room: "Спальня 2 (правая)", kind: "switch", label: "Входной пост Гр.8 (из тамбура)", spec: "Проходной 2КЛ справа от двери в тамбуре", hMm: 900, x: 4.35, y: 0.90, z: 3.28 },
       { id: "p33", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 1", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 8.28 },
       { id: "p34", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 2", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 10.95 },
-      { id: "p35", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Рабочий / туал. столик", spec: "2×220V + RJ45 (+100 мм над столешницей)", hMm: 850, x: 4.79, y: 0.85, z: 9.85 },
+      { id: "p35", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Рабочий / туал. столик", spec: "2×220V + RJ45 (+100 мм над столом)", hMm: 850, x: 4.79, y: 0.85, z: 9.85 },
       { id: "p36", floor: 2, room: "Мастер-спальня", kind: "power", isAc: true, label: "Кондиционер (Мастер)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.60, y: 2.70, z: 11.86 },
       { id: "p37", floor: 2, room: "Мастер-спальня", kind: "switch", label: "Входной пост Гр.10", spec: "Проходной 2КЛ у входа", hMm: 900, x: 3.90, y: 0.90, z: 7.06 },
-      { id: "p38", floor: 2, room: "Лестница + коридор 2 эт.", kind: "switch", label: "Проходной лестницы (верх)", spec: "1КЛ проходной в паре с 1 этажом", hMm: 900, x: 3.90, y: 0.90, z: 6.94 },
-      { id: "p39", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "switch", label: "Выкл. Ванной (снаружи)", spec: "2-кл. (споты + зеркало)", hMm: 900, x: 4.79, y: 0.90, z: 5.30 },
-      { id: "p40", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "ip44", label: "2×IP44 у раковины", spec: "Влагозащищённые через УЗО", hMm: 1050, x: 6.44, y: 1.05, z: 6.55 },
-      { id: "p41", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "power", label: "Электрополотенцесушитель", spec: "Скрытый вывод 220V", hMm: 1000, x: 6.44, y: 1.00, z: 7.60 },
-      { id: "p42", floor: 2, room: "Гардеробная", kind: "switch", label: "Выкл. гардероба (снаружи)", spec: "2-кл. (спот + LED шкафов)", hMm: 900, x: 4.79, y: 0.90, z: 10.50 },
-      { id: "p43", floor: 2, room: "Гардеробная", kind: "socket", label: "Сервисная (утюг/пылесос)", spec: "1×220V", hMm: 300, x: 4.91, y: 0.30, z: 10.10 },
+      { id: "p38", floor: 2, room: "Лестница 2 эт.", kind: "switch", label: "Проходной лестницы (верх)", spec: "1КЛ проходной в паре с 1 этажом", hMm: 900, x: 3.90, y: 0.90, z: 6.94 },
+      { id: "p39", floor: 2, room: "Ванная 2 эт.", kind: "switch", label: "Выкл. Ванной (снаружи)", spec: "2-кл. (споты + зеркало)", hMm: 900, x: 4.79, y: 0.90, z: 5.30 },
+      { id: "p40", floor: 2, room: "Ванная 2 эт.", kind: "ip44", label: "2×IP44 у раковины", spec: "Влагозащищённые через УЗО", hMm: 1050, x: 6.44, y: 1.05, z: 6.55 },
+      { id: "p41", floor: 2, room: "Ванная 2 эт.", kind: "power", label: "Электрополотенцесушитель", spec: "Скрытый вывод 220V", hMm: 1000, x: 6.44, y: 1.00, z: 7.60 },
+      { id: "p42", floor: 2, room: "Гардеробная", kind: "switch", label: "Выкл. гардероба (снаружи)", spec: "2-кл. (трек + LED шкафов)", hMm: 900, x: 4.79, y: 0.90, z: 10.50 },
+      { id: "p43", floor: 2, room: "Гардеробная", kind: "socket", label: "Сервисная (утюг/отпариватель)", spec: "1×220V", hMm: 300, x: 4.91, y: 0.30, z: 10.10 },
 
-      // Floor 1 lights
-      { id: "l1", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier", group: "g1", kelvin: 2700, label: "Люстра гостиной (2700K)", spec: "Центральный свет диванной зоны", hMm: 2700, x: 1.95, y: 2.72, z: 2.15 },
-      { id: "l2", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "spot", group: "g1", kelvin: 2700, label: "Споты гостиной (6 шт.)", spec: "Встроенные споты 2700K", hMm: 3000, x: 0.90, y: 2.98, z: 0.95, extraCoords: [[1.95,0.95],[3.05,0.95],[0.90,3.85],[1.95,3.85],[3.05,3.85]] },
-      { id: "l3", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g1", kelvin: 2700, label: "Торшер у дивана (2700K)", spec: "Уютный локальный свет", hMm: 1450, x: 0.32, y: 1.45, z: 1.25 },
-      { id: "l4", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "led", group: "g_tv_led", kelvin: 2700, label: "LED ТВ-панели (2700K)", spec: "Контурная подсветка панели", hMm: 1550, x: 1.95, y: 1.55, z: 4.62, ledSegs: [[0.85,1.05,4.64,0.85,2.25,4.64],[3.05,1.05,4.64,3.05,2.25,4.64]] },
-      { id: "l5", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "pendant", group: "g2", kelvin: 2700, label: "Подвес над столом (3 пл.)", spec: "Строго по центру обеденного стола", hMm: 2100, x: 4.98, y: 2.08, z: 2.28, extraCoords: [[4.98,1.65],[4.98,2.90]] },
+      // Floor 1 lights — WITH MAGNETIC TRACK RAILS & DISTINCT CHANDELIER TYPES!
+      { id: "l1", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_ring", group: "g1", kelvin: 2700, label: "Люстра гостиной (кольцевая LED)", spec: "Современная кольцевая люстра 2700K над диваном", hMm: 2680, x: 1.95, y: 2.68, z: 2.15 },
+      { id: "l2", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "track", group: "g1_track", kelvin: 3000, label: "Магнитный трек гостиной (П-контур)", spec: "Встраиваемый магнитный шинопровод 48V + 6 спот-модулей", hMm: 2980, x: 1.95, y: 2.98, z: 0.88, trackSegs: [[0.75,2.98,0.88, 3.25,2.98,0.88],[0.75,2.98,3.92, 3.25,2.98,3.92],[0.75,2.98,0.88, 0.75,2.98,3.92]] },
+      { id: "l3", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g1", kelvin: 2700, label: "Торшер у дивана", spec: "Уютный локальный свет 2700K", hMm: 1450, x: 0.32, y: 1.45, z: 1.25 },
+      { id: "l4", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "led", group: "g_tv_led", kelvin: 2700, label: "LED ТВ-панели", spec: "Контурная подсветка панели 2700K", hMm: 1550, x: 1.95, y: 1.55, z: 4.62, ledSegs: [[0.85,1.05,4.64,0.85,2.25,4.64],[3.05,1.05,4.64,3.05,2.25,4.64]] },
+      { id: "l5", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_linear", group: "g2", kelvin: 2700, label: "Линейный подвес над столом", spec: "Дизайнерский линейный подвес строго по оси стола", hMm: 2050, x: 4.98, y: 2.05, z: 2.28, extraCoords: [[4.98,1.65],[4.98,2.90]] },
       { id: "l6", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g_a2", kelvin: 3000, label: "Бра уличное (А2, IP65)", spec: "У балконной двери снаружи", hMm: 1700, x: 1.90, y: 1.70, z: -0.08 },
       { id: "l7", floor: 1, room: "Лестница / холл 1 эт.", kind: "light", lightType: "led_steps", group: "g3a", kelvin: 2700, label: "Подсветка ступеней (8 т.)", spec: "Тёплый 2700K + доступ к БП 24V", hMm: 350, x: 1.45, y: 0.35, z: 4.82, ledSegs: [[0.55,0.35,4.82,2.75,1.25,4.82],[0.55,1.60,6.88,2.75,2.55,6.88]] },
-      { id: "l8", floor: 1, room: "Лестница / холл 1 эт.", kind: "light", lightType: "spot", group: "g3", kelvin: 3000, label: "Споты лестницы (2 шт.)", spec: "Проходной свет 3000K", hMm: 3000, x: 3.65, y: 2.98, z: 5.45, extraCoords: [[3.65,6.35]] },
+      { id: "l8", floor: 1, room: "Лестница / холл 1 эт.", kind: "light", lightType: "chandelier_cascade", group: "g3", kelvin: 3000, label: "Каскадная люстра лестницы", spec: "Высокий многоуровневый каскад в пролёте лестницы", hMm: 2550, x: 3.65, y: 2.55, z: 5.85 },
       { id: "l9", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "spot", group: "g_b1", kelvin: 3500, label: "Споты С/У 1 (2×IP44)", spec: "3500K влагозащищённые", hMm: 3000, x: 5.55, y: 2.98, z: 5.45, extraCoords: [[5.55,6.35]] },
       { id: "l10", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "mirror", group: "g_b1", kelvin: 4000, label: "Подсветка зеркала С/У 1", spec: "4000K отдельная клавиша", hMm: 1650, x: 6.42, y: 1.65, z: 5.65 },
-      { id: "l11", floor: 1, room: "Кухня", kind: "light", lightType: "spot", group: "g_k_main", kelvin: 3000, label: "Споты кухни (4 шт.)", spec: "Сетка 2×2 · 3000K", hMm: 3000, x: 1.20, y: 2.98, z: 8.20, extraCoords: [[2.35,8.20],[1.20,10.25],[2.35,10.25]] },
-      { id: "l12", floor: 1, room: "Кухня", kind: "light", lightType: "led", group: "g_k_led", kelvin: 4000, label: "LED фартука кухни (4000K)", spec: "Рабочий свет столешницы + декор фасадов", hMm: 1500, x: 0.12, y: 1.50, z: 10.50, ledSegs: [[0.10,1.50,9.15,0.10,1.50,11.88],[0.10,1.50,11.88,2.85,1.50,11.88],[2.85,2.20,9.25,2.85,2.20,11.85]] },
-      { id: "l13", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "spot", group: "g_hall", kelvin: 3000, label: "Споты холла (3) + Котельная (1)", spec: "3000K", hMm: 3000, x: 4.35, y: 2.98, z: 8.10, extraCoords: [[4.35,9.65],[4.35,11.15],[5.75,11.05]] },
-      { id: "l14", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "led", group: "g_hall_led", kelvin: 3000, label: "Зеркало в пол + LED шкафа", spec: "3000K мягкая подсветка", hMm: 1850, x: 3.65, y: 1.85, z: 10.25, ledSegs: [[3.62,0.55,10.25,3.62,2.15,10.25],[5.78,2.40,7.20,5.78,2.40,9.90]] },
+      { id: "l11", floor: 1, room: "Кухня", kind: "light", lightType: "track", group: "g_k_main", kelvin: 3000, label: "Линейный трек кухни (2 линии)", spec: "Две линии магнитного трека над рабочей и обеденной зоной", hMm: 2980, x: 1.78, y: 2.98, z: 9.20, trackSegs: [[1.15,2.98,7.80, 1.15,2.98,10.85],[2.40,2.98,7.80, 2.40,2.98,10.85]] },
+      { id: "l12", floor: 1, room: "Кухня", kind: "light", lightType: "led", group: "g_k_led", kelvin: 4000, label: "LED фартука кухни (4000K)", spec: "Рабочий свет столешницы + фасадов", hMm: 1500, x: 0.12, y: 1.50, z: 10.50, ledSegs: [[0.10,1.50,9.15,0.10,1.50,11.88],[0.10,1.50,11.88,2.85,1.50,11.88],[2.85,2.20,9.25,2.85,2.20,11.85]] },
+      { id: "l13", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "track", group: "g_hall", kelvin: 3000, label: "Магнитный трек прихожей", spec: "Линейный шинопровод 3.2 м вдоль шкафа + спот в котельной", hMm: 2980, x: 4.35, y: 2.98, z: 9.50, trackSegs: [[4.35,2.98,7.60, 4.35,2.98,11.20]] },
+      { id: "l14", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "led", group: "g_hall", kelvin: 3000, label: "Зеркало в пол + LED шкафа", spec: "3000K мягкая подсветка", hMm: 1850, x: 3.65, y: 1.85, z: 10.25, ledSegs: [[3.62,0.55,10.25,3.62,2.15,10.25],[5.78,2.40,7.20,5.78,2.40,9.90]] },
 
       // Floor 2 lights
-      { id: "l15", floor: 2, room: "Спальня 1", kind: "light", lightType: "chandelier", group: "g7", kelvin: 2700, label: "Люстра Спальни 1 (2700K)", spec: "3 поста управления", hMm: 2750, x: 1.62, y: 2.76, z: 2.25 },
-      { id: "l16", floor: 2, room: "Спальня 1", kind: "light", lightType: "spot", group: "g7", kelvin: 2700, label: "Споты Спальни 1 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 0.85, y: 3.03, z: 0.90, extraCoords: [[2.45,0.90],[0.85,3.75],[2.45,3.75]] },
-      { id: "l17", floor: 2, room: "Спальня 1", kind: "light", lightType: "sconce", group: "g7_bra", kelvin: 2700, label: "Прикроватные бра С1 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 1.08, extraCoords: [[0.08,3.42]] },
-      { id: "l18", floor: 2, room: "Спальня 2", kind: "light", lightType: "chandelier", group: "g8", kelvin: 2700, label: "Люстра Спальни 2 (2700K)", spec: "3 поста управления", hMm: 2750, x: 4.88, y: 2.76, z: 2.25 },
-      { id: "l19", floor: 2, room: "Спальня 2", kind: "light", lightType: "spot", group: "g8", kelvin: 2700, label: "Споты Спальни 2 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 4.05, y: 3.03, z: 0.90, extraCoords: [[5.65,0.90],[4.05,3.75],[5.65,3.75]] },
-      { id: "l20", floor: 2, room: "Спальня 2", kind: "light", lightType: "sconce", group: "g8_bra", kelvin: 2700, label: "Прикроватные бра С2 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 6.42, y: 1.55, z: 1.08, extraCoords: [[6.42,3.42]] },
-      { id: "l21", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "chandelier", group: "g10", kelvin: 2700, label: "Люстра Мастер-спальни (2700K)", spec: "3 поста управления", hMm: 2750, x: 2.25, y: 2.76, z: 9.55 },
-      { id: "l22", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "spot", group: "g10", kelvin: 2700, label: "Споты Мастер-спальни (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 1.05, y: 3.03, z: 7.95, extraCoords: [[3.45,7.95],[1.05,11.05],[3.45,11.05]] },
+      { id: "l15", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "chandelier_ring", group: "g7", kelvin: 2700, label: "Люстра Спальни 1 (кольцевая LED)", spec: "3 поста управления · 2700K", hMm: 2750, x: 1.62, y: 2.75, z: 2.25 },
+      { id: "l16", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "spot", group: "g7", kelvin: 2700, label: "Споты Спальни 1 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 0.85, y: 3.03, z: 0.90, extraCoords: [[2.45,0.90],[0.85,3.75],[2.45,3.75]] },
+      { id: "l17", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "sconce", group: "g7_bra", kelvin: 2700, label: "Прикроватные бра С1 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 1.08, extraCoords: [[0.08,3.42]] },
+      { id: "l18", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "chandelier_classic", group: "g8", kelvin: 2700, label: "Люстра Спальни 2 (классика/шары)", spec: "3 поста управления · 2700K", hMm: 2750, x: 4.88, y: 2.75, z: 1.95 },
+      { id: "l19", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "spot", group: "g8", kelvin: 2700, label: "Споты Спальни 2 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 4.05, y: 3.03, z: 0.75, extraCoords: [[5.65,0.75],[4.95,3.65],[5.75,3.65]] },
+      { id: "l20", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "sconce", group: "g8_bra", kelvin: 2700, label: "Прикроватные бра С2 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 6.42, y: 1.55, z: 0.80, extraCoords: [[6.42,3.10]] },
+      { id: "l21", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "chandelier_ring", group: "g10", kelvin: 2700, label: "Люстра Мастер-спальни (кольцевая)", spec: "3 поста управления · 2700K", hMm: 2740, x: 2.25, y: 2.74, z: 9.55 },
+      { id: "l22", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "track", group: "g10", kelvin: 2700, label: "Магнитный трек Мастер-спальни", spec: "Линейный шинопровод 2.8 м вдоль зоны прохода/столика", hMm: 3030, x: 3.55, y: 3.03, z: 9.55, trackSegs: [[3.55,3.03,7.95, 3.55,3.03,11.05]] },
       { id: "l23", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "sconce", group: "g10_bra", kelvin: 2700, label: "Бра Мастер-спальни (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 8.28, extraCoords: [[0.08,10.95]] },
       { id: "l24", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "mirror", group: "g10_bra", kelvin: 3500, label: "Свет рабочего / туал. столика", spec: "3500K локальный свет", hMm: 1600, x: 4.78, y: 1.60, z: 9.85 },
-      { id: "l25", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "light", lightType: "spot", group: "g9", kelvin: 3500, label: "Споты Ванной 2 эт. (2×IP44)", spec: "3500K влагозащищённые", hMm: 3050, x: 5.65, y: 3.03, z: 5.80, extraCoords: [[5.65,7.80]] },
-      { id: "l26", floor: 2, room: "Ванная 2 эт. (объед.)", kind: "light", lightType: "mirror", group: "g9", kelvin: 4000, label: "Зеркало Ванной 2 эт. (4000K)", spec: "Отдельная клавиша снаружи", hMm: 1650, x: 6.42, y: 1.65, z: 6.58 },
-      { id: "l27", floor: 2, room: "Гардеробная", kind: "light", lightType: "spot", group: "g11", kelvin: 3500, label: "Спот гардеробной", spec: "3500K", hMm: 3050, x: 5.45, y: 3.03, z: 10.45 },
-      { id: "l28", floor: 2, room: "Гардеробная", kind: "light", lightType: "led", group: "g11", kelvin: 3500, label: "LED шкафов гардероба", spec: "3500K + доступ к блоку питания", hMm: 2450, x: 5.80, y: 2.45, z: 10.45, ledSegs: [[5.78,2.45,9.12,5.78,2.45,11.82]] }
+      { id: "l25", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "spot", group: "g9", kelvin: 3500, label: "Споты Ванной 2 эт. (2×IP44)", spec: "3500K влагозащищённые", hMm: 3050, x: 5.65, y: 3.03, z: 5.80, extraCoords: [[5.65,7.80]] },
+      { id: "l26", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "mirror", group: "g9", kelvin: 4000, label: "Зеркало Ванной 2 эт. (4000K)", spec: "Отдельная клавиша снаружи", hMm: 1650, x: 6.42, y: 1.65, z: 6.58 },
+      { id: "l27", floor: 2, room: "Гардеробная", kind: "light", lightType: "track", group: "g11", kelvin: 3500, label: "Мини-трек гардеробной", spec: "Направленный свет на шкафы · 3500K", hMm: 3030, x: 5.45, y: 3.03, z: 10.45, trackSegs: [[5.45,3.03,9.35, 5.45,3.03,11.55]] },
+      { id: "l28", floor: 2, room: "Гардеробная", kind: "light", lightType: "led", group: "g11", kelvin: 3500, label: "LED шкафов гардероба", spec: "3500K + доступ к БП", hMm: 2450, x: 5.80, y: 2.45, z: 10.45, ledSegs: [[5.78,2.45,9.12,5.78,2.45,11.82]] }
     ];
 
-    // ==================== APP STATE ====================
-    const STORE_KEY = "domplan_3d_app_v1";
+    // ==================== 7. APP STATE ====================
+    const STORE_KEY = "domplan_3d_app_v2";
 
     function createDefaultState() {
       return {
         step: 1,
-        title: "Двухэтажный таунхаус (161 м²)",
+        title: "Жилой дом (2 этажа)",
         h1: 3.00,
         h2: 3.05,
         tpFloor: 1,
+        tpView: "split", // 'split' | 'digital' | 'photo'
         tpMirrored: true,
         tpImgs: { 1: "/assets/tech_f1.jpg", 2: "/assets/tech_f2.jpg" },
         isDemoLayout: true,
         rooms: JSON.parse(JSON.stringify(DEMO_ROOMS)),
+        step2Tab: "layout",
+        layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", master: "a" },
+        equipment: Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, e.def])),
         styleId: "japandi",
+        palette: ["#f6f3ec","#c8a47e","#e5dfd3","#8a5c38","#1f242b"],
         tierId: "opt",
-        styleNotes: "Тёплый минимализм: светлые матовые стены, пол SPC под дуб, без скрытых дверей, тёплый пол на кухне и в обоих санузлах, защита от протечек и газа.",
-        refs: [], // { id, name, dataUrl, caption }
+        styleNotes: "Светлые матовые стены, пол SPC под дуб, магнитные треки в общих зонах, тёплый свет 2700K в спальнях, тёплый пол на кухне и в санузлах.",
+        refs: [],
+        countryId: "kz",
+        regionId: "kz_zko",
         cityId: "uralsk",
         reservePct: 10,
-        budgetOverrides: {}, // key -> { enabled, price }
+        budgetOverrides: {},
         points: JSON.parse(JSON.stringify(DEMO_POINTS)),
-        floorView: "1",
+        floorView: "2",
         wallMode: "cutaway",
         atmosphere: "day",
         showFurn: true,
         elecLayers: { sockets: true, switches: true, lights: true, sensors: true, heights: true },
         lightsOn: Object.fromEntries(LIGHT_GROUPS.map(g => [g.id, true])),
         elecTab: "inspect",
-        selectedPointId: "p5"
+        selectedPointId: "l1"
       };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...createDefaultState(), ...parsed };
-        }
+        if (raw) return { ...createDefaultState(), ...JSON.parse(raw) };
       } catch (e) {}
       return createDefaultState();
     }
 
     let state = loadState();
     function save() {
-      try {
-        // Avoid quota errors if huge ref images were uploaded
-        const copy = { ...state };
-        localStorage.setItem(STORE_KEY, JSON.stringify(copy));
-      } catch (e) {
-        try {
-          const lite = { ...state, refs: [], tpImgs: { 1: "/assets/tech_f1.jpg", 2: "/assets/tech_f2.jpg" } };
-          localStorage.setItem(STORE_KEY, JSON.stringify(lite));
-        } catch (e2) {}
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, refs: [] })); } catch (e2) {}
       }
     }
 
-    // ==================== THEME & NAVIGATION ====================
+    // ==================== GEO & FORMAT HELPERS ====================
+    function getGeo() {
+      const country = GEO_TREE.find(c => c.id === state.countryId) || GEO_TREE[0];
+      const region = country.regions.find(r => r.id === state.regionId) || country.regions[0];
+      const city = region.cities.find(c => c.id === state.cityId) || region.cities[0];
+      return { country, region, city };
+    }
+    function getCity() {
+      const { country, region, city } = getGeo();
+      return { ...city, cur: country.cur, rate: country.rate, fullName: `${city.name} (${region.name}, ${country.name})` };
+    }
+    function getTier() { return TIERS.find(t => t.id === state.tierId) || TIERS[0]; }
+    function getStyle() { return STYLES.find(s => s.id === state.styleId) || STYLES[0]; }
+    function fmtMoney(n) {
+      const c = getCity();
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + c.cur;
+    }
+
+    // ==================== NAVIGATION & THEME ====================
     function toggleTheme() {
       const dark = !document.documentElement.classList.contains("dark");
       document.documentElement.classList.toggle("dark", dark);
       localStorage.setItem("domplan_theme", dark ? "dark" : "light");
       document.getElementById("themeBtn").textContent = dark ? "☀ Светлая" : "☾ Тёмная";
     }
-
-    function goStep(n) {
-      state.step = n;
-      save();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function resetToDemo() {
-      state = createDefaultState();
-      save();
-      renderAll();
-    }
+    function goStep(n) { state.step = n; save(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function resetToDemo() { state = createDefaultState(); save(); renderAll(); }
+    function updateMeta(k, v) { state[k] = v; save(); renderStepper(); if (state.step === 1) renderDigitalPassportCopy(); }
 
     function renderStepper() {
       document.getElementById("themeBtn").textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
       const totalA = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
-      const city = CITIES.find(c => c.id === state.cityId) || CITIES[0];
-      document.getElementById("headerSubtitle").textContent = `${state.title} · ${totalA.toFixed(1)} м² · ${city.name}`;
+      const { country, city } = getGeo();
+      document.getElementById("headerSubtitle").textContent = `${state.title} · ${totalA.toFixed(1)} м² · ${city.name}, ${country.name}`;
 
       document.getElementById("stepperBar").innerHTML = STEPS.map(s => {
-        const active = s.n === state.step;
-        const passed = s.n < state.step;
+        const active = s.n === state.step, passed = s.n < state.step;
         const cls = active
           ? "bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-semibold"
-          : passed
-            ? "bg-[var(--surface)] text-[var(--fg)] border-[var(--border)] font-medium"
-            : "bg-transparent text-[var(--muted)] border-transparent hover:bg-[var(--surface)]";
+          : passed ? "bg-[var(--surface)] text-[var(--fg)] border-[var(--border)] font-medium"
+          : "bg-transparent text-[var(--muted)] border-transparent hover:bg-[var(--surface)]";
         return `<button onclick="goStep(${s.n})" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs border transition ${cls}">${s.label}</button>`;
       }).join("");
 
-      document.querySelectorAll(".step-section").forEach(el => {
-        el.classList.toggle("hidden", el.id !== "step-" + state.step);
-      });
+      document.querySelectorAll(".step-section").forEach(el => el.classList.toggle("hidden", el.id !== "step-" + state.step));
 
-      // Reparent the shared 3D canvas cleanly into Step 2 or Step 5
       const canvas = document.getElementById("scene3d");
       if (state.step === 2) {
         const h2 = document.getElementById("archCanvasHost");
@@ -913,10 +1220,10 @@
       }
     }
 
-    // ==================== STEP 1: TECH PASSPORT ====================
+    // ==================== STEP 1: TECH PASSPORT & VECTOR DIGITAL COPY ====================
     function setTpFloor(f) { state.tpFloor = f; renderStep1(); }
+    function setTpView(v) { state.tpView = v; save(); renderStep1(); }
     function toggleTpMirror() { state.tpMirrored = !state.tpMirrored; save(); renderStep1(); }
-    function updateMeta(k, v) { state[k] = v; save(); renderStepper(); }
 
     function handlePassportUpload(e) {
       const file = e.target.files?.[0];
@@ -924,8 +1231,10 @@
       const reader = new FileReader();
       reader.onload = ev => {
         state.tpImgs[state.tpFloor] = ev.target.result;
+        state.tpView = "split";
         save();
         renderStep1();
+        runRecognition();
       };
       reader.readAsDataURL(file);
     }
@@ -941,30 +1250,25 @@
         }
         save();
         renderStep1();
-      }, 650);
+      }, 550);
     }
 
     function loadDemoPassport() {
-      state.title = "Двухэтажный таунхаус (161 м²)";
-      state.h1 = 3.00; state.h2 = 3.05;
-      state.tpImgs = { 1: "/assets/tech_f1.jpg", 2: "/assets/tech_f2.jpg" };
-      state.tpMirrored = true;
-      state.isDemoLayout = true;
-      state.rooms = JSON.parse(JSON.stringify(DEMO_ROOMS));
-      state.points = JSON.parse(JSON.stringify(DEMO_POINTS));
+      state = createDefaultState();
+      state.step = 1;
       save();
       renderAll();
     }
 
     function clearToBlankProject() {
-      state.title = "Новый дом / квартира";
+      state.title = "Новый объект";
       state.tpImgs = { 1: "", 2: "" };
       state.isDemoLayout = false;
       state.rooms = [
-        { id: "r1", floor: 1, name: "Гостиная", type: "living", w: 5.0, d: 4.5, area: 22.5 },
-        { id: "r2", floor: 1, name: "Кухня", type: "kitchen", w: 3.5, d: 4.0, area: 14.0 },
-        { id: "r3", floor: 1, name: "Санузел", type: "bath", w: 2.0, d: 2.2, area: 4.4 },
-        { id: "r4", floor: 1, name: "Прихожая", type: "hall", w: 2.5, d: 3.0, area: 7.5 }
+        { id: "r1", floor: 1, name: "Гостиная", type: "living", w: 5.2, d: 4.5, area: 23.4 },
+        { id: "r2", floor: 1, name: "Кухня", type: "kitchen", w: 3.6, d: 4.0, area: 14.4 },
+        { id: "r3", floor: 1, name: "Санузел", type: "bath", w: 2.0, d: 2.3, area: 4.6 },
+        { id: "r4", floor: 1, name: "Прихожая", type: "hall", w: 2.5, d: 3.2, area: 8.0 }
       ];
       state.points = [];
       save();
@@ -977,25 +1281,15 @@
       if (field === "w" || field === "d") {
         r[field] = Math.max(0.5, parseFloat(val) || 1);
         r.area = +(r.w * r.d).toFixed(1);
-      } else if (field === "area") {
-        r.area = Math.max(0.5, parseFloat(val) || 1);
-      } else if (field === "floor") {
-        r.floor = parseInt(val, 10) || 1;
-      } else {
-        r[field] = val;
-      }
+      } else if (field === "area") r.area = Math.max(0.5, parseFloat(val) || 1);
+      else if (field === "floor") r.floor = parseInt(val, 10) || 1;
+      else r[field] = val;
       save();
       renderStep1();
     }
 
     function addCustomRoom() {
-      state.rooms.push({
-        id: "r_" + Date.now(),
-        floor: state.tpFloor,
-        name: "Новая комната",
-        type: "living",
-        w: 3.5, d: 4.0, area: 14.0
-      });
+      state.rooms.push({ id: "r_" + Date.now(), floor: state.tpFloor, name: "Комната", type: "living", w: 3.5, d: 4.0, area: 14.0 });
       state.isDemoLayout = false;
       save();
       renderStep1();
@@ -1008,6 +1302,15 @@
       renderStep1();
     }
 
+    function renderDigitalPassportCopy() {
+      const fl = state.tpFloor;
+      const flArea = state.rooms.filter(r => r.floor === fl).reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
+      document.getElementById("tpDigitalAreaTag").textContent = `${fl} эт. · ${flArea.toFixed(1)} м² · h=${(fl===1?state.h1:state.h2).toFixed(2)}м`;
+      if (typeof drawCadPlanSvg === "function") {
+        document.getElementById("tpDigitalSvgWrap").innerHTML = drawCadPlanSvg(fl, "passport");
+      }
+    }
+
     function renderStep1() {
       document.getElementById("projectTitleInput").value = state.title;
       document.getElementById("h1Input").value = state.h1;
@@ -1015,120 +1318,207 @@
       document.getElementById("tpUploadFloorLabel").textContent = `${state.tpFloor} этаж`;
 
       [1, 2].forEach(f => {
-        const b = document.getElementById(`tpFloor${f}Btn`);
-        b.className = state.tpFloor === f
-          ? "px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]"
-          : "px-3 py-1 rounded-lg text-[var(--muted)]";
+        document.getElementById(`tpFloor${f}Btn`).className = state.tpFloor === f
+          ? "px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-3 py-1 rounded-lg text-[var(--muted)]";
+      });
+      [["split","tpViewSplitBtn"],["digital","tpViewDigitalBtn"],["photo","tpViewPhotoBtn"]].forEach(([v, id]) => {
+        document.getElementById(id).className = state.tpView === v
+          ? "px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 py-1 rounded-lg text-[var(--muted)]";
       });
 
+      const grid = document.getElementById("tpViewerGrid");
+      const photoPane = document.getElementById("tpPhotoPane");
+      const digPane = document.getElementById("tpDigitalPane");
+      photoPane.classList.toggle("hidden", state.tpView === "digital");
+      digPane.classList.toggle("hidden", state.tpView === "photo");
+      grid.className = state.tpView === "split" ? "grid grid-cols-1 sm:grid-cols-2 gap-3 relative" : "grid grid-cols-1 gap-3 relative";
+
       const mBtn = document.getElementById("tpMirrorBtn");
-      mBtn.textContent = state.tpMirrored ? "Отзеркалить: ВКЛ" : "Отзеркалить: ВЫКЛ";
       mBtn.className = state.tpMirrored
-        ? "px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]"
-        : "px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]";
-      document.getElementById("tpMirrorHint").textContent = state.tpMirrored
-        ? "Горизонтальное зеркало (←→) включено"
-        : "Показан оригинал техпаспорта без зеркала";
+        ? "px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]"
+        : "px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]";
+      document.getElementById("tpMirrorTag").textContent = state.tpMirrored ? "Зеркало ←→" : "Оригинал";
 
       const img = document.getElementById("tpPreviewImg");
       const empty = document.getElementById("tpEmptyState");
       const src = state.tpImgs[state.tpFloor];
       if (src) {
-        img.src = src;
-        img.classList.remove("hidden");
-        img.classList.toggle("mirror-x", state.tpMirrored);
-        empty.classList.add("hidden");
+        img.src = src; img.classList.remove("hidden"); img.classList.toggle("mirror-x", state.tpMirrored); empty.classList.add("hidden");
       } else {
-        img.classList.add("hidden");
-        empty.classList.remove("hidden");
+        img.classList.add("hidden"); empty.classList.remove("hidden");
       }
+
+      renderDigitalPassportCopy();
 
       const totalA = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
       document.getElementById("totalAreaBadge").textContent = `Итого: ${totalA.toFixed(1)} м²`;
 
       document.getElementById("roomsEditTbody").innerHTML = state.rooms.map((r, i) => `
         <tr>
-          <td class="py-1.5 pr-1.5">
-            <select onchange="updateRoomField(${i}, 'floor', this.value)" class="px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]">
+          <td class="py-1.5 pr-1">
+            <select onchange="updateRoomField(${i}, 'floor', this.value)" class="px-1 py-1 rounded bg-[var(--surface)] border border-[var(--border)]">
               <option value="1" ${r.floor===1?'selected':''}>1</option>
               <option value="2" ${r.floor===2?'selected':''}>2</option>
             </select>
           </td>
-          <td class="py-1.5 pr-1.5">
-            <input type="text" value="${r.name}" onchange="updateRoomField(${i}, 'name', this.value)" class="w-full min-w-[115px] px-2 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" />
+          <td class="py-1.5 pr-1">
+            <input type="text" value="${r.name}" onchange="updateRoomField(${i}, 'name', this.value)" class="w-full min-w-[110px] px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" />
           </td>
-          <td class="py-1.5 pr-1.5">
-            <select onchange="updateRoomField(${i}, 'type', this.value)" class="px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]">
+          <td class="py-1.5 pr-1">
+            <select onchange="updateRoomField(${i}, 'type', this.value)" class="px-1 py-1 rounded bg-[var(--surface)] border border-[var(--border)] max-w-[115px]">
               ${Object.entries(ROOM_TYPES).map(([k,v]) => `<option value="${k}" ${r.type===k?'selected':''}>${v}</option>`).join("")}
             </select>
           </td>
-          <td class="py-1.5 pr-1.5 text-right">
-            <input type="number" step="0.05" value="${r.w}" onchange="updateRoomField(${i}, 'w', this.value)" class="w-14 text-right font-mono px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" />
-          </td>
-          <td class="py-1.5 pr-1.5 text-right">
-            <input type="number" step="0.05" value="${r.d}" onchange="updateRoomField(${i}, 'd', this.value)" class="w-14 text-right font-mono px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" />
-          </td>
-          <td class="py-1.5 pr-1.5 text-right">
-            <input type="number" step="0.1" value="${r.area}" onchange="updateRoomField(${i}, 'area', this.value)" class="w-16 text-right font-mono font-bold px-1.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" />
-          </td>
-          <td class="py-1.5 text-right">
-            <button onclick="deleteRoom(${i})" title="Удалить" class="text-[var(--muted)] hover:text-[var(--err)] font-bold px-1">×</button>
-          </td>
+          <td class="py-1.5 pr-1 text-right"><input type="number" step="0.05" value="${r.w}" onchange="updateRoomField(${i}, 'w', this.value)" class="w-13 text-right font-mono px-1 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" /></td>
+          <td class="py-1.5 pr-1 text-right"><input type="number" step="0.05" value="${r.d}" onchange="updateRoomField(${i}, 'd', this.value)" class="w-13 text-right font-mono px-1 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" /></td>
+          <td class="py-1.5 pr-1 text-right"><input type="number" step="0.1" value="${r.area}" onchange="updateRoomField(${i}, 'area', this.value)" class="w-14 text-right font-mono font-bold px-1 py-1 rounded bg-[var(--surface)] border border-[var(--border)]" /></td>
+          <td class="py-1.5 text-right"><button onclick="deleteRoom(${i})" class="text-[var(--muted)] hover:text-[var(--err)] font-bold px-1">×</button></td>
         </tr>
       `).join("");
     }
 
-    // ==================== STEP 3: STYLE & REFERENCES ====================
-    function setStyle(id) { state.styleId = id; save(); renderStep3(); }
+    // ==================== STEP 2: 3D MODEL + FURNITURE / APPLIANCE / PLUMBING PROPOSALS ====================
+    function setStep2Tab(t) { state.step2Tab = t; renderStep2(); }
+    function setLayoutPreset(zone, optId, floor) {
+      state.layouts[zone] = optId;
+      if (floor) state.floorView = String(floor);
+      save();
+      renderStep2();
+    }
+    function toggleEquipment(id) {
+      state.equipment[id] = !state.equipment[id];
+      save();
+      renderStep2();
+    }
+
+    function renderStep2() {
+      document.querySelectorAll(".f3d-btn").forEach(b => {
+        b.className = b.dataset.f === state.floorView
+          ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
+      });
+      [["layout","s2TabLayout","s2PanelLayout"],["equip","s2TabEquip","s2PanelEquip"],["rooms","s2TabRooms","s2PanelRooms"]].forEach(([k, bid, pid]) => {
+        document.getElementById(bid).className = state.step2Tab === k ? "py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "py-1.5 rounded-lg text-[var(--muted)]";
+        document.getElementById(pid).classList.toggle("hidden", state.step2Tab !== k);
+      });
+
+      document.getElementById("s2PanelLayout").innerHTML = LAYOUT_PROPOSALS.map(grp => `
+        <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
+          <div class="text-xs font-bold flex justify-between">
+            <span>${grp.title}</span>
+            <span class="font-mono text-[11px] text-[var(--muted)]">${grp.floor} эт.</span>
+          </div>
+          <div class="space-y-1">
+            ${grp.options.map(opt => {
+              const active = state.layouts[grp.zone] === opt.id;
+              return `
+                <button onclick="setLayoutPreset('${grp.zone}','${opt.id}',${grp.floor})" class="w-full text-left p-2 rounded-lg border transition text-xs ${active ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-transparent hover:bg-[var(--card)]/60 text-[var(--muted)]'}">
+                  <div class="flex items-center justify-between">
+                    <span>${active ? '● ' : '○ '}${opt.name}</span>
+                  </div>
+                  <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5">${opt.desc}</div>
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("s2PanelEquip").innerHTML = EQUIPMENT_CATALOG.map(eq => {
+        const on = !!state.equipment[eq.id];
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] cursor-pointer text-xs">
+            <input type="checkbox" ${on?'checked':''} onchange="toggleEquipment('${eq.id}')" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
+            <div>
+              <div class="font-semibold">${eq.name}</div>
+              <div class="text-[11px] text-[var(--muted)]">${eq.cat}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      const visRooms = state.rooms.filter(r => isFlVis(r.floor));
+      document.getElementById("s2PanelRooms").innerHTML = visRooms.map(r => `
+        <button onclick="focusRoom3d('${r.id}')" class="w-full text-left p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${r.name}</div>
+            <div class="text-[11px] text-[var(--muted)]">${r.floor} эт. · ${r.w} × ${r.d} м · стены ~${computeRoomWallNet(r)} м²</div>
+          </div>
+          <span class="shrink-0 text-xs font-mono font-bold">${r.area} м²</span>
+        </button>
+      `).join("");
+    }
+
+    // ==================== STEP 3: 10 STYLES, COLOR STUDIO & REFERENCES ====================
+    function setStyle(id) {
+      state.styleId = id;
+      const st = getStyle();
+      state.palette = [...st.swatches];
+      save(); renderStep3();
+    }
+    function setPalettePreset(idx) {
+      state.palette = [...PALETTE_PRESETS[idx].colors];
+      save(); renderStep3();
+    }
+    function setCustomColor(idx, val) {
+      state.palette[idx] = val;
+      save(); renderStep3();
+    }
     function setTier(id) { state.tierId = id; state.budgetOverrides = {}; save(); renderStep3(); }
 
     function handleRefUpload(e) {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
+      Array.from(e.target.files || []).forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
-          // Compress thumbnail via offscreen canvas so localStorage stays light
           const im = new Image();
           im.onload = () => {
             const c = document.createElement("canvas");
-            const max = 640;
-            const sc = Math.min(1, max / Math.max(im.width, im.height));
-            c.width = Math.round(im.width * sc);
-            c.height = Math.round(im.height * sc);
+            const sc = Math.min(1, 640 / Math.max(im.width, im.height));
+            c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
             c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-            state.refs.push({
-              id: "ref_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-              dataUrl: c.toDataURL("image/jpeg", 0.78),
-              caption: file.name.replace(/\.[^.]+$/, "").slice(0, 28)
-            });
-            save();
-            renderStep3();
+            state.refs.push({ id: "ref_" + Date.now() + Math.random().toString(36).slice(2,5), dataUrl: c.toDataURL("image/jpeg", 0.78), caption: file.name.replace(/\.[^.]+$/, "").slice(0, 24) });
+            save(); renderStep3();
           };
           im.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
-
-    function updateRefCaption(idx, val) { state.refs[idx].caption = val; save(); }
-    function deleteRef(idx) { state.refs.splice(idx, 1); save(); renderStep3(); }
+    function updateRefCaption(i, v) { state.refs[i].caption = v; save(); }
+    function deleteRef(i) { state.refs.splice(i, 1); save(); renderStep3(); }
 
     function renderStep3() {
+      const curStyle = getStyle();
+      document.getElementById("activeStyleBadge").textContent = curStyle.name;
       document.getElementById("styleNotesInput").value = state.styleNotes;
       document.getElementById("refCountBadge").textContent = `${state.refs.length} фото`;
 
       document.getElementById("styleCardsGrid").innerHTML = STYLES.map(s => {
         const active = s.id === state.styleId;
         return `
-          <button onclick="setStyle('${s.id}')" class="text-left p-3 rounded-xl border transition ${active ? 'border-2 border-[var(--primary)] bg-[var(--surface)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface)]'}">
-            <div class="flex items-center gap-1 mb-2">
-              ${s.swatches.map(c => `<span class="w-4 h-4 rounded-full border border-black/15" style="background:${c}"></span>`).join("")}
+          <button onclick="setStyle('${s.id}')" class="text-left p-2.5 rounded-xl border transition ${active ? 'border-2 border-[var(--primary)] bg-[var(--surface)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface)]'}">
+            <div class="flex items-center gap-1 mb-1.5">
+              ${s.swatches.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${c}"></span>`).join("")}
             </div>
             <div class="text-xs font-bold">${s.name}</div>
             <div class="text-[11px] text-[var(--muted)] mt-0.5 leading-snug">${s.desc}</div>
-          </button>
-        `;
+          </button>`;
       }).join("");
+
+      document.getElementById("palettePresetsGrid").innerHTML = PALETTE_PRESETS.map((p, idx) => `
+        <button onclick="setPalettePreset(${idx})" class="p-2 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--surface)] text-left transition">
+          <div class="flex h-4 rounded-md overflow-hidden border border-black/10 mb-1">
+            ${p.colors.map(c => `<span class="flex-1" style="background:${c}"></span>`).join("")}
+          </div>
+          <div class="text-[11px] font-medium truncate">${p.name}</div>
+        </button>
+      `).join("");
+
+      document.getElementById("customColorPickers").innerHTML = COLOR_ROLES.map(r => `
+        <label class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-col items-center gap-1 cursor-pointer">
+          <input type="color" value="${state.palette[r.idx] || '#ffffff'}" oninput="setCustomColor(${r.idx}, this.value)" class="w-8 h-6 rounded border-0 bg-transparent cursor-pointer" />
+          <span class="font-semibold text-[11px]">${r.label}</span>
+          <span class="font-mono text-[10px] text-[var(--muted)]">${state.palette[r.idx]}</span>
+        </label>
+      `).join("");
 
       document.getElementById("tierCardsGrid").innerHTML = TIERS.map(t => {
         const active = t.id === state.tierId;
@@ -1136,32 +1526,44 @@
           <button onclick="setTier('${t.id}')" class="text-left p-2.5 rounded-xl border transition ${active ? 'border-2 border-[var(--primary)] bg-[var(--surface)]' : 'border-[var(--border)] bg-[var(--card)]'}">
             <div class="text-xs font-bold">${t.name}</div>
             <div class="text-[11px] text-[var(--muted)] mt-0.5 leading-snug">${t.desc}</div>
-          </button>
-        `;
+          </button>`;
       }).join("");
 
       document.getElementById("refGallery").innerHTML = state.refs.length
         ? state.refs.map((r, i) => `
           <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div class="relative">
-              <img src="${r.dataUrl}" alt="${r.caption}" class="w-full h-28 object-cover" />
-              <button onclick="deleteRef(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold">×</button>
+              <img src="${r.dataUrl}" alt="${r.caption}" class="w-full h-24 object-cover" />
+              <button onclick="deleteRef(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs font-bold">×</button>
             </div>
-            <input type="text" value="${r.caption}" oninput="updateRefCaption(${i}, this.value)" placeholder="Подпись (Кухня, Ванная...)" class="w-full text-[11px] px-2 py-1.5 bg-transparent focus:outline-none" />
-          </div>
-        `).join("")
-        : `<div class="col-span-full py-8 text-center text-xs text-[var(--muted)] rounded-xl bg-[var(--surface)]/50 border border-[var(--border)]">Пока нет загруженных фото. Вы можете пропустить этот шаг или загрузить 3–6 любимых интерьеров — они красиво оформятся в итоговом PDF.</div>`;
+            <input type="text" value="${r.caption}" oninput="updateRefCaption(${i}, this.value)" class="w-full text-[11px] px-1.5 py-1 bg-transparent focus:outline-none" />
+          </div>`).join("")
+        : `<div class="col-span-full py-5 text-center text-xs text-[var(--muted)] rounded-xl bg-[var(--surface)]/50 border border-[var(--border)]">Загрузите фото-референсы — они войдут в итоговый альбом проекта.</div>`;
     }
 
-    // ==================== STEP 4: LOCATION-AWARE BUDGET ====================
-    function getCity() { return CITIES.find(c => c.id === state.cityId) || CITIES[0]; }
-    function getTier() { return TIERS.find(t => t.id === state.tierId) || TIERS[0]; }
-    function getStyle() { return STYLES.find(s => s.id === state.styleId) || STYLES[0]; }
-
-    function fmtMoney(n) {
-      const c = getCity();
-      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + c.cur;
+    // ==================== STEP 4: CASCADING LOCATION & ESTIMATE ====================
+    function setCountry(cid) {
+      state.countryId = cid;
+      const country = GEO_TREE.find(c => c.id === cid) || GEO_TREE[0];
+      state.regionId = country.regions[0].id;
+      state.cityId = country.regions[0].cities[0].id;
+      state.budgetOverrides = {};
+      save(); renderStep4(); renderStepper();
     }
+    function setRegion(rid) {
+      state.regionId = rid;
+      const country = GEO_TREE.find(c => c.id === state.countryId) || GEO_TREE[0];
+      const region = country.regions.find(r => r.id === rid) || country.regions[0];
+      state.cityId = region.cities[0].id;
+      state.budgetOverrides = {};
+      save(); renderStep4(); renderStepper();
+    }
+    function setCity(cityId) {
+      state.cityId = cityId;
+      state.budgetOverrides = {};
+      save(); renderStep4(); renderStepper();
+    }
+    function setReserve(v) { state.reservePct = parseInt(v, 10) || 10; save(); renderStep4(); }
 
     function computeRoomWallNet(r) {
       const h = r.floor === 1 ? state.h1 : state.h2;
@@ -1171,8 +1573,7 @@
     }
 
     function computeBudgetRows() {
-      const city = getCity();
-      const tier = getTier();
+      const city = getCity(), tier = getTier();
       const k = city.mult * tier.mult * city.rate;
       const resMult = 1 + state.reservePct / 100;
 
@@ -1182,42 +1583,38 @@
       const bathWalls = state.rooms.filter(r => r.type === "bath").reduce((s, r) => s + computeRoomWallNet(r), 0);
       const paintWalls = state.rooms.filter(r => r.type !== "bath").reduce((s, r) => s + computeRoomWallNet(r), 0);
       const bathCount = Math.max(1, state.rooms.filter(r => r.type === "bath").length);
-      const acCount = Math.max(1, state.points.filter(p => p.isAc).length || Math.min(4, state.rooms.filter(r => r.type === "living").length));
+      const acCount = Math.max(1, state.points.filter(p => p.isAc).length || 3);
       const elecCount = Math.max(30, state.points.length + 12);
+      const trackCount = state.points.filter(p => p.lightType === "track").length;
       const doorCount = Math.max(3, state.rooms.filter(r => r.type !== "hall").length - 1);
       const hasFloor2 = state.rooms.some(r => r.floor === 2);
 
-      // Base prices in KZT (Optimal tier, index 1.0)
       const base = [
         { id: "rough", title: "Черновые работы (штукатурка, стяжка, шпаклёвка)", note: `${totalArea.toFixed(1)} м² по полу`, qty: Math.round(totalArea), unit: "м²", basePrice: 28000 },
         { id: "dry_floor", title: "Напольное покрытие сухих зон (SPC / доска + монтаж)", note: `${dryArea.toFixed(1)} м² + ${state.reservePct}%`, qty: Math.ceil(dryArea * resMult), unit: "м²", basePrice: 13500 },
-        { id: "wet_floor", title: "Керамогранит пол + стены санузлов (материал + укладка)", note: `Пол ${wetFloorArea.toFixed(1)} + стены ${bathWalls.toFixed(0)} м² (+${state.reservePct}%)`, qty: Math.ceil((wetFloorArea + bathWalls) * resMult), unit: "м²", basePrice: 18500 },
-        { id: "walls_fin", title: "Финишная отделка стен (краска / обои + плинтус)", note: `Стены нетто ${paintWalls.toFixed(0)} м² (+${state.reservePct}%)`, qty: Math.ceil(paintWalls * resMult), unit: "м²", basePrice: 6800 },
-        { id: "ceil", title: "Потолки (натяжные теневые / ГКЛ)", note: `Общая площадь ${totalArea.toFixed(1)} м²`, qty: Math.round(totalArea), unit: "м²", basePrice: 8000 },
-        { id: "elec", title: "Электрика под ключ (точки, щит, кабель, фурнитура)", note: `${elecCount} точек (розетки, выкл., ТВ, свет)`, qty: elecCount, unit: "точ.", basePrice: 15500 },
-        { id: "lights", title: "Светильники, люстры, бра, споты и LED-ленты", note: `${LIGHT_GROUPS.length} групп света (2700–4000K)`, qty: 1, unit: "компл.", basePrice: 1150000 },
-        { id: "ac", title: "Кондиционирование (закладка трасс + сплит-системы)", note: `${acCount} зоны`, qty: acCount, unit: "шт.", basePrice: 240000 },
-        { id: "plumb", title: "Сантехника, тёплый пол и защита от протечек/газа", note: `${bathCount} с/у + кухня + датчики`, qty: bathCount, unit: "с/у", basePrice: 1150000 },
+        { id: "wet_floor", title: "Керамогранит пол + стены санузлов (материал + укладка)", note: `Пол ${wetFloorArea.toFixed(1)} + стены ${bathWalls.toFixed(0)} м²`, qty: Math.ceil((wetFloorArea + bathWalls) * resMult), unit: "м²", basePrice: 18500 },
+        { id: "walls_fin", title: "Финишная отделка стен (краска / обои + плинтус)", note: `Стены нетто ${paintWalls.toFixed(0)} м²`, qty: Math.ceil(paintWalls * resMult), unit: "м²", basePrice: 6800 },
+        { id: "ceil", title: "Потолки (теневые / ниши под треки и шторы)", note: `${totalArea.toFixed(1)} м²`, qty: Math.round(totalArea), unit: "м²", basePrice: 8500 },
+        { id: "elec", title: "Электрика под ключ (точки, щит, кабель, механизмы)", note: `${elecCount} точек`, qty: elecCount, unit: "точ.", basePrice: 15500 },
+        { id: "lights", title: "Свет: магнитные треки, люстры, бра, споты и LED", note: `${trackCount} трек-систем + люстры + LED`, qty: 1, unit: "компл.", basePrice: 1350000 },
+        { id: "ac", title: "Кондиционирование (трассы + сплит-системы)", note: `${acCount} зоны`, qty: acCount, unit: "шт.", basePrice: 245000 },
+        { id: "plumb", title: "Сантехника, тёплый пол и защита от протечек/газа", note: `${bathCount} с/у + кухня + датчики`, qty: bathCount, unit: "с/у", basePrice: 1180000 },
         { id: "doors", title: "Межкомнатные двери с монтажом и фурнитурой", note: `${doorCount} полотен`, qty: doorCount, unit: "шт.", basePrice: 150000 }
       ];
-      if (hasFloor2) {
-        base.push({ id: "stairs", title: "Отделка межэтажной лестницы (дерево + перила)", note: "1 пролёт + подсветка", qty: 1, unit: "компл.", basePrice: 1350000 });
-      }
+      if (hasFloor2) base.push({ id: "stairs", title: "Отделка межэтажной лестницы (дерево + перила)", note: "1 пролёт + подсветка", qty: 1, unit: "компл.", basePrice: 1350000 });
 
       return base.map(b => {
         const ov = state.budgetOverrides[b.id] || {};
-        const defaultUnit = Math.round((b.basePrice * k) / 100) * 100;
+        const stepRound = city.cur === "AED" ? 10 : 100;
+        const defaultUnit = Math.max(1, Math.round((b.basePrice * k) / stepRound) * stepRound);
         const unitPrice = ov.price !== undefined ? ov.price : defaultUnit;
         const enabled = ov.enabled !== undefined ? ov.enabled : true;
         return { ...b, enabled, unitPrice, total: enabled ? b.qty * unitPrice : 0 };
       });
     }
 
-    function setCity(id) { state.cityId = id; state.budgetOverrides = {}; save(); renderStep4(); renderStepper(); }
-    function setReserve(v) { state.reservePct = parseInt(v, 10) || 10; save(); renderStep4(); }
     function toggleBudgetRow(id) {
-      const rows = computeBudgetRows();
-      const r = rows.find(x => x.id === id);
+      const r = computeBudgetRows().find(x => x.id === id);
       state.budgetOverrides[id] = { ...(state.budgetOverrides[id] || {}), enabled: !r.enabled };
       save(); renderStep4();
     }
@@ -1240,11 +1637,19 @@
     }
 
     function renderStep4() {
-      const city = getCity();
+      const { country, region, city } = getGeo();
       const tier = getTier();
-      const sel = document.getElementById("citySelect");
-      sel.innerHTML = CITIES.map(c => `<option value="${c.id}" ${c.id===state.cityId?'selected':''}>${c.name}</option>`).join("");
-      document.getElementById("cityCoeffInfo").textContent = `Региональный индекс цен: ×${city.mult.toFixed(2)} (${city.cur})`;
+      document.getElementById("countrySelect").innerHTML = GEO_TREE.map(c => `<option value="${c.id}" ${c.id===country.id?'selected':''}>${c.name} (${c.cur})</option>`).join("");
+      document.getElementById("regionSelect").innerHTML = country.regions.map(r => `<option value="${r.id}" ${r.id===region.id?'selected':''}>${r.name}</option>`).join("");
+      document.getElementById("citySelect").innerHTML = region.cities.map(c => `<option value="${c.id}" ${c.id===city.id?'selected':''}>${c.name}</option>`).join("");
+
+      document.getElementById("geoMetaStrip").innerHTML = `
+        <span>Локация: <strong class="text-[var(--fg)]">${city.name}, ${region.name}, ${country.name}</strong></span>
+        <span>Индекс цен: <strong class="font-mono text-[var(--fg)]">×${city.mult.toFixed(2)}</strong></span>
+        <span>Валюта: <strong class="font-mono text-[var(--fg)]">${country.cur}</strong></span>
+        <span>Климат (отопление): <strong class="font-mono text-[var(--fg)]">${city.heatW > 0 ? city.heatW + ' Вт/м²' : 'охлаждение (АС)'}</strong></span>
+      `;
+
       document.getElementById("reserveSlider").value = state.reservePct;
       document.getElementById("reservePctVal").textContent = state.reservePct + "%";
       document.getElementById("budgetTierName").textContent = tier.name;
@@ -1263,12 +1668,11 @@
             <input type="number" step="500" value="${r.unitPrice}" oninput="setBudgetPrice('${r.id}', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono text-xs" />
           </td>
           <td id="btot_${r.id}" class="py-2 text-right font-mono font-semibold whitespace-nowrap">${fmtMoney(r.qty * r.unitPrice)}</td>
-        </tr>
-      `).join("");
+        </tr>`).join("");
       renderBudgetTotals();
     }
 
-    // ==================== 3D ENGINE (SHARED BETWEEN STEP 2 & STEP 5) ====================
+    // ==================== 3D ENGINE (TRACK RAILS + DIFFERENT CHANDELIERS + FIXED 2F ALCOVE!) ====================
     const FLOOR2_OFFSET = 3.40;
     const cam = { tx: 3.25, ty: 1.2, tz: 6.0, yaw: -0.62, pitch: 0.72, dist: 15.2 };
     const camTarget = { ...cam };
@@ -1278,23 +1682,20 @@
     let hoveredId = null;
 
     function getSceneGeometry() {
-      // If using default townhouse layout, use exact proportional architectural geometry
       if (state.isDemoLayout) {
         const zones = state.rooms.filter(r => r.sx).map(r => ({
           ...r, mat: (r.type === "kitchen" || r.type === "bath" || r.type === "tech") ? "tile" : "wood"
         }));
         const walls = DEMO_WALLS.map(w => ({ ...w, h: w.floor === 1 ? state.h1 : state.h2 }));
-        return { zones, walls, furniture: DEMO_FURNITURE };
+        return { zones, walls, furniture: buildDynamicFurniture() };
       }
-      // Dynamic auto-layout for any custom uploaded tech passport rooms!
       const zones = [], walls = [], furniture = [];
       [1, 2].forEach(fl => {
         const flRooms = state.rooms.filter(r => r.floor === fl);
         const h = fl === 1 ? state.h1 : state.h2;
         let cx = 0, cz = 0, rowMaxD = 0;
         flRooms.forEach(r => {
-          const rw = Math.max(1.2, parseFloat(r.w) || 3);
-          const rd = Math.max(1.2, parseFloat(r.d) || 3);
+          const rw = Math.max(1.2, parseFloat(r.w) || 3), rd = Math.max(1.2, parseFloat(r.d) || 3);
           if (cx > 0 && cx + rw > 8.5) { cx = 0; cz += rowMaxD; rowMaxD = 0; }
           zones.push({ ...r, x: cx, z: cz, sx: rw, sz: rd, mat: (r.type === "kitchen" || r.type === "bath" || r.type === "tech") ? "tile" : "wood" });
           walls.push(
@@ -1303,8 +1704,7 @@
             { floor: fl, x1: cx + rw, z1: cz + rd, x2: cx, z2: cz + rd, outer: true, nx: 0, nz: 1, h, openings: [] },
             { floor: fl, x1: cx, z1: cz + rd, x2: cx, z2: cz, outer: true, nx: -1, nz: 0, h, openings: [] }
           );
-          cx += rw;
-          rowMaxD = Math.max(rowMaxD, rd);
+          cx += rw; rowMaxD = Math.max(rowMaxD, rd);
         });
       });
       return { zones, walls, furniture };
@@ -1339,23 +1739,17 @@
     function getCamBasis() {
       const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
       const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-      const ex = cam.tx + cam.dist * cp * sy;
-      const ey = cam.ty + cam.dist * sp;
-      const ez = cam.tz + cam.dist * cp * cy;
+      const ex = cam.tx + cam.dist * cp * sy, ey = cam.ty + cam.dist * sp, ez = cam.tz + cam.dist * cp * cy;
       let fx = cam.tx - ex, fy = cam.ty - ey, fz = cam.tz - ez;
-      const fl = Math.hypot(fx, fy, fz) || 1;
-      fx /= fl; fy /= fl; fz /= fl;
+      const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
       let rx = -fz, ry = 0, rz = fx;
-      const rl = Math.hypot(rx, rz) || 1;
-      rx /= rl; rz /= rl;
+      const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
       return { ex, ey, ez, fx, fy, fz, rx, ry, rz, ux: ry*fz - rz*fy, uy: rz*fx - rx*fz, uz: rx*fy - ry*fx };
     }
 
     function proj(x, y, z, b, W, H) {
       const dx = x - b.ex, dy = y - b.ey, dz = z - b.ez;
-      const cx = dx*b.rx + dy*b.ry + dz*b.rz;
-      const cy = dx*b.ux + dy*b.uy + dz*b.uz;
-      const cz = dx*b.fx + dy*b.fy + dz*b.fz;
+      const cx = dx*b.rx + dy*b.ry + dz*b.rz, cy = dx*b.ux + dy*b.uy + dz*b.uz, cz = dx*b.fx + dy*b.fy + dz*b.fz;
       if (cz < 0.25) return null;
       const fov = Math.min(W, H) * 1.15;
       return { sx: W*0.5 + (cx/cz)*fov, sy: H*0.5 - (cy/cz)*fov, depth: cz, scale: fov/cz };
@@ -1367,8 +1761,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = host.clientWidth, h = host.clientHeight;
       if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) {
-        canvas.width = Math.round(w*dpr);
-        canvas.height = Math.round(h*dpr);
+        canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -1390,9 +1783,7 @@
       ctx.fillStyle = gBg;
       ctx.fillRect(0, 0, W, H);
 
-      const b = getCamBasis();
-      const geo = getSceneGeometry();
-      const drawList = [];
+      const b = getCamBasis(), geo = getSceneGeometry(), drawList = [];
       hitTargets = [];
 
       function poly(pts, fill, stroke, lw = 1, bias = 0) {
@@ -1415,46 +1806,49 @@
         });
       }
 
-      // 1. Floor zones
+      // 1. Floor zones (supports polygon L-shapes like Bedroom 2!)
       geo.zones.forEach(z => {
         if (!isFlVis(z.floor)) return;
         const yb = flYBase(z.floor);
         const fill = z.mat === "tile" ? (isNight ? "#1e2736" : "#d9e1e8") : (isNight ? "#2a231c" : "#e0cbb0");
-        poly([[z.x,yb,z.z],[z.x+z.sx,yb,z.z],[z.x+z.sx,yb,z.z+z.sz],[z.x,yb,z.z+z.sz]], fill, isNight ? "rgba(255,255,255,0.08)" : "rgba(30,41,59,0.22)", 1, 2.5);
-        const cp = proj(z.x + z.sx/2, yb + 0.02, z.z + z.sz/2, b, W, H);
+        const pts = z.poly ? z.poly.map(([px, pz]) => [px, yb, pz]) : [[z.x,yb,z.z],[z.x+z.sx,yb,z.z],[z.x+z.sx,yb,z.z+z.sz],[z.x,yb,z.z+z.sz]];
+        poly(pts, fill, isNight ? "rgba(255,255,255,0.08)" : "rgba(30,41,59,0.22)", 1, 2.5);
+        const lx = z.poly ? z.x + z.sx * 0.58 : z.x + z.sx / 2;
+        const lz = z.poly ? z.z + z.sz * 0.36 : z.z + z.sz / 2;
+        const cp = proj(lx, yb + 0.02, lz, b, W, H);
         if (cp) {
           drawList.push({
             depth: cp.depth + 2.3,
             draw() {
-              ctx.font = "600 12px system-ui, sans-serif";
+              ctx.font = "600 11px system-ui, sans-serif";
               ctx.textAlign = "center";
               ctx.fillStyle = isNight ? "rgba(226,232,240,0.48)" : "rgba(30,41,59,0.58)";
-              ctx.fillText(`${z.name} (${z.area} м²)`, cp.sx, cp.sy);
+              ctx.fillText(z.name.split(" (")[0], cp.sx, cp.sy);
             }
           });
         }
       });
 
-      // 2. Light floor pools (Step 5 only)
+      // 2. Light floor pools (Step 5)
       if (showElec && state.elecLayers.lights) {
         state.points.filter(p => p.kind === "light" && isFlVis(p.floor) && state.lightsOn[p.group] !== false).forEach(lp => {
-          const yb = flYBase(lp.floor);
-          const kc = kelvinColor(lp.kelvin);
-          [[lp.x, lp.z], ...(lp.extraCoords || [])].forEach(([lx, lz]) => {
+          const yb = flYBase(lp.floor), kc = kelvinColor(lp.kelvin);
+          const coords = [[lp.x, lp.z], ...(lp.extraCoords || [])];
+          if (lp.trackSegs) {
+            lp.trackSegs.forEach(s => coords.push([(s[0]+s[3])/2, (s[2]+s[5])/2]));
+          }
+          coords.forEach(([lx, lz]) => {
             const pf = proj(lx, yb + 0.03, lz, b, W, H);
             if (!pf) return;
-            const rad = Math.max(12, (lp.lightType === "chandelier" ? 1.85 : 1.05) * pf.scale * 0.55);
+            const rW = (lp.lightType || "").startsWith("chandelier") ? 1.85 : 1.05;
+            const rad = Math.max(12, rW * pf.scale * 0.55);
             drawList.push({
               depth: pf.depth + 2.2,
               draw() {
                 const g = ctx.createRadialGradient(pf.sx, pf.sy, 2, pf.sx, pf.sy, rad);
-                const a = isNight ? 0.40 : 0.14;
-                g.addColorStop(0, `rgba(${kc.rgb},${a})`);
-                g.addColorStop(1, `rgba(${kc.rgb},0)`);
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.ellipse(pf.sx, pf.sy, rad, rad * 0.62, 0, 0, Math.PI * 2);
-                ctx.fill();
+                const a = isNight ? 0.38 : 0.14;
+                g.addColorStop(0, `rgba(${kc.rgb},${a})`); g.addColorStop(1, `rgba(${kc.rgb},0)`);
+                ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(pf.sx, pf.sy, rad, rad * 0.62, 0, 0, Math.PI * 2); ctx.fill();
               }
             });
           });
@@ -1490,23 +1884,24 @@
         const xray = state.wallMode === "xray";
         const fill = xray ? (isNight ? "rgba(148,163,184,0.12)" : "rgba(100,116,139,0.13)")
           : cut ? (isNight ? "rgba(71,85,105,0.55)" : "rgba(148,163,184,0.62)")
-          : (isNight ? "rgba(55,69,90,0.74)" : "rgba(248,250,252,0.85)");
-        const stroke = xray ? "rgba(100,116,139,0.45)" : (isNight ? "rgba(148,163,184,0.42)" : "rgba(71,85,105,0.45)");
+          : (isNight ? "rgba(55,69,90,0.74)" : "rgba(248,250,252,0.86)");
+        const stroke = xray ? "rgba(100,116,139,0.45)" : (isNight ? "rgba(148,163,184,0.42)" : "rgba(71,85,105,0.48)");
         poly([[w.x1,yb,w.z1],[w.x2,yb,w.z2],[w.x2,yb+wh,w.z2],[w.x1,yb+wh,w.z1]], fill, stroke, 1.2, 0.15);
         if (!cut && w.openings) {
           w.openings.forEach(op => {
             const ox1 = w.x1 + (w.x2-w.x1)*op.t0, oz1 = w.z1 + (w.z2-w.z1)*op.t0;
             const ox2 = w.x1 + (w.x2-w.x1)*op.t1, oz2 = w.z1 + (w.z2-w.z1)*op.t1;
             poly([[ox1,yb+op.y0,oz1],[ox2,yb+op.y0,oz2],[ox2,yb+op.y1,oz2],[ox1,yb+op.y1,oz1]],
-              op.kind==="window" ? "rgba(125,211,252,0.42)" : "rgba(164,122,82,0.32)",
+              op.kind==="window" ? "rgba(125,211,252,0.42)" : "rgba(164,122,82,0.34)",
               op.kind==="window" ? "#38bdf8" : "#92400e", 1.3, 0.10);
           });
         }
       });
 
-      // 5. Electrical, Lights & Sensors (Step 5)
+      // 5. Electrical, Magnetic Tracks, Chandelier Varieties & Sensors (Step 5)
       if (showElec) {
         if (state.elecLayers.lights) {
+          // LED strips
           state.points.filter(p => p.ledSegs && isFlVis(p.floor)).forEach(p => {
             const yb = flYBase(p.floor), on = state.lightsOn[p.group] !== false, kc = kelvinColor(p.kelvin);
             p.ledSegs.forEach(seg => {
@@ -1516,10 +1911,40 @@
                 depth: (a.depth+e.depth)/2 - 0.15,
                 draw() {
                   ctx.save(); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(e.sx, e.sy);
-                  ctx.strokeStyle = on ? kc.fill : "rgba(148,163,184,0.45)";
-                  ctx.lineWidth = on ? 4 : 2.5;
+                  ctx.strokeStyle = on ? kc.fill : "rgba(148,163,184,0.45)"; ctx.lineWidth = on ? 4 : 2.5;
                   if (on) { ctx.shadowColor = kc.glow; ctx.shadowBlur = isNight ? 18 : 8; }
                   ctx.stroke(); ctx.restore();
+                }
+              });
+            });
+          });
+
+          // Magnetic Track Rails (black aluminum busbar + glowing track spot modules!)
+          state.points.filter(p => p.trackSegs && isFlVis(p.floor)).forEach(p => {
+            const yb = flYBase(p.floor), on = state.lightsOn[p.group] !== false, kc = kelvinColor(p.kelvin);
+            const isSel = p.id === state.selectedPointId || p.id === hoveredId;
+            p.trackSegs.forEach(seg => {
+              const a = proj(seg[0], yb+seg[1], seg[2], b, W, H), e = proj(seg[3], yb+seg[4], seg[5], b, W, H);
+              if (!a || !e) return;
+              drawList.push({
+                depth: (a.depth+e.depth)/2 - 0.25,
+                draw() {
+                  ctx.save();
+                  // Black magnetic rail body
+                  ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(e.sx, e.sy);
+                  ctx.strokeStyle = isSel ? "#38bdf8" : "#111827"; ctx.lineWidth = 5.5; ctx.lineCap = "round"; ctx.stroke();
+                  // Glowing linear LED strip inside track + 3 spot heads
+                  if (on) {
+                    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(e.sx, e.sy);
+                    ctx.strokeStyle = kc.fill; ctx.lineWidth = 2; ctx.shadowColor = kc.glow; ctx.shadowBlur = isNight ? 14 : 6; ctx.stroke();
+                  }
+                  [0.2, 0.5, 0.8].forEach(t => {
+                    const sx = a.sx + (e.sx - a.sx) * t, sy = a.sy + (e.sy - a.sy) * t;
+                    ctx.fillStyle = on ? kc.fill : "#64748b";
+                    ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.arc(sx, sy, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                  });
+                  ctx.restore();
                 }
               });
             });
@@ -1542,7 +1967,7 @@
             p.extraCoords.forEach(([ex, ez]) => {
               const pr = proj(ex, py, ez, b, W, H);
               if (!pr) return;
-              drawList.push({ depth: pr.depth - 0.25, draw() { drawLightDot(pr.sx, pr.sy, p.lightType, on, isSel, isNight, p.kelvin); } });
+              drawList.push({ depth: pr.depth - 0.25, draw() { drawFixture3d(pr.sx, pr.sy, p.lightType, on, isSel, isNight, p.kelvin); } });
               hitTargets.push({ id: p.id, sx: pr.sx, sy: pr.sy, r: 12, depth: pr.depth });
             });
           }
@@ -1551,7 +1976,7 @@
           if (!pr) return;
           const fpr = proj(p.x, yb, p.z, b, W, H);
 
-          if (p.kind === "light" && (p.lightType === "chandelier" || p.lightType === "pendant")) {
+          if (p.kind === "light" && ((p.lightType || "").startsWith("chandelier") || p.lightType === "pendant")) {
             const cpr = proj(p.x, yb + (p.floor===1 ? state.h1 : state.h2), p.z, b, W, H);
             if (cpr) drawList.push({ depth: pr.depth - 0.2, draw() {
               ctx.strokeStyle = isNight ? "rgba(226,232,240,0.45)" : "rgba(51,65,85,0.45)";
@@ -1582,7 +2007,7 @@
             depth: pr.depth - 0.35,
             draw() {
               if (p.kind === "light") {
-                drawLightDot(pr.sx, pr.sy, p.lightType, state.lightsOn[p.group] !== false, isSel || isHov, isNight, p.kelvin);
+                drawFixture3d(pr.sx, pr.sy, p.lightType, state.lightsOn[p.group] !== false, isSel || isHov, isNight, p.kelvin);
               } else if (p.kind === "sensor") {
                 const r = isSel || isHov ? 10 : 8;
                 ctx.save(); ctx.translate(pr.sx, pr.sy);
@@ -1630,21 +2055,48 @@
       for (const item of drawList) item.draw();
     }
 
-    function drawLightDot(sx, sy, lType, on, hi, isNight, k) {
+    // Distinct 3D shapes for ring chandelier, cascade, classic, linear, track, spots!
+    function drawFixture3d(sx, sy, lType, on, hi, isNight, k) {
       const kc = kelvinColor(k);
       ctx.save();
       if (on) { ctx.shadowColor = kc.glow; ctx.shadowBlur = isNight ? 18 : 9; }
-      const r = lType === "chandelier" ? 9 : lType === "pendant" ? 7 : 5.5;
-      ctx.fillStyle = on ? kc.fill : "#64748b";
       ctx.strokeStyle = hi ? "#38bdf8" : (on ? kc.stroke : "#334155");
-      ctx.lineWidth = hi ? 2.5 : 1.4;
-      ctx.beginPath();
-      if (lType === "mirror") ctx.roundRect(sx-9, sy-4, 18, 8, 2);
-      else ctx.arc(sx, sy, r, 0, Math.PI*2);
-      ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = on ? kc.fill : "#64748b";
+      ctx.lineWidth = hi ? 2.5 : 1.6;
+
+      if (lType === "chandelier_ring") {
+        // Hollow luminous LED ring
+        ctx.beginPath(); ctx.ellipse(sx, sy, 13, 8, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = on ? kc.fill : "#64748b"; ctx.lineWidth = 3.2; ctx.stroke();
+        if (hi) { ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.4; ctx.stroke(); }
+      } else if (lType === "chandelier_cascade") {
+        // 3 hanging cascading orbs
+        [[0,-5,4.5],[-6,3,3.8],[6,6,3.8]].forEach(([dx,dy,r]) => {
+          ctx.beginPath(); ctx.arc(sx+dx, sy+dy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        });
+      } else if (lType === "chandelier_classic") {
+        // Starburst multi-arm classic chandelier
+        for (let a = 0; a < 6; a++) {
+          const ang = a * Math.PI / 3;
+          const bx = sx + Math.cos(ang) * 9, by = sy + Math.sin(ang) * 6;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.beginPath(); ctx.arc(bx, by, 2.8, 0, Math.PI*2); ctx.fill();
+        }
+      } else if (lType === "chandelier_linear") {
+        ctx.beginPath(); ctx.roundRect(sx - 14, sy - 3, 28, 6, 3); ctx.fill(); ctx.stroke();
+      } else if (lType === "track") {
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.roundRect(sx - 8, sy - 4, 16, 8, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? kc.fill : "#64748b"; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI*2); ctx.fill();
+      } else if (lType === "mirror") {
+        ctx.beginPath(); ctx.roundRect(sx - 9, sy - 4, 18, 8, 2); ctx.fill(); ctx.stroke();
+      } else {
+        const r = lType === "pendant" ? 7 : 5.5;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
     }
 
-    // Orbit/Pan/Zoom pointer controls
+    // Pointer controls
     let dragMode = null, dragSt = { x: 0, y: 0, moved: false };
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     canvas.addEventListener("pointerdown", e => {
@@ -1653,8 +2105,7 @@
       dragSt = { x: e.clientX, y: e.clientY, moved: false };
     });
     canvas.addEventListener("pointermove", e => {
-      const r = canvas.getBoundingClientRect();
-      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
       if (dragMode) {
         const dx = e.clientX - dragSt.x, dy = e.clientY - dragSt.y;
         if (Math.hypot(dx, dy) > 4) dragSt.moved = true;
@@ -1671,9 +2122,7 @@
       }
       if (state.step === 5) {
         let best = null;
-        for (const h of hitTargets) {
-          if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h;
-        }
+        for (const h of hitTargets) { if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h; }
         hoveredId = best ? best.id : null;
         canvas.style.cursor = hoveredId ? "pointer" : "grab";
       }
@@ -1682,12 +2131,9 @@
       const click = dragMode && !dragSt.moved;
       dragMode = null;
       if (click && state.step === 5) {
-        const r = canvas.getBoundingClientRect();
-        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
         let best = null;
-        for (const h of hitTargets) {
-          if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h;
-        }
+        for (const h of hitTargets) { if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h; }
         if (best) { state.selectedPointId = best.id; state.elecTab = "inspect"; renderStep5(); }
       }
     });
@@ -1715,97 +2161,90 @@
       const z = geo.zones.find(x => x.id === roomId);
       if (!z) return;
       state.floorView = String(z.floor);
-      camTarget.tx = z.x + z.sx / 2;
-      camTarget.ty = 1.2;
-      camTarget.tz = z.z + z.sz / 2;
-      camTarget.dist = 7.4;
-      camTarget.pitch = 0.46;
-      renderStep2();
-      renderStep5();
+      camTarget.tx = z.x + z.sx / 2; camTarget.ty = 1.2; camTarget.tz = z.z + z.sz / 2;
+      camTarget.dist = 7.4; camTarget.pitch = 0.46;
+      renderStep2(); renderStep5();
+    }
+
+    function updateFixtureType(ptId, newType) {
+      const p = state.points.find(x => x.id === ptId);
+      if (!p) return;
+      p.lightType = newType;
+      p.spec = `${FIXTURE_TYPES[newType] || newType} · ${p.kelvin || 3000}K`;
+      if (newType === "track" && !p.trackSegs) {
+        p.trackSegs = [[Math.max(0.4, p.x - 1.1), p.y, p.z, Math.min(6.1, p.x + 1.1), p.y, p.z]];
+      }
+      save(); renderStep5();
+    }
+    function updateFixtureKelvin(ptId, k) {
+      const p = state.points.find(x => x.id === ptId);
+      if (!p) return;
+      p.kelvin = parseInt(k, 10) || 3000;
+      save(); renderStep5();
     }
 
     function addCustomElecPoint() {
       const roomName = document.getElementById("addPtRoom").value;
-      const kind = document.getElementById("addPtKind").value;
+      const rawKind = document.getElementById("addPtKind").value;
       const hMm = Math.max(0, Math.min(3050, parseInt(document.getElementById("addPtHeight").value, 10) || 300));
-      const label = document.getElementById("addPtLabel").value.trim() || "Дополнительная точка";
+      const label = document.getElementById("addPtLabel").value.trim() || (FIXTURE_TYPES[rawKind] || "Новая точка");
       const geo = getSceneGeometry();
       const z = geo.zones.find(r => r.name === roomName) || geo.zones[0];
+      const isLightType = !!FIXTURE_TYPES[rawKind];
+      const cx = z ? +(z.x + z.sx * 0.5).toFixed(2) : 2.0;
+      const cz = z ? +(z.z + z.sz * 0.5).toFixed(2) : 2.0;
+      const cy = isLightType ? (rawKind === "sconce" ? 1.60 : (z?.floor === 2 ? state.h2 - 0.05 : state.h1 - 0.05)) : +(hMm / 1000).toFixed(2);
       const pt = {
         id: "u_" + Date.now(),
         floor: z ? z.floor : 1,
         room: roomName,
-        kind,
-        isAc: kind === "power" && label.toLowerCase().includes("конд"),
-        sensorType: kind === "sensor" ? (label.toLowerCase().includes("газ") ? "gas" : "water") : undefined,
-        lightType: kind === "light" ? "sconce" : undefined,
-        group: kind === "light" ? "g1" : undefined,
-        kelvin: kind === "light" ? 3000 : undefined,
+        kind: isLightType ? "light" : rawKind,
+        isAc: rawKind === "power" && label.toLowerCase().includes("конд"),
+        sensorType: rawKind === "sensor" ? (label.toLowerCase().includes("газ") ? "gas" : "water") : undefined,
+        lightType: isLightType ? rawKind : undefined,
+        trackSegs: rawKind === "track" ? [[Math.max(0.4, cx - 1.0), cy, cz, Math.min(6.1, cx + 1.0), cy, cz]] : undefined,
+        group: isLightType ? (z?.floor === 2 ? "g10" : "g1") : undefined,
+        kelvin: isLightType ? 3000 : undefined,
         label,
-        spec: "Добавлено клиентом в 3D",
-        hMm,
-        x: z ? +(z.x + z.sx * 0.5).toFixed(2) : 2.0,
-        y: +(hMm / 1000).toFixed(2),
-        z: z ? +(z.z + z.sz * 0.5).toFixed(2) : 2.0
+        spec: isLightType ? `${FIXTURE_TYPES[rawKind]} · добавлено вручную` : "Добавлено вручную в 3D",
+        hMm: isLightType ? Math.round(cy * 1000) : hMm,
+        x: cx, y: cy, z: cz
       };
       state.points.push(pt);
       state.selectedPointId = pt.id;
       state.elecTab = "inspect";
       document.getElementById("addPtLabel").value = "";
-      save();
-      renderStep5();
+      save(); renderStep5();
     }
 
     function deleteElecPoint(id) {
       state.points = state.points.filter(p => p.id !== id);
       state.selectedPointId = state.points[0]?.id || null;
-      save();
-      renderStep5();
-    }
-
-    function renderStep2() {
-      document.querySelectorAll(".f3d-btn").forEach(b => {
-        b.className = b.dataset.f === state.floorView
-          ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]"
-          : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
-      });
-      const visRooms = state.rooms.filter(r => isFlVis(r.floor));
-      document.getElementById("archRoomsList").innerHTML = visRooms.map(r => `
-        <button onclick="focusRoom3d('${r.id}')" class="w-full text-left p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] transition flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate">${r.name}</div>
-            <div class="text-[11px] text-[var(--muted)]">${r.floor} эт. · ${r.w} × ${r.d} м · стены ~${computeRoomWallNet(r)} м²</div>
-          </div>
-          <span class="shrink-0 text-xs font-mono font-bold">${r.area} м²</span>
-        </button>
-      `).join("");
+      save(); renderStep5();
     }
 
     function renderStep5() {
       document.querySelectorAll(".f3d-btn").forEach(b => {
         b.className = b.dataset.f === state.floorView
-          ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]"
-          : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
+          ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
       });
       document.getElementById("atmoDayBtn").className = state.atmosphere === "day" ? "px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 py-1 rounded-lg text-[var(--muted)]";
       document.getElementById("atmoNightBtn").className = state.atmosphere === "night" ? "px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 py-1 rounded-lg text-[var(--muted)]";
 
-      // Quick room cameras
       const visRooms = state.rooms.filter(r => isFlVis(r.floor));
       document.getElementById("elecCamBar").innerHTML =
         `<button onclick="resetCam()" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">Весь вид</button>` +
         visRooms.map(r => `<button onclick="focusRoom3d('${r.id}')" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">${r.name}</button>`).join("");
 
-      // Subtabs
       [["inspect","eTabInspect","ePanelInspect"],["lights","eTabLights","ePanelLights"],["add","eTabAdd","ePanelAdd"]].forEach(([k, bid, pid]) => {
         document.getElementById(bid).className = state.elecTab === k ? "py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "py-1.5 rounded-lg text-[var(--muted)]";
         document.getElementById(pid).classList.toggle("hidden", state.elecTab !== k);
       });
 
-      // Inspector
       const p = state.points.find(x => x.id === state.selectedPointId) || state.points[0];
       if (p) {
-        const kc = p.kind === "light" ? kelvinColor(p.kelvin) : null;
+        const isL = p.kind === "light";
+        const kc = isL ? kelvinColor(p.kelvin) : null;
         document.getElementById("ePanelInspect").innerHTML = `
           <div class="space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
@@ -1816,11 +2255,11 @@
               <button onclick="deleteElecPoint('${p.id}')" class="text-[11px] text-[var(--err)] hover:underline">Удалить</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
                 <div class="text-[var(--muted)]">Высота от пола</div>
                 <div class="text-sm font-bold font-mono mt-0.5">${p.hMm === 0 ? '0 мм (пол)' : 'H = ' + p.hMm + ' мм'}</div>
               </div>
-              <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
                 <div class="text-[var(--muted)]">Позиция (X / Z)</div>
                 <div class="text-sm font-bold font-mono mt-0.5">${p.x}м / ${p.z}м</div>
               </div>
@@ -1829,21 +2268,26 @@
               <div class="font-semibold">Спецификация:</div>
               <div class="text-[var(--muted)] mt-0.5">${p.spec}</div>
             </div>
-            ${kc ? `
-              <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between">
-                <span class="font-semibold">Свет (${kc.lbl})</span>
-                <button onclick="toggleLightGroup('${p.group}')" class="px-3 py-1 rounded-lg font-semibold ${state.lightsOn[p.group]!==false?'bg-[var(--primary)] text-[var(--primary-fg)]':'bg-[var(--card)] border border-[var(--border)]'}">${state.lightsOn[p.group]!==false?'ВКЛ':'ВЫКЛ'}</button>
+            ${isL ? `
+              <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">Тип светильника / люстры</span>
+                  <button onclick="toggleLightGroup('${p.group}')" class="px-2.5 py-0.5 rounded font-semibold ${state.lightsOn[p.group]!==false?'bg-[var(--primary)] text-[var(--primary-fg)]':'bg-[var(--card)] border border-[var(--border)]'}">${state.lightsOn[p.group]!==false?'ВКЛ':'ВЫКЛ'}</button>
+                </div>
+                <select onchange="updateFixtureType('${p.id}', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+                  ${Object.entries(FIXTURE_TYPES).map(([k, v]) => `<option value="${k}" ${p.lightType===k?'selected':''}>${v}</option>`).join("")}
+                </select>
+                <div class="flex items-center gap-1">
+                  ${[2700, 3000, 3500, 4000].map(k => `<button onclick="updateFixtureKelvin('${p.id}', ${k})" class="flex-1 py-1 rounded font-mono text-[11px] border ${p.kelvin===k?'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-bold':'bg-[var(--card)] border-[var(--border)]'}">${k}K</button>`).join("")}
+                </div>
               </div>` : ''}
-          </div>
-        `;
+          </div>`;
       } else {
-        document.getElementById("ePanelInspect").innerHTML = `<div class="text-xs text-[var(--muted)] py-6 text-center">Кликните по любой точке в 3D или добавьте свою во вкладке «+ Добавить».</div>`;
+        document.getElementById("ePanelInspect").innerHTML = `<div class="text-xs text-[var(--muted)] py-6 text-center">Кликните по точке в 3D или добавьте свою.</div>`;
       }
 
-      // Light groups
       document.getElementById("lightGroupsWrap").innerHTML = LIGHT_GROUPS.filter(g => isFlVis(g.floor)).map(g => {
-        const on = state.lightsOn[g.id] !== false;
-        const kc = kelvinColor(g.kelvin);
+        const on = state.lightsOn[g.id] !== false, kc = kelvinColor(g.kelvin);
         return `
           <div class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-2">
             <div class="min-w-0 flex items-center gap-1.5">
@@ -1854,56 +2298,35 @@
               </div>
             </div>
             <button onclick="toggleLightGroup('${g.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold ${on?'bg-[var(--primary)] text-[var(--primary-fg)]':'bg-[var(--card)] border border-[var(--border)] text-[var(--muted)]'}">${on?'ВКЛ':'ВЫКЛ'}</button>
-          </div>
-        `;
+          </div>`;
       }).join("");
 
-      // Populate room select in "+ Add"
       document.getElementById("addPtRoom").innerHTML = state.rooms.map(r => `<option value="${r.name}">${r.floor} эт. · ${r.name}</option>`).join("");
     }
 
     // ==================== STEP 6: 10-SHEET A3 WORKING DESIGN PROJECT (RP) ====================
-    function renderStep6() {
-      if (typeof renderRpAlbum === "function") {
-        renderRpAlbum();
-      }
-    }
-
+    function renderStep6() { if (typeof renderRpAlbum === "function") renderRpAlbum(); }
     function printAllSheets() {
-      const prev = typeof activeRpSheetFilter !== "undefined" ? activeRpSheetFilter : "all";
-      if (prev !== "all" && typeof setRpSheetFilter === "function") {
-        setRpSheetFilter("all");
-      }
+      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") setRpSheetFilter("all");
       setTimeout(() => { window.print(); }, 120);
     }
-
     function exportAllCsv() {
       const city = getCity();
       const lines = ["Раздел;Этаж/Помещение;Позиция;Объем/Высота;Цена;Сумма/Спецификация"];
       state.rooms.forEach(r => lines.push(`Экспликация;${r.floor} эт.;"${r.name}";${r.area} м² (${r.w}x${r.d});;Стены нетто ~${computeRoomWallNet(r)} м²`));
       state.points.forEach(p => lines.push(`${p.kind==='light'?'Свет':'Электрика'};${p.floor} эт. ${p.room};"${p.label}";H=${p.hMm} мм;;"${p.spec}"`));
-      computeBudgetRows().filter(r => r.enabled).forEach(r => lines.push(`Смета (${city.name});;"${r.title}";${r.qty} ${r.unit};${r.unitPrice};${r.total} ${city.cur}`));
+      computeBudgetRows().filter(r => r.enabled).forEach(r => lines.push(`Смета (${city.fullName});;"${r.title}";${r.qty} ${r.unit};${r.unitPrice};${r.total} ${city.cur}`));
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "design_project_RP_spec.csv";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "design_project_RP_spec.csv"; a.click();
     }
-
     function exportStandaloneHtml() {
-      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") {
-        setRpSheetFilter("all");
-      }
+      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") setRpSheetFilter("all");
       const albumHtml = document.getElementById("projectAlbum").innerHTML;
       const doc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${state.title} — Рабочий дизайн-проект (РП, А3)</title><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A3 landscape;margin:8mm;}body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#111827;padding:20px;max-width:1320px;margin:0 auto;} .print-break{page-break-before:always;break-before:page;} @media print{body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body class="space-y-6">${albumHtml}</body></html>`;
       const blob = new Blob([doc], { type: "text/html;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "rabochiy_proekt_RP_A3.html";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rabochiy_proekt_RP_A3.html"; a.click();
     }
 
-    // ==================== MAIN LOOP & INIT ====================
     function renderAll() {
       renderStepper();
       if (state.step === 1) renderStep1();
@@ -1916,12 +2339,8 @@
 
     function loop() {
       const k = 0.16;
-      cam.tx += (camTarget.tx - cam.tx) * k;
-      cam.ty += (camTarget.ty - cam.ty) * k;
-      cam.tz += (camTarget.tz - cam.tz) * k;
-      cam.yaw += (camTarget.yaw - cam.yaw) * k;
-      cam.pitch += (camTarget.pitch - cam.pitch) * k;
-      cam.dist += (camTarget.dist - cam.dist) * k;
+      cam.tx += (camTarget.tx - cam.tx) * k; cam.ty += (camTarget.ty - cam.ty) * k; cam.tz += (camTarget.tz - cam.tz) * k;
+      cam.yaw += (camTarget.yaw - cam.yaw) * k; cam.pitch += (camTarget.pitch - cam.pitch) * k; cam.dist += (camTarget.dist - cam.dist) * k;
       draw3d();
       requestAnimationFrame(loop);
     }
