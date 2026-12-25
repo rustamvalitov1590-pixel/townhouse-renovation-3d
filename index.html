@@ -45,19 +45,43 @@
     .mirror-x { transform: scaleX(-1); }
     canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
-    /* Print mode: hide wizard chrome, print ONLY the 10-sheet A3 landscape RP album */
-    @page { size: A3 landscape; margin: 8mm; }
+    /* Print mode: bulletproof single-page A3 landscape per RP sheet with vivid SVGs & images */
+    @page { size: A3 landscape; margin: 7mm; }
     @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       .no-print { display: none !important; }
       .print-col { display: table-cell !important; }
       .print-hide { display: none !important; }
-      body { background: #ffffff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
-      #step-6 { display: block !important; }
-      .print-only-album { border: none !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
-      .rp-sheet { box-shadow: none !important; border-radius: 0 !important; min-height: 92vh; overflow: visible !important; }
-      .print-break { page-break-before: always; break-before: page; }
-      .print-avoid { break-inside: avoid; }
+      html, body { background: #ffffff !important; color: #111827 !important; overflow: visible !important; width: 100% !important; }
+      main { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #step-6 { display: block !important; margin: 0 !important; padding: 0 !important; }
+      .print-only-album { display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+      .rp-sheet {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 0 0 0 !important;
+        padding: 5mm !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        page-break-after: always !important;
+      }
+      .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
+      .print-break { page-break-before: auto !important; break-before: auto !important; }
+      .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm !important; align-items: start !important; }
+      .rp-print-split { display: grid !important; grid-template-columns: 58% 40% !important; gap: 2% !important; align-items: start !important; }
+      .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
+      .rp-svg-box svg { width: 100% !important; max-height: 175mm !important; height: auto !important; display: block !important; }
+      .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
+      .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+      img { display: block !important; max-width: 100% !important; }
+      .print-avoid { break-inside: avoid !important; page-break-inside: avoid !important; }
     }
   </style>
   <script>
@@ -158,15 +182,24 @@
 
             <div id="tpDigitalPane" class="min-w-0 rounded-xl border border-[var(--border)] bg-white text-[#111827] overflow-hidden flex flex-col">
               <div class="px-2.5 py-1.5 border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold flex items-center justify-between gap-2">
-                <span class="truncate">Цифровая копия (вектор)</span>
+                <span class="truncate">Цифровая копия БТИ (вектор)</span>
                 <span id="tpDigitalAreaTag" class="font-mono text-[#0f172a] shrink-0">0 м²</span>
               </div>
               <div id="tpDigitalSvgWrap" class="flex-1 flex items-center justify-center min-h-[240px] max-h-[420px] p-1 overflow-auto"></div>
+              <div class="px-2.5 py-1.5 border-t border-[#e2e8f0] bg-[#f8fafc] text-[10px] text-[#334155] flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-1 bg-[#111827] inline-block"></span>Стена</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 h-1.5 bg-[#e0f2fe] border-y border-[#0284c7] inline-block"></span>Окно</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 border-l-2 border-b border-[#0f172a] rounded-bl-full inline-block"></span>Дверь (90°)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-3 border-b border-dashed border-[#64748b] inline-block"></span>Проём</span>
+                </div>
+                <span id="tpOpeningsBadge" class="font-mono font-semibold text-[#0f766e]"></span>
+              </div>
             </div>
 
             <div id="scanOverlay" class="hidden absolute inset-0 rounded-xl bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2 z-10 p-4 text-center">
               <div class="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              <div class="text-xs font-semibold">Создаём точную цифровую копию техпаспорта...</div>
+              <div class="text-xs font-semibold">Считываем стены, окна, двери и размеры техпаспорта...</div>
             </div>
           </div>
         </div>
@@ -224,20 +257,20 @@
               + Добавить комнату
             </button>
             <button onclick="goStep(2)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-              Далее: 3D-модель и расстановка →
+              Далее: Концепция дизайнера и 3D →
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 2: 3D MODEL + FURNITURE / APPLIANCES / PLUMBING PROPOSALS ==================== -->
+    <!-- ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + 3D MODEL ==================== -->
     <section id="step-2" class="step-section hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 2 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">3D-модель дома и подбор расстановки мебели, техники и сантехники</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Проверьте геометрию стен и проходов (вкл. тамбур 2 этажа) и выберите оптимальную расстановку мебели, бытовой техники и сантехники.</p>
+        <div class="min-w-0">
+          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 2 ИЗ 6 · ПЛАНИРОВОЧНЫЕ РЕШЕНИЯ ДИЗАЙНЕРА</div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Дизайнерская расстановка мебели, техники и сантехники в 3D</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Мы продумали эргономику всего дома за вас: проходы ≥ 95 см, рабочий треугольник кухни, детскую и хранение. Выберите готовую концепцию или настройте любую комнату.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
@@ -253,16 +286,19 @@
         </div>
       </div>
 
+      <!-- 3 Full-House Designer Proposals -->
+      <div id="designerConceptsBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- 3D Architecture Viewport -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <div class="lg:col-span-7 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />
                 <span>Мебель и сантехника</span>
               </label>
-              <span class="text-[var(--muted)] hidden sm:inline">ЛКМ — вращать · ПКМ — двигать · Колесо — зум</span>
+              <span id="archDesignBadge" class="text-[11px] font-medium text-[var(--primary)]"></span>
             </div>
             <div class="flex items-center gap-1">
               <button onclick="zoomCam(0.85)" class="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono font-bold">+</button>
@@ -271,70 +307,90 @@
               <button onclick="resetCam()" class="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">Сброс</button>
             </div>
           </div>
-          <div id="archCanvasHost" class="relative w-full h-[440px] sm:h-[550px] bg-[var(--surface)]"></div>
+          <div id="archCanvasHost" class="relative w-full h-[380px] sm:h-[550px] bg-[var(--surface)]"></div>
         </div>
 
-        <!-- Right: Proposals for Furniture, Appliances & Plumbing + Room Focus -->
-        <div class="lg:col-span-5 space-y-3">
+        <!-- Right: Designer Proposals per Room + Appliances & Plumbing + Room Focus -->
+        <div class="lg:col-span-5 min-w-0 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
-              <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 rounded-lg">Расстановка</button>
+              <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 rounded-lg">По комнатам</button>
               <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 rounded-lg">Техника / Сантех.</button>
-              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 rounded-lg">Комнаты</button>
+              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 rounded-lg">Камера 3D</button>
             </div>
 
-            <!-- Subtab A: Recommended Furniture & Plumbing Layout Variants -->
             <div id="s2PanelLayout" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
-
-            <!-- Subtab B: Appliances & Plumbing Equipment Checklist -->
             <div id="s2PanelEquip" class="hidden space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
-
-            <!-- Subtab C: Room Quick Camera Focus -->
             <div id="s2PanelRooms" class="hidden space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
 
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <button onclick="goStep(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Техпаспорт</button>
-            <button onclick="goStep(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Стиль и цвета →</button>
+            <button onclick="goStep(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Стиль и палитра 60/30/10 →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 3: EXPANDED STYLES, COLOR STUDIO & REFERENCES ==================== -->
+    <!-- ==================== STEP 3: STYLE SAMPLES + 60/30/10 COLOR RULE + KIDS PALETTE ==================== -->
     <section id="step-3" class="step-section hidden space-y-4">
       <div>
-        <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 3 ИЗ 6</div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Стиль, цветовая палитра и ваши референсы</h1>
-        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Выберите одно из 10 направлений, настройте точную цветовую палитру под себя и загрузите любимые фото-референсы.</p>
+        <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 3 ИЗ 6 · ВИЗУАЛЬНЫЕ ОБРАЗЦЫ СТИЛЯ И ПРАВИЛО 60 / 30 / 10</div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Стиль интерьера, палитра 3 цветов (60/30/10) и детская</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Сравните визуальные образцы 10 стилей. По закону дизайна интерьер строится на 3 цветах (60% база, 30% вторичный, 10% акцент), а для детской можно добавить ещё 2 игровых цвета — всё сразу отражается в 3D-модели!</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Left: 10 Styles + Color Palette Studio -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold">1. Выберите стиль интерьера (10 направлений)</h2>
+        <!-- Left: 10 Visual Style Samples -->
+        <div class="lg:col-span-7 min-w-0 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold">1. Выберите стиль интерьера (визуальные образцы)</h2>
               <span id="activeStyleBadge" class="text-xs font-semibold text-[var(--primary)]"></span>
             </div>
-            <div id="styleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          </div>
-
-          <!-- Color Palette Presets + Custom Pickers -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">2. Цветовая палитра (12 готовых схем + свой подбор)</h2>
-            <div id="palettePresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-
-            <div class="pt-2 border-t border-[var(--border)]">
-              <div class="text-xs font-semibold mb-2">Точная настройка оттенков вашего интерьера:</div>
-              <div id="customColorPickers" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
-            </div>
+            <div id="styleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
         </div>
 
-        <!-- Right: Finish Tier + User References -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <!-- Right: 60/30/10 Designer Palette + Kids Room Extended Palette + Tier + Refs -->
+        <div class="lg:col-span-5 min-w-0 space-y-4">
+          <!-- 60/30/10 3-Color Rule Studio -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">2. Основная палитра дома — правило 60 / 30 / 10</h2>
+              <p class="text-[11px] text-[var(--muted)] mt-0.5">3 цвета дают цельный, «дорогой» интерьер без визуального шума.</p>
+            </div>
+
+            <!-- Live Proportional 60/30/10 Bar -->
+            <div id="palette603010Bar" class="space-y-1.5"></div>
+
+            <!-- 3 Custom Pickers -->
+            <div id="customColorPickers" class="grid grid-cols-3 gap-2 text-xs"></div>
+
+            <!-- 12 Curated 3-Color Designer Palettes -->
+            <div>
+              <div class="text-[11px] font-semibold text-[var(--muted)] mb-1.5">Готовые дизайнерские тройки (60 / 30 / 10):</div>
+              <div id="palettePresetsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Kids Room Extended Palette (up to 5 colors) -->
+            <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input id="kidsPaletteChk" type="checkbox" onchange="toggleKidsPalette(this.checked)" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
+                <div>
+                  <div class="text-xs font-bold">Расширенная палитра для детской (до 5 цветов)</div>
+                  <div class="text-[11px] text-[var(--muted)]">Для Спальни 1 (Детской) допустимы +2 мягких акцента поверх базовой тройки дома.</div>
+                </div>
+              </label>
+              <div id="kidsPaletteBody" class="space-y-2">
+                <div id="kidsPresetsGrid" class="grid grid-cols-2 gap-1.5"></div>
+                <div id="kidsColorPickers" class="grid grid-cols-2 gap-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Finish Tier -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
             <h2 class="text-sm font-bold">3. Класс материалов и отделки</h2>
             <div id="tierCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
             <div>
@@ -343,51 +399,52 @@
             </div>
           </div>
 
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <!-- Optional References -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold">4. Ваши фото-референсы</h2>
-                <p class="text-xs text-[var(--muted)]">Попадут на Лист РП-01 готового проекта.</p>
+              <div class="min-w-0">
+                <h2 class="text-sm font-bold">4. Ваши фото-референсы (по желанию)</h2>
+                <p class="text-xs text-[var(--muted)]">Попадут на Лист РП-01 готового альбома.</p>
               </div>
-              <span id="refCountBadge" class="px-2 py-0.5 rounded-lg text-xs font-mono bg-[var(--surface)] border border-[var(--border)]">0 фото</span>
+              <span id="refCountBadge" class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-mono bg-[var(--surface)] border border-[var(--border)]">0 фото</span>
             </div>
 
-            <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+            <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 text-center cursor-pointer bg-[var(--surface)]/60 transition">
               <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
-              <div class="text-xs font-semibold">+ Загрузить референсы (JPG / PNG / WebP)</div>
+              <div class="text-xs font-semibold">+ Загрузить фото-референсы (JPG / PNG / WebP)</div>
             </label>
 
             <div id="refGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
 
-          <div class="flex items-center justify-between gap-2">
-            <button onclick="goStep(2)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← 3D-модель</button>
-            <button onclick="goStep(4)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Локация и смета →</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="goStep(2)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Концепция 3D</button>
+            <button onclick="goStep(4)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Смета (Материалы / Работы) →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 4: CASCADING LOCATION (COUNTRY -> REGION -> CITY) & ESTIMATE ==================== -->
+    <!-- ==================== STEP 4: CASCADING LOCATION & SPLIT ESTIMATE (MATERIALS vs LABOR) ==================== -->
     <section id="step-4" class="step-section hidden space-y-4">
       <div>
-        <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 4 ИЗ 6</div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Локация объекта и расчёт сметы ремонта</h1>
-        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Выберите страну, область и город — система автоматически учтёт местные расценки на материалы, работы и климат для расчёта отопления.</p>
+        <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 4 ИЗ 6 · РАЗДЕЛЬНАЯ СМЕТА: МАТЕРИАЛЫ + РАБОТЫ</div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Локация объекта и смета: материалы и работы отдельно</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Выберите страну, область и город — система рассчитает расходы на закупку материалов (с запасом) и стоимость работ мастеров отдельно.</p>
       </div>
 
       <!-- Cascading Country -> Region -> City Selector -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
+          <div class="min-w-0">
             <label class="text-xs font-semibold block mb-1">1. Страна</label>
             <select id="countrySelect" onchange="setCountry(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="text-xs font-semibold block mb-1">2. Область / Регион</label>
             <select id="regionSelect" onchange="setRegion(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="text-xs font-semibold block mb-1">3. Город</label>
             <select id="citySelect" onchange="setCity(this.value)" class="w-full text-sm font-medium px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]"></select>
           </div>
@@ -395,31 +452,46 @@
         <div id="geoMetaStrip" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted)] pt-2 border-t border-[var(--border)]"></div>
       </div>
 
-      <!-- KPI + Reserve Strip -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs font-semibold">
-            <span>Запас материалов на подрезку</span>
-            <span id="reservePctVal" class="font-mono text-[var(--primary)]">10%</span>
-          </div>
-          <input id="reserveSlider" type="range" min="5" max="20" value="10" oninput="setReserve(this.value)" class="w-full accent-[var(--primary)]" />
-          <div class="flex items-center justify-between text-xs text-[var(--muted)]">
-            <span>Класс отделки: <strong id="budgetTierName" class="text-[var(--fg)]">Оптимальный</strong></span>
-            <span>Ориентир срока: <strong id="budgetDuration" class="text-[var(--fg)]">~4–5 мес.</strong></span>
-          </div>
+      <!-- 3 Separate Financial KPI Cards + Reserve Slider -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-blue-500/40 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-blue-600 dark:text-blue-400">1. Расходы на материалы</div>
+          <div id="budgetMatTotal" class="text-xl sm:text-2xl font-bold font-mono mt-1">0 ₸</div>
+          <div id="budgetMatMeta" class="text-[11px] text-[var(--muted)] mt-0.5">С учётом запаса на подрезку</div>
         </div>
 
-        <div class="md:col-span-6 bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 flex flex-col justify-between">
-          <div class="text-xs font-semibold text-[var(--primary)]">Примерная смета под ключ (материалы + работы)</div>
-          <div id="budgetGrandTotal" class="text-2xl sm:text-3xl font-bold font-mono mt-1">0 ₸</div>
-          <div id="budgetPerSqmLine" class="text-xs text-[var(--muted)] mt-0.5">0 ₸ / м²</div>
+        <div class="bg-[var(--card)] border border-emerald-500/40 rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">2. Стоимость работ мастеров</div>
+          <div id="budgetWorkTotal" class="text-xl sm:text-2xl font-bold font-mono mt-1">0 ₸</div>
+          <div id="budgetWorkMeta" class="text-[11px] text-[var(--muted)] mt-0.5">Монтаж, отделка, инженерия</div>
+        </div>
+
+        <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="text-xs font-semibold text-[var(--primary)]">Итого под ключ (Материалы + Работы)</div>
+          <div id="budgetGrandTotal" class="text-xl sm:text-2xl font-bold font-mono mt-1">0 ₸</div>
+          <div id="budgetPerSqmLine" class="text-[11px] text-[var(--muted)] mt-0.5">0 ₸ / м²</div>
         </div>
       </div>
 
-      <!-- Estimate Table (Desktop) + Mobile Cards -->
+      <!-- Reserve & Tier Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1 space-y-1">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>Запас материалов на подрезку и бой</span>
+            <span id="reservePctVal" class="font-mono text-[var(--primary)]">10%</span>
+          </div>
+          <input id="reserveSlider" type="range" min="5" max="20" value="10" oninput="setReserve(this.value)" class="w-full accent-[var(--primary)]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)] shrink-0">
+          <span>Класс: <strong id="budgetTierName" class="text-[var(--fg)]">Оптимальный</strong></span>
+          <span>Срок: <strong id="budgetDuration" class="text-[var(--fg)]">~4–5 мес.</strong></span>
+        </div>
+      </div>
+
+      <!-- Estimate Table (Desktop) + Mobile Cards — SEPARATE MATERIALS & LABOR -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-bold">Детализация сметы (можно править любую цену вручную)</h2>
+          <h2 class="text-sm sm:text-base font-bold">Детализация: материалы и работы по каждому разделу</h2>
           <button onclick="recalcBudgetFromLocation()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--surface)]">
             Сбросить к ценам города
           </button>
@@ -431,9 +503,11 @@
               <tr class="border-b border-[var(--border)] text-[var(--muted)]">
                 <th class="py-2 pr-2 w-7">Вкл</th>
                 <th class="py-2 pr-3 font-medium">Раздел / Позиция</th>
-                <th class="py-2 pr-3 font-medium">Основа расчёта</th>
-                <th class="py-2 pr-3 font-medium text-right">Объём</th>
-                <th class="py-2 pr-3 font-medium text-right">Цена за ед.</th>
+                <th class="py-2 pr-2 font-medium text-right">Объём</th>
+                <th class="py-2 pr-2 font-medium text-right text-blue-600 dark:text-blue-400">Мат. / ед.</th>
+                <th class="py-2 pr-2 font-medium text-right text-emerald-600 dark:text-emerald-400">Раб. / ед.</th>
+                <th class="py-2 pr-2 font-medium text-right text-blue-600 dark:text-blue-400">Материалы</th>
+                <th class="py-2 pr-2 font-medium text-right text-emerald-600 dark:text-emerald-400">Работы</th>
                 <th class="py-2 font-medium text-right">Итого</th>
               </tr>
             </thead>
@@ -443,18 +517,19 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
           <button onclick="goStep(3)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">← Стиль и цвета</button>
-          <button onclick="goStep(5)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: 3D-электрика и свет →</button>
+          <button onclick="goStep(5)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: 3D-интерьер и электрика →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 5: 3D ELECTRICAL, TRACKS, CHANDELIERS, TV & AC ==================== -->
+    <!-- ==================== STEP 5: REALISTIC DESIGN-SYNCED 3D ELECTRICAL, TRACKS & LIGHTS ==================== -->
     <section id="step-5" class="step-section hidden space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 5 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Розетки, выключатели, треки, разные люстры, ТВ и кондиционеры в 3D</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Кликните по любому светильнику, чтобы сменить тип люстры (кольцевая, каскадная, классика, трек) и Кельвины — или по розетке для замера H (мм).</p>
+          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 5 ИЗ 6 · 3D-ПРЕВЬЮ В ВАШЕМ ДИЗАЙНЕ И ПАЛИТРЕ</div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Реалистичная 3D-модель с вашим стилем, мебелью, светом и розетками</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Стены, полы, ковры, детская, мебель и ТВ-панель уже окрашены в выбранный вами стиль и палитру 60/30/10. Кликните по светильнику или розетке для проверки.</p>
+          <div id="elecDesignSyncBadge" class="mt-1.5 inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium"></div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
@@ -711,41 +786,111 @@
       }
     ];
 
-    // ==================== 2. 10 STYLES & 12 COLOR PALETTES ====================
+    // ==================== 2. 10 STYLES WITH ARCHITECTURAL SVG SAMPLES + 60/30/10 & KIDS PALETTES ====================
     const STYLES = [
-      { id: "japandi", name: "Тёплый минимализм / Japandi", desc: "Натуральный дуб, молочные стены, минимум шума, мягкий рассеянный свет.", swatches: ["#f6f3ec","#dfd6c6","#b6926c","#43484f","#8a5c38"], materials: { floor: "SPC / инженерная доска дуб", walls: "Матовая краска тёплый белый", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / кварц", accent: "Матовый чёрный или бронза" }},
-      { id: "neoclassic", name: "Современная неоклассика", desc: "Светлые стены с тонкими молдингами, тёплая латунь, фрезерованные фасады.", swatches: ["#f5f4f0","#d9d6cf","#c3a877","#475569","#8c6d46"], materials: { floor: "Ёлочка SPC / орех", walls: "Краска + тонкие молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварцевый агломерат с жилкой", accent: "Сатинированная латунь" }},
-      { id: "scandi", name: "Скандинавский уют", desc: "Чистый белый, светлый ясень, фактурный текстиль, простота и воздух.", swatches: ["#ffffff","#eaedf0","#d5ba96","#64748b","#5c7a67"], materials: { floor: "Светлый дуб / ясень", walls: "Белая / светло-серая краска", bath: "Светлая плитка + дерево", counter: "Деревянная / белая матовая", accent: "Чёрный мат + шалфей" }},
-      { id: "contemporary", name: "Контемпорари (Современный)", desc: "Универсальный баланс уюта и геометрии, магнитные треки, мягкие контрасты.", swatches: ["#f3f1ed","#cfc9be","#8f7b68","#2d323a","#1e293b"], materials: { floor: "Широкоформатная доска / SPC", walls: "Гладкая покраска + акцентные панели", bath: "Крупноформат 60×120", counter: "Кварц / акриловый камень", accent: "Графит и тёплое дерево" }},
-      { id: "quiet_luxury", name: "Тихая роскошь (Quiet Luxury)", desc: "Благородный травертин, шпон ореха, скрытые подсветки и тактильные ткани.", swatches: ["#f2ece1","#d5c7b2","#7c6047","#38312b","#b08d57"], materials: { floor: "Инженерная доска орех", walls: "Декоративная штукатурка / замша", bath: "Травертин крупный формат", counter: "Кварцит / натуральный камень", accent: "Брашированная бронза" }},
-      { id: "loft", name: "Современный графит / Лофт", desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.", swatches: ["#e5e7eb","#94a3b8","#5c4738","#1e293b","#0f172a"], materials: { floor: "Керамогранит под бетон + тёмный дуб", walls: "Микроцемент / графит", bath: "Тёмный сланец / бетон", counter: "Графитовый камень", accent: "Чёрный металл" }},
-      { id: "wabi_sabi", name: "Ваби-саби (Природный)", desc: "Фактура известковой штукатурки, необработанное дерево, керамика и лён.", swatches: ["#efe9de","#d6c9b4","#a68b6c","#6b6359","#4a443c"], materials: { floor: "Матовая брашированная доска", walls: "Известковая / глиняная штукатурка", bath: "Микроцемент песочный", counter: "Матовый тёплый камень", accent: "Тёмное состаренное дерево" }},
-      { id: "mediterranean", name: "Средиземноморский / Биофильный", desc: "Солнечный белый, терракота, оливковые акценты, арки и много зелени.", swatches: ["#fbf8f1","#e8dcc8","#c47d58","#657a5c","#8c5a3c"], materials: { floor: "Тёплый керамогранит / светлое дерево", walls: "Фактурная белая покраска", bath: "Терракота + светлая плитка", counter: "Светлый тёплый камень", accent: "Оливковый и тёплая глина" }},
-      { id: "midcentury", name: "Мид-сенчури модерн", desc: "Тёплый тик и орех, геометричные люстры, горчичные и изумрудные акценты.", swatches: ["#f5f0e6","#d8c3a5","#9c5e35","#2f5d50","#c88a32"], materials: { floor: "Паркет ёлочка тёплый орех", walls: "Светлая краска + шпон", bath: "Геометрическая плитка + латунь", counter: "Белый кварц / терраццо", accent: "Латунь, орех, изумруд" }},
-      { id: "hitech", name: "Хай-тек / Умный дом", desc: "Идеальные линии, теневые профили, линейный LED и сценарный свет.", swatches: ["#f8fafc","#cbd5e1","#64748b","#1e293b","#0284c7"], materials: { floor: "Крупноформатный керамогранит / наливной", walls: "Идеально гладкая краска + стекло", bath: "Монолитный керамогранит", counter: "Керамогранит / нержавеющая сталь", accent: "Хром, графит, чёрный" }}
+      { id: "japandi", name: "Тёплый минимализм / Japandi", vibe: "slats", lamp: "ring", desc: "Натуральный дуб, молочные стены, реечные акценты и мягкий рассеянный свет.", swatches: ["#f6f3ec","#c8a47e","#3c352f"], materials: { floor: "SPC / инженерная доска дуб", walls: "Матовая краска тёплый белый + рейки", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / кварц", accent: "Матовый чёрный / бронза" }},
+      { id: "neoclassic", name: "Современная неоклассика", vibe: "molding", lamp: "classic", desc: "Светлые стены с тонкими молдингами, тёплая латунь, ёлочка на полу и симметрия.", swatches: ["#f5f4f0","#c8b598","#8c6d46"], materials: { floor: "Ёлочка SPC / светлый орех", walls: "Краска + классические молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварц с жилкой", accent: "Сатинированная латунь" }},
+      { id: "scandi", name: "Скандинавский уют", vibe: "art", lamp: "pendant", desc: "Чистый белый, светлый ясень, фактурный текстиль, простота и максимум воздуха.", swatches: ["#ffffff","#d5ba96","#5c7a67"], materials: { floor: "Светлый дуб / ясень", walls: "Белая / светло-серая краска", bath: "Светлая плитка + дерево", counter: "Деревянная / белая матовая", accent: "Шалфей + чёрный мат" }},
+      { id: "contemporary", name: "Контемпорари (Современный)", vibe: "panel", lamp: "track", desc: "Баланс уюта и геометрии, магнитные треки 48V, мягкие контрасты и встроенная мебель.", swatches: ["#f2f0ec","#a8947e","#232830"], materials: { floor: "Широкоформатная доска / SPC", walls: "Гладкая покраска + стеновые панели", bath: "Крупноформат 60×120", counter: "Кварц / акриловый камень", accent: "Графит и тёплое дерево" }},
+      { id: "quiet_luxury", name: "Тихая роскошь (Quiet Luxury)", vibe: "stone", lamp: "cascade", desc: "Благородный травертин, шпон ореха, скрытые подсветки и тактильные ткани букле.", swatches: ["#f2ece1","#8b6d52","#b08d57"], materials: { floor: "Инженерная доска орех", walls: "Декоративная штукатурка / травертин", bath: "Травертин крупный формат", counter: "Натуральный кварцит", accent: "Брашированная бронза" }},
+      { id: "loft", name: "Современный графит / Лофт", vibe: "concrete", lamp: "track", desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.", swatches: ["#e2e6eb","#6b5747","#181e28"], materials: { floor: "Керамогранит под бетон + тёмный дуб", walls: "Микроцемент / графит", bath: "Тёмный сланец / бетон", counter: "Графитовый камень", accent: "Чёрный металл" }},
+      { id: "wabi_sabi", name: "Ваби-саби (Природный)", vibe: "arch", lamp: "pendant", desc: "Известковая штукатурка, природные арки, необработанное дерево, керамика и лён.", swatches: ["#efe9de","#b39878","#5c5348"], materials: { floor: "Матовая брашированная доска", walls: "Известковая / глиняная штукатурка", bath: "Микроцемент песочный", counter: "Матовый тёплый камень", accent: "Тёмное состаренное дерево" }},
+      { id: "mediterranean", name: "Средиземноморский", vibe: "arch", lamp: "pendant", desc: "Солнечный белый, терракота, оливковые акценты, мягкие арки и живые растения.", swatches: ["#fbf8f1","#d7b896","#b86042"], materials: { floor: "Тёплый керамогранит / светлое дерево", walls: "Фактурная белая покраска", bath: "Терракота + светлая плитка", counter: "Светлый тёплый камень", accent: "Терракота и олива" }},
+      { id: "midcentury", name: "Мид-сенчури модерн", vibe: "slats", lamp: "classic", desc: "Тёплый тик и орех, выразительные люстры, изумрудные и горчичные акценты.", swatches: ["#f5f0e6","#a66c42","#2f5d50"], materials: { floor: "Паркет ёлочка тёплый орех", walls: "Светлая краска + шпон ореха", bath: "Геометрическая плитка + латунь", counter: "Белый кварц / терраццо", accent: "Изумруд, латунь, орех" }},
+      { id: "hitech", name: "Хай-тек / Умный дом", vibe: "ledline", lamp: "linear", desc: "Идеальные линии, теневые профили, линейный LED и сценарный свет.", swatches: ["#f8fafc","#94a3b8","#0f172a"], materials: { floor: "Крупноформатный керамогранит", walls: "Гладкая покраска + стекло + LED", bath: "Монолитный керамогранит", counter: "Керамогранит / сталь", accent: "Графит, хром, чёрный" }}
     ];
 
+    // Visual inline architectural SVG sample for each style so clients SEE the interior aesthetic!
+    function renderStyleSampleSvg(style, palOverride) {
+      const c60 = palOverride ? palOverride.base60 : style.swatches[0];
+      const c30 = palOverride ? palOverride.sec30 : style.swatches[1];
+      const c10 = palOverride ? palOverride.acc10 : style.swatches[2];
+      let wallDecor = "";
+      if (style.vibe === "slats") {
+        for (let x = 22; x <= 74; x += 7) wallDecor += `<rect x="${x}" y="14" width="3.5" height="54" fill="${c30}" opacity="0.72" />`;
+      } else if (style.vibe === "molding") {
+        wallDecor = `<rect x="18" y="14" width="58" height="44" fill="none" stroke="${c30}" stroke-width="1.2" opacity="0.85"/><rect x="22" y="18" width="50" height="36" fill="none" stroke="${c30}" stroke-width="0.7" opacity="0.65"/><rect x="144" y="14" width="58" height="44" fill="none" stroke="${c30}" stroke-width="1.2" opacity="0.85"/>`;
+      } else if (style.vibe === "arch") {
+        wallDecor = `<path d="M 24 68 L 24 30 A 22 22 0 0 1 68 30 L 68 68 Z" fill="${c30}" opacity="0.28" stroke="${c30}" stroke-width="0.9"/><ellipse cx="46" cy="59" rx="7" ry="9" fill="${c10}" opacity="0.78"/>`;
+      } else if (style.vibe === "panel") {
+        wallDecor = `<rect x="18" y="12" width="184" height="56" fill="none" stroke="${c30}" stroke-width="0.6" opacity="0.4"/><line x1="80" y1="12" x2="80" y2="68" stroke="${c30}" stroke-width="0.8" opacity="0.5"/><line x1="142" y1="12" x2="142" y2="68" stroke="${c30}" stroke-width="0.8" opacity="0.5"/><rect x="148" y="20" width="46" height="28" rx="1.5" fill="${c10}" opacity="0.82"/>`;
+      } else if (style.vibe === "stone") {
+        wallDecor = `<rect x="16" y="12" width="88" height="56" fill="${c30}" opacity="0.18" stroke="${c30}" stroke-width="0.7"/><line x1="16" y1="40" x2="104" y2="40" stroke="${c30}" stroke-width="0.7" opacity="0.6"/><rect x="150" y="16" width="50" height="52" fill="${c30}" opacity="0.25"/>`;
+      } else if (style.vibe === "concrete") {
+        wallDecor = `<rect x="0" y="0" width="220" height="68" fill="#64748b" opacity="0.14"/><line x1="72" y1="0" x2="72" y2="68" stroke="#475569" stroke-width="0.7" opacity="0.35"/><line x1="148" y1="0" x2="148" y2="68" stroke="#475569" stroke-width="0.7" opacity="0.35"/>`;
+      } else if (style.vibe === "ledline") {
+        wallDecor = `<line x1="14" y1="10" x2="206" y2="10" stroke="#38bdf8" stroke-width="2" opacity="0.85"/><line x1="196" y1="10" x2="196" y2="66" stroke="#38bdf8" stroke-width="1.6" opacity="0.7"/><rect x="136" y="22" width="48" height="28" rx="2" fill="${c10}" opacity="0.9"/>`;
+      } else {
+        wallDecor = `<rect x="24" y="16" width="28" height="34" fill="#ffffff" stroke="${c10}" stroke-width="1.2"/><circle cx="38" cy="31" r="8" fill="${c30}" opacity="0.65"/><rect x="58" y="20" width="24" height="28" fill="#ffffff" stroke="${c10}" stroke-width="1.2"/><rect x="64" y="27" width="12" height="14" fill="${c10}" opacity="0.45"/>`;
+      }
+
+      let lampSvg = "";
+      if (style.lamp === "track") {
+        lampSvg = `<rect x="56" y="4" width="108" height="4" rx="1" fill="#0f172a"/><rect x="74" y="8" width="6" height="6" rx="1" fill="#1e293b"/><circle cx="77" cy="14" r="2.2" fill="#fde68a"/><rect x="108" y="8" width="6" height="6" rx="1" fill="#1e293b"/><circle cx="111" cy="14" r="2.2" fill="#fde68a"/><rect x="142" y="8" width="6" height="6" rx="1" fill="#1e293b"/><circle cx="145" cy="14" r="2.2" fill="#fde68a"/>`;
+      } else if (style.lamp === "ring") {
+        lampSvg = `<line x1="110" y1="0" x2="110" y2="12" stroke="#475569" stroke-width="0.9"/><ellipse cx="110" cy="15" rx="22" ry="5" fill="none" stroke="#f59e0b" stroke-width="2.4"/><ellipse cx="110" cy="15" rx="22" ry="5" fill="none" stroke="#fef3c7" stroke-width="1"/>`;
+      } else if (style.lamp === "classic") {
+        lampSvg = `<line x1="110" y1="0" x2="110" y2="14" stroke="#b08d57" stroke-width="1.2"/><line x1="92" y1="14" x2="128" y2="14" stroke="#b08d57" stroke-width="1.1"/><circle cx="92" cy="12" r="3.2" fill="#fef3c7" stroke="#b08d57" stroke-width="0.8"/><circle cx="110" cy="17" r="3.5" fill="#fef3c7" stroke="#b08d57" stroke-width="0.8"/><circle cx="128" cy="12" r="3.2" fill="#fef3c7" stroke="#b08d57" stroke-width="0.8"/>`;
+      } else if (style.lamp === "cascade") {
+        lampSvg = `<line x1="100" y1="0" x2="100" y2="16" stroke="#b08d57" stroke-width="0.8"/><circle cx="100" cy="18" r="3.5" fill="#fde68a" stroke="#b08d57" stroke-width="0.8"/><line x1="112" y1="0" x2="112" y2="23" stroke="#b08d57" stroke-width="0.8"/><circle cx="112" cy="25" r="4" fill="#fde68a" stroke="#b08d57" stroke-width="0.8"/><line x1="123" y1="0" x2="123" y2="14" stroke="#b08d57" stroke-width="0.8"/><circle cx="123" cy="16" r="3" fill="#fde68a" stroke="#b08d57" stroke-width="0.8"/>`;
+      } else if (style.lamp === "linear") {
+        lampSvg = `<line x1="82" y1="0" x2="82" y2="13" stroke="#334155" stroke-width="0.8"/><line x1="138" y1="0" x2="138" y2="13" stroke="#334155" stroke-width="0.8"/><rect x="74" y="13" width="72" height="4" rx="2" fill="#0f172a"/><line x1="76" y1="16" x2="144" y2="16" stroke="#bae6fd" stroke-width="1.3"/>`;
+      } else {
+        lampSvg = `<line x1="110" y1="0" x2="110" y2="14" stroke="#475569" stroke-width="0.9"/><path d="M 98 20 A 12 8 0 0 1 122 20 Z" fill="${c10}"/><ellipse cx="110" cy="20" rx="11" ry="2.2" fill="#fef3c7"/>`;
+      }
+
+      return `<svg viewBox="0 0 220 94" width="100%" preserveAspectRatio="xMidYMid slice" style="display:block;" class="w-full h-[88px] rounded-lg border border-black/10" xmlns="http://www.w3.org/2000/svg">
+        <!-- 60% Base Wall -->
+        <rect x="0" y="0" width="220" height="68" fill="${c60}" />
+        ${wallDecor}
+        <!-- 30% Floor -->
+        <rect x="0" y="68" width="220" height="26" fill="${c30}" />
+        <line x1="0" y1="68" x2="220" y2="68" stroke="#000000" stroke-opacity="0.16" stroke-width="1" />
+        <line x1="0" y1="77" x2="220" y2="77" stroke="#000000" stroke-opacity="0.09" stroke-width="0.8" />
+        <line x1="0" y1="86" x2="220" y2="86" stroke="#000000" stroke-opacity="0.09" stroke-width="0.8" />
+        <!-- Rug -->
+        <polygon points="50,74 172,74 186,91 36,91" fill="${c60}" opacity="0.72" stroke="${c10}" stroke-opacity="0.25" stroke-width="0.8" />
+        <!-- Sofa (30% secondary upholstery + 10% accent pillows) -->
+        <rect x="64" y="46" width="92" height="24" rx="5" fill="${c30}" stroke="#000" stroke-opacity="0.18" stroke-width="0.8" />
+        <rect x="60" y="55" width="12" height="17" rx="3" fill="${c30}" stroke="#000" stroke-opacity="0.18" stroke-width="0.7" />
+        <rect x="148" y="55" width="12" height="17" rx="3" fill="${c30}" stroke="#000" stroke-opacity="0.18" stroke-width="0.7" />
+        <rect x="72" y="59" width="76" height="13" rx="3" fill="${c60}" opacity="0.85" stroke="#000" stroke-opacity="0.12" stroke-width="0.7" />
+        <!-- 10% Accent pillows & coffee table -->
+        <rect x="76" y="51" width="12" height="10" rx="2.5" fill="${c10}" />
+        <rect x="132" y="51" width="12" height="10" rx="2.5" fill="${c10}" />
+        <ellipse cx="110" cy="78" rx="22" ry="4.5" fill="${c10}" opacity="0.88" />
+        <line x1="97" y1="80" x2="95" y2="87" stroke="${c10}" stroke-width="1.5" />
+        <line x1="123" y1="80" x2="125" y2="87" stroke="${c10}" stroke-width="1.5" />
+        <!-- Plant accent -->
+        <rect x="180" y="58" width="12" height="13" rx="2" fill="${c10}" opacity="0.82" />
+        <circle cx="186" cy="51" r="8" fill="#5c7a67" opacity="0.85" />
+        <circle cx="192" cy="54" r="5.5" fill="#4b634e" opacity="0.85" />
+        <!-- Style Lighting -->
+        ${lampSvg}
+      </svg>`;
+    }
+
+    // 12 Curated 3-Color Designer Palettes (Strict 60% Base / 30% Secondary / 10% Accent Rule!)
     const PALETTE_PRESETS = [
-      { name: "Молоко и дуб", colors: ["#f6f3ec","#c8a47e","#e5dfd3","#8a5c38","#1f242b"] },
-      { name: "Песок и терракота", colors: ["#f5efe6","#b88a60","#e6d7c3","#b85d3b","#3b332c"] },
-      { name: "Холодный мрамор", colors: ["#f8fafc","#cbd5e1","#e2e8f0","#334155","#0f172a"] },
-      { name: "Олива и орех", colors: ["#f4f2ec","#8c6849","#ded9cd","#5f7359","#2b2e33"] },
-      { name: "Графит и бетон", colors: ["#e5e7eb","#6b5747","#94a3b8","#1e293b","#090d14"] },
-      { name: "Карамель и латунь", colors: ["#f7f1e8","#a8794c","#e8dccb","#b08946","#3c2f24"] },
-      { name: "Шалфей и лён", colors: ["#f5f6f2","#c9b497","#e2e6dc","#6d8774","#374151"] },
-      { name: "Тёплый какао", colors: ["#f0e8df","#8d6d55","#d6c5b3","#6b4c3b","#241e1a"] },
-      { name: "Белый сканди", colors: ["#ffffff","#d6bc98","#f1f5f9","#475569","#111827"] },
-      { name: "Синий и золото", colors: ["#f4f5f7","#b08c62","#dce3ec","#1e3a5f","#b88a44"] },
-      { name: "Пудровый беж", colors: ["#f7f0ec","#c49f85","#e8d9d1","#a66f62","#3b3533"] },
-      { name: "Эко-мох", colors: ["#f2f3ee","#9c7c58","#dfe2d7","#4b634e","#272c27"] }
+      { name: "Молоко, дуб и графит", colors: ["#f6f3ec","#c8a47e","#2c323b"] },
+      { name: "Песок, орех и терракота", colors: ["#f5efe6","#b88a60","#b85d3b"] },
+      { name: "Белый, ясень и шалфей", colors: ["#ffffff","#d5ba96","#5c7a67"] },
+      { name: "Тёплый беж и латунь", colors: ["#f7f1e8","#c3a877","#8c6d46"] },
+      { name: "Лён, орех и олива", colors: ["#f4f2ec","#8c6849","#556b52"] },
+      { name: "Холодный мрамор и антрацит", colors: ["#f8fafc","#cbd5e1","#1e293b"] },
+      { name: "Микроцемент и чёрный", colors: ["#e5e7eb","#7c6654","#111827"] },
+      { name: "Травертин и бронза", colors: ["#f2ece1","#a68b6c","#6b4c3b"] },
+      { name: "Какао, крем и эспрессо", colors: ["#f0e8df","#9c7c63","#2b221e"] },
+      { name: "Светлый серый и синий", colors: ["#f4f6f8","#b69873","#1e3a5f"] },
+      { name: "Пудра, дуб и бордо", colors: ["#f7f0ec","#c49f85","#8a4b4b"] },
+      { name: "Сканди-белый и мох", colors: ["#f5f6f2","#c9b497","#4b634e"] }
     ];
 
-    const COLOR_ROLES = [
-      { idx: 0, label: "Стены" },
-      { idx: 1, label: "Пол / дерево" },
-      { idx: 2, label: "Мебель" },
-      { idx: 3, label: "Акцент" },
-      { idx: 4, label: "Фурнитура" }
+    const KIDS_PALETTES = [
+      { name: "Сканди-облако", extras: ["#7da5c4","#e2b46d"] },
+      { name: "Лесной сафари", extras: ["#6c9176","#d98a5b"] },
+      { name: "Мятный космос", extras: ["#6ab0a8","#5e6ea8"] },
+      { name: "Тёплая пудра и охра", extras: ["#d99b9b","#d4a359"] }
     ];
 
     const TIERS = [
@@ -778,99 +923,177 @@
       led_steps: "Подсветка ступеней"
     };
 
-    // ==================== 4. FIXED FLOOR 2 GEOMETRY (WITH CORRIDOR ALCOVE & WALLS!) ====================
+    // ==================== 4. 100%-ACCURATE TECH PASSPORT GEOMETRY (VERIFIED FROM tech_f1 & tech_f2!) ====================
     const DEMO_ROOMS = [
-      { id: "f1_living", floor: 1, name: "Зал / Столовая", type: "living", w: 6.62, d: 4.96, area: 32.8, x: 0, z: 0, sx: 6.50, sz: 4.72 },
-      { id: "f1_stairs", floor: 1, name: "Лестница / холл 1 эт.", type: "hall", w: 4.89, d: 2.45, area: 12.2, x: 0, z: 4.72, sx: 4.85, sz: 2.28 },
-      { id: "f1_bath", floor: 1, name: "Санузел 1 этажа", type: "bath", w: 1.51, d: 2.46, area: 3.7, x: 4.85, z: 4.72, sx: 1.65, sz: 2.28 },
-      { id: "f1_kitchen", floor: 1, name: "Кухня", type: "kitchen", w: 3.58, d: 4.96, area: 17.7, x: 0, z: 7.00, sx: 3.55, sz: 5.00 },
-      { id: "f1_hall", floor: 1, name: "Прихожая / холл", type: "hall", w: 2.92, d: 4.18, area: 12.2, x: 3.55, z: 7.00, sx: 2.95, sz: 5.00 },
-      { id: "f1_boiler", floor: 1, name: "Котельная / щитовая", type: "tech", w: 1.21, d: 1.81, area: 2.0, x: 5.05, z: 10.15, sx: 1.45, sz: 1.85 },
-      // Floor 2 — NOW INCLUDES THE REAL CORRIDOR ALCOVE (Проход 2.0 м²) AND PROPER L-SHAPED BEDROOM 2!
-      { id: "f2_bed1", floor: 2, name: "Спальня 1 (левая)", type: "living", w: 3.38, d: 5.02, area: 17.0, x: 0, z: 0, sx: 3.25, sz: 4.78 },
-      { id: "f2_bed2", floor: 2, name: "Спальня 2 (правая)", type: "living", w: 3.10, d: 5.03, area: 13.4, x: 3.25, z: 0, sx: 3.25, sz: 4.78, poly: [[3.25,0],[6.50,0],[6.50,4.78],[4.45,4.78],[4.45,3.35],[3.25,3.35]] },
-      { id: "f2_alcove", floor: 2, name: "Проход (тамбур спален)", type: "hall", w: 1.20, d: 1.43, area: 2.0, x: 3.25, z: 3.35, sx: 1.20, sz: 1.43 },
-      { id: "f2_stairs", floor: 2, name: "Лестница 2 эт.", type: "hall", w: 4.85, d: 2.46, area: 12.2, x: 0, z: 4.78, sx: 4.85, sz: 2.22 },
-      { id: "f2_master", floor: 2, name: "Мастер-спальня", type: "living", w: 4.97, d: 5.00, area: 24.8, x: 0, z: 7.00, sx: 4.85, sz: 5.00 },
-      { id: "f2_bath", floor: 2, name: "Ванная 2 эт.", type: "bath", w: 1.50, d: 4.88, area: 7.3, x: 4.85, z: 4.78, sx: 1.65, sz: 4.22 },
-      { id: "f2_wardrobe", floor: 2, name: "Гардеробная", type: "wardrobe", w: 1.50, d: 2.49, area: 3.7, x: 4.85, z: 9.00, sx: 1.65, sz: 3.00 }
+      // Floor 1 (exact mirrored BTI numbers 1..6 & real dimensions!)
+      { id: "f1_living", btiNum: 4, floor: 1, name: "Зал / Столовая", type: "living", w: 6.62, d: 4.96, area: 32.8, x: 0, z: 0, sx: 6.50, sz: 4.72 },
+      { id: "f1_stairs", btiNum: 5, floor: 1, name: "Лестница / коридор", type: "hall", w: 4.89, d: 2.45, area: 12.2, x: 0, z: 4.72, sx: 4.85, sz: 2.28 },
+      { id: "f1_bath", btiNum: 3, floor: 1, name: "Санузел 1 этажа", type: "bath", w: 1.51, d: 2.46, area: 3.7, x: 4.85, z: 4.72, sx: 1.65, sz: 2.28 },
+      { id: "f1_kitchen", btiNum: 6, floor: 1, name: "Кухня", type: "kitchen", w: 3.58, d: 4.96, area: 17.7, x: 0, z: 7.00, sx: 3.55, sz: 5.00 },
+      { id: "f1_hall", btiNum: 1, floor: 1, name: "Прихожая / холл", type: "hall", w: 2.92, d: 4.18, area: 12.2, x: 3.55, z: 7.00, sx: 2.95, sz: 5.00, poly: [[3.55,7.00],[6.50,7.00],[6.50,10.15],[5.25,10.15],[5.25,12.00],[3.55,12.00]] },
+      { id: "f1_boiler", btiNum: 2, floor: 1, name: "Котельная / топочная", type: "tech", w: 1.21, d: 1.81, area: 2.0, x: 5.25, z: 10.15, sx: 1.25, sz: 1.85 },
+      // Floor 2 (exact mirrored BTI numbers 1..8, real alcove Проход 2.0 м² & L-shaped Bedroom 2!)
+      { id: "f2_bed1", btiNum: 8, floor: 2, name: "Спальня 1 (Детская / левая)", type: "living", w: 3.38, d: 5.02, area: 17.0, x: 0, z: 0, sx: 3.38, sz: 4.78 },
+      { id: "f2_bed2", btiNum: 7, floor: 2, name: "Спальня 2 (правая)", type: "living", w: 3.10, d: 5.03, area: 13.4, x: 3.38, z: 0, sx: 3.12, sz: 4.78, poly: [[3.38,0],[6.50,0],[6.50,4.78],[4.65,4.78],[4.65,3.35],[3.38,3.35]] },
+      { id: "f2_alcove", btiNum: 6, floor: 2, name: "Проход (тамбур спален)", type: "hall", w: 1.51, d: 1.49, area: 2.0, x: 3.38, z: 3.35, sx: 1.27, sz: 1.43 },
+      { id: "f2_stairs", btiNum: 1, floor: 2, name: "Лестница 2 эт.", type: "hall", w: 4.85, d: 2.46, area: 12.2, x: 0, z: 4.78, sx: 4.85, sz: 2.22 },
+      { id: "f2_master", btiNum: 2, floor: 2, name: "Мастер-спальня", type: "living", w: 4.97, d: 5.00, area: 24.8, x: 0, z: 7.00, sx: 4.85, sz: 5.00 },
+      { id: "f2_bath", btiNum: 5, floor: 2, name: "Ванная 2 эт. (4+5)", type: "bath", w: 1.50, d: 4.88, area: 7.3, x: 4.85, z: 4.78, sx: 1.65, sz: 4.22 },
+      { id: "f2_wardrobe", btiNum: 3, floor: 2, name: "Гардеробная", type: "wardrobe", w: 1.50, d: 2.49, area: 3.7, x: 4.85, z: 9.00, sx: 1.65, sz: 3.00 }
     ];
 
+    // Exact walls, double-glazed windows, 90-degree door swings (swing: 1|-1), and open portals matching tech_f1.jpg & tech_f2.jpg!
     const DEMO_WALLS = [
       // FLOOR 1
-      { floor: 1, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [{ t0: 0.14, t1: 0.42, y0: 0.05, y1: 2.25, kind: "window" }, { t0: 0.62, t1: 0.88, y0: 0.85, y1: 2.25, kind: "window" }] },
+      { floor: 1, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [
+        { t0: 0.09, t1: 0.39, y0: 0.05, y1: 2.25, kind: "window" }, // Wide terrace window/door (mirrored left)
+        { t0: 0.65, t1: 0.93, y0: 0.85, y1: 2.25, kind: "window" }  // 1.86m window (mirrored right)
+      ]},
       { floor: 1, x1: 6.50, z1: 0, x2: 6.50, z2: 12.00, outer: true, nx: 1, nz: 0, openings: [] },
-      { floor: 1, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [{ t0: 0.25, t1: 0.40, y0: 0, y1: 2.15, kind: "door" }, { t0: 0.60, t1: 0.86, y0: 0.90, y1: 2.20, kind: "window" }] },
+      { floor: 1, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [
+        { t0: 0.04, t1: 0.14, y0: 1.05, y1: 2.15, kind: "window" },          // Boiler room window (1.10 wall!)
+        { t0: 0.25, t1: 0.40, y0: 0, y1: 2.15, kind: "door", swing: 1 },     // Front entrance door opening INWARD into hall
+        { t0: 0.61, t1: 0.85, y0: 0.90, y1: 2.20, kind: "window" }           // Kitchen window
+      ]},
       { floor: 1, x1: 0, z1: 12.00, x2: 0, z2: 0, outer: true, nx: -1, nz: 0, openings: [] },
-      { floor: 1, x1: 0, z1: 4.72, x2: 3.60, z2: 4.72, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 1, x1: 4.65, z1: 4.72, x2: 6.50, z2: 4.72, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 1, x1: 4.85, z1: 4.72, x2: 4.85, z2: 7.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.52, t1: 0.88, y0: 0, y1: 2.1, kind: "door" }] },
-      { floor: 1, x1: 4.85, z1: 7.00, x2: 6.50, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 1, x1: 0, z1: 7.00, x2: 3.55, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 1, x1: 3.55, z1: 7.00, x2: 3.55, z2: 12.00, outer: false, nx: 1, nz: 0, openings: [{ t0: 0.08, t1: 0.28, y0: 0, y1: 2.1, kind: "door" }] },
-      { floor: 1, x1: 5.05, z1: 10.15, x2: 6.50, z2: 10.15, outer: false, nx: 0, nz: -1, openings: [] },
-      { floor: 1, x1: 5.05, z1: 10.15, x2: 5.05, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.15, t1: 0.60, y0: 0, y1: 2.1, kind: "door" }] },
+      // Partition Z=4.72 with 1.30m OPEN PORTAL (no door!) between Living & Hall
+      { floor: 1, x1: 0, z1: 4.72, x2: 6.50, z2: 4.72, outer: false, nx: 0, nz: 1, openings: [
+        { t0: 0.54, t1: 0.74, y0: 0, y1: 2.30, kind: "portal" }
+      ]},
+      // Bath 1 vertical wall (door swings OUT into corridor)
+      { floor: 1, x1: 4.85, z1: 4.72, x2: 4.85, z2: 7.00, outer: false, nx: -1, nz: 0, openings: [
+        { t0: 0.48, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]},
+      // Partition Z=7.00 with 1.32m OPEN PORTAL between Corridor & Entrance Hall
+      { floor: 1, x1: 0, z1: 7.00, x2: 6.50, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [
+        { t0: 0.55, t1: 0.75, y0: 0, y1: 2.30, kind: "portal" }
+      ]},
+      // Kitchen partition X=3.55 (door swings INWARD into Kitchen)
+      { floor: 1, x1: 3.55, z1: 7.00, x2: 3.55, z2: 12.00, outer: false, nx: 1, nz: 0, openings: [
+        { t0: 0.07, t1: 0.25, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]},
+      // Boiler room enclosure (door swings OUT into Entrance Hall)
+      { floor: 1, x1: 5.25, z1: 10.15, x2: 6.50, z2: 10.15, outer: false, nx: 0, nz: -1, openings: [] },
+      { floor: 1, x1: 5.25, z1: 10.15, x2: 5.25, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [
+        { t0: 0.14, t1: 0.58, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]},
 
-      // FLOOR 2 (FIXED! Real corridor alcove X=3.25..4.45, Z=3.35..4.78 with proper walls & doors into BOTH upper bedrooms!)
-      { floor: 2, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [{ t0: 0.14, t1: 0.38, y0: 0.85, y1: 2.25, kind: "window" }, { t0: 0.62, t1: 0.86, y0: 0.85, y1: 2.25, kind: "window" }] },
+      // FLOOR 2 (EXACT MIRRORED tech_f2.jpg!)
+      { floor: 2, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [
+        { t0: 0.15, t1: 0.37, y0: 0.85, y1: 2.25, kind: "window" }, // Bed 1 (Kids) window
+        { t0: 0.65, t1: 0.87, y0: 0.85, y1: 2.25, kind: "window" }  // Bed 2 window
+      ]},
       { floor: 2, x1: 6.50, z1: 0, x2: 6.50, z2: 12.00, outer: true, nx: 1, nz: 0, openings: [] },
-      { floor: 2, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [{ t0: 0.07, t1: 0.18, y0: 1.0, y1: 2.2, kind: "window" }, { t0: 0.56, t1: 0.86, y0: 0.85, y1: 2.25, kind: "window" }] },
+      { floor: 2, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [
+        { t0: 0.06, t1: 0.18, y0: 1.00, y1: 2.20, kind: "window" }, // Wardrobe window
+        { t0: 0.52, t1: 0.82, y0: 0.85, y1: 2.25, kind: "window" }  // Master Bedroom window
+      ]},
       { floor: 2, x1: 0, z1: 12.00, x2: 0, z2: 0, outer: true, nx: -1, nz: 0, openings: [] },
       // Shared wall between Bed 1 & Bed 2 (solid Z=0..3.35)
-      { floor: 2, x1: 3.25, z1: 0, x2: 3.25, z2: 3.35, outer: false, nx: 1, nz: 0, openings: [] },
-      // Wall between Bed 1 & Corridor Alcove (Z=3.35..4.78) with DOOR into Bed 1!
-      { floor: 2, x1: 3.25, z1: 3.35, x2: 3.25, z2: 4.78, outer: false, nx: 1, nz: 0, openings: [{ t0: 0.18, t1: 0.78, y0: 0, y1: 2.1, kind: "door" }] },
-      // TOP horizontal wall of Corridor Alcove (Z=3.35, X=3.25..4.45) with DOOR into Bed 2 (upper-right bedroom)!
-      { floor: 2, x1: 3.25, z1: 3.35, x2: 4.45, z2: 3.35, outer: false, nx: 0, nz: 1, openings: [{ t0: 0.15, t1: 0.85, y0: 0, y1: 2.1, kind: "door" }] },
-      // RIGHT vertical wall of Corridor Alcove (X=4.45, Z=3.35..4.78) enclosing Bed 2 wardrobe niche!
-      { floor: 2, x1: 4.45, z1: 3.35, x2: 4.45, z2: 4.78, outer: false, nx: -1, nz: 0, openings: [] },
-      // Solid wall separating Bed 1 from Stairs (Z=4.78, X=0..3.25)
-      { floor: 2, x1: 0, z1: 4.78, x2: 3.25, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [] },
-      // Solid wall separating Bed 2 from Bathroom/Stairs (Z=4.78, X=4.45..6.50) — open portal to alcove is X=3.25..4.45
-      { floor: 2, x1: 4.45, z1: 4.78, x2: 6.50, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [] },
-      // Master / Stairs / Bath / Wardrobe walls
-      { floor: 2, x1: 0, z1: 7.00, x2: 4.05, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 2, x1: 4.85, z1: 4.78, x2: 4.85, z2: 9.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.14, t1: 0.34, y0: 0, y1: 2.1, kind: "door" }] },
+      { floor: 2, x1: 3.38, z1: 0, x2: 3.38, z2: 3.35, outer: false, nx: 1, nz: 0, openings: [] },
+      // Alcove LEFT wall (door into Bed 1 swings INWARD left)
+      { floor: 2, x1: 3.38, z1: 3.35, x2: 3.38, z2: 4.78, outer: false, nx: 1, nz: 0, openings: [
+        { t0: 0.16, t1: 0.76, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]},
+      // Alcove TOP wall (door into Bed 2 swings INWARD up)
+      { floor: 2, x1: 3.38, z1: 3.35, x2: 4.65, z2: 3.35, outer: false, nx: 0, nz: 1, openings: [
+        { t0: 0.16, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: -1 }
+      ]},
+      // Alcove RIGHT wall (solid partition enclosing Bed 2 wardrobe niche!)
+      { floor: 2, x1: 4.65, z1: 3.35, x2: 4.65, z2: 4.78, outer: false, nx: -1, nz: 0, openings: [] },
+      // Wall Z=4.78 with 1.06m OPEN PORTAL into Alcove 6
+      { floor: 2, x1: 0, z1: 4.78, x2: 6.50, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [
+        { t0: 0.52, t1: 0.71, y0: 0, y1: 2.30, kind: "portal" }
+      ]},
+      // Wall Z=7.00 with DOOR into Master Bedroom (swings INWARD down)
+      { floor: 2, x1: 0, z1: 7.00, x2: 4.85, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [
+        { t0: 0.79, t1: 0.97, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]},
+      // Bath 2 wall X=4.85 (door swings INWARD right)
+      { floor: 2, x1: 4.85, z1: 4.78, x2: 4.85, z2: 9.00, outer: false, nx: -1, nz: 0, openings: [
+        { t0: 0.14, t1: 0.34, y0: 0, y1: 2.10, kind: "door", swing: -1 }
+      ]},
       { floor: 2, x1: 4.85, z1: 9.00, x2: 6.50, z2: 9.00, outer: false, nx: 0, nz: 1, openings: [] },
-      { floor: 2, x1: 4.85, z1: 9.00, x2: 4.85, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [{ t0: 0.55, t1: 0.84, y0: 0, y1: 2.1, kind: "door" }] }
+      // Wardrobe door from Master Bedroom (swings OUT into Master)
+      { floor: 2, x1: 4.85, z1: 9.00, x2: 4.85, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [
+        { t0: 0.42, t1: 0.70, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+      ]}
     ];
 
-    // ==================== 5. INTERACTIVE FURNITURE, APPLIANCE & PLUMBING PROPOSALS ====================
+    // ==================== 5. FULL-HOUSE INTERIOR DESIGNER CONCEPTS + ROOM ERGONOMICS ====================
+    const DESIGNER_CONCEPTS = [
+      {
+        id: "family",
+        badge: "Выбор дизайнера ★",
+        name: "Семейный баланс",
+        desc: "Угловой диван + стол на 6, П-кухня с мойкой у окна, скрытая постирочная, ванна+душ на 2 эт. и светлая детская со столом у окна.",
+        layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" }
+      },
+      {
+        id: "host",
+        badge: "Для приёма гостей",
+        name: "Гостеприимный + Полуостров",
+        desc: "Стол на 8 персон, кухня с барным полуостровом, полноценный душ 90×90 на 1 эт., 2 раковины на 2 эт. и игровая детская.",
+        layouts: { living: "b", kitchen: "b", bath1: "b", bath2: "b", bed1: "b", bed2: "a", master: "a" }
+      },
+      {
+        id: "office",
+        badge: "Дом + Работа",
+        name: "Смарт-комфорт + Кабинет",
+        desc: "Светлый рабочий стол у террасы, полноценный кабинет в Мастер-спальне, тихая гостевая с бюро и максимум встроенных шкафов.",
+        layouts: { living: "c", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "b", master: "b" }
+      }
+    ];
+
     const LAYOUT_PROPOSALS = [
       {
-        zone: "living", floor: 1, title: "Гостиная + Столовая",
+        zone: "living", floor: 1, title: "Гостиная + Столовая (32.8 м²)",
         options: [
-          { id: "a", name: "Угловой диван + стол на 6 персон", desc: "Классическая семейная зона отдыха, широкий проход к террасе." },
-          { id: "b", name: "Прямой диван + 2 кресла + стол на 8", desc: "Удобно для приёма больших компаний и гостей." },
-          { id: "c", name: "Угловой диван + рабочий стол у окна", desc: "Выделенное светлое рабочее место на 1 этаже." }
+          { id: "a", name: "Угловой диван + стол на 6 персон", desc: "До ТВ 3.1 м (оптимум 65–75″), проход вокруг стола ≥ 95 см, свободный выход на террасу." },
+          { id: "b", name: "Прямой диван + 2 кресла + стол на 8", desc: "Живое общение лицом к лицу, стол 275 см для праздников и гостей." },
+          { id: "c", name: "Угловой диван + рабочий стол у окна", desc: "Естественный боковой свет для работы на 1 этаже + уютная столовая на 4–6 мест." }
         ]
       },
       {
-        zone: "kitchen", floor: 1, title: "Кухня (мебель + бытовая техника)",
+        zone: "kitchen", floor: 1, title: "Кухня — рабочий треугольник (17.7 м²)",
         options: [
-          { id: "a", name: "П-образная с мойкой у окна + стол", desc: "Варка слева, мойка + ПММ у окна, пеналы (холодильник + духовка/СВЧ) справа." },
-          { id: "b", name: "Г-образная + барный полуостров", desc: "Современная посадка за полуостровом + максимум рабочей поверхности." }
+          { id: "a", name: "П-образная (мойка у окна) + стол завтраков", desc: "Рабочий треугольник 4.7 м: холодильник → мойка у окна → варка. Встроенные пеналы справа." },
+          { id: "b", name: "Г-образная + барный полуостров 195 см", desc: "Открытая барная посадка + на 35% больше непрерывной столешницы для готовки." }
         ]
       },
       {
-        zone: "bath1", floor: 1, title: "Санузел 1 этажа (сантехника)",
+        zone: "bath1", floor: 1, title: "Санузел 1 этажа (3.7 м²)",
         options: [
-          { id: "a", name: "Гостевой с/у + постирочная колонна", desc: "Инсталляция, тумба с раковиной, стиральная + сушильная машины." },
-          { id: "b", name: "Гостевой с/у с душевой 90×90", desc: "Полноценный второй душ на 1 этаже + компактная раковина." }
+          { id: "a", name: "Гостевой с/у + постирочная колонна", desc: "Стиральная и сушильная машины спрятаны в нише 1 этажа — тишина в спальнях наверху." },
+          { id: "b", name: "Гостевой с/у с душевой 90×90", desc: "Удобно для гостей, после улицы или при большой семье утром." }
         ]
       },
       {
-        zone: "bath2", floor: 2, title: "Ванная 2 этажа (сантехника)",
+        zone: "bath2", floor: 2, title: "Ванная 2 этажа (7.3 м²)",
         options: [
-          { id: "a", name: "Ванна 170 + строительный душ (2-в-1)", desc: "Максимум комфорта: и быстрый душ, и полноценная ванна." },
-          { id: "b", name: "Две раковины + ванна 180 + хозшкаф", desc: "Удобно утром вдвоём + глубокий шкаф для полотенец." }
+          { id: "a", name: "Ванна 170 + строительный душ со стеклом", desc: "Компромисс без потерь: быстрый душ утром и полноценная ванна вечером." },
+          { id: "b", name: "Двойная раковина + ванна 180 + хозшкаф", desc: "Удобно вдвоём в час пик + высокий пенал для полотенец и косметики." }
         ]
       },
       {
-        zone: "master", floor: 2, title: "Мастер-спальня (мебель)",
+        zone: "bed1", floor: 2, title: "Спальня 1 — Детская (17.0 м²)",
         options: [
-          { id: "a", name: "Кровать 180×200 + туалетный столик", desc: "Две тумбы, туалетный столик с зеркалом и кресло для чтения." },
-          { id: "b", name: "Кровать 180×200 + кабинет + ТВ-комод", desc: "Полноценный рабочий стол 140 см у окна + комод напротив кровати." }
+          { id: "a", name: "Школьник: кровать + стол у окна + шкаф", desc: "Письменный стол 140 см под окном (правильный свет), кровать 120×200 и шкаф 215 см." },
+          { id: "b", name: "Игровая детская + стеллаж + кровать", desc: "Максимум свободного ковра в центре (2.4 × 2.8 м) + открытый стеллаж для игрушек." }
+        ]
+      },
+      {
+        zone: "bed2", floor: 2, title: "Спальня 2 — правая (13.4 м²)",
+        options: [
+          { id: "a", name: "Полноценная спальня 160×200 + шкаф в нише", desc: "Шкаф 185 см идеально встроен в нишу у тамбура, проходы с обеих сторон кровати." },
+          { id: "b", name: "Гостевая / подростковая + рабочее бюро", desc: "Кровать 140×200 + компактный рабочий стол 120 см у окна." }
+        ]
+      },
+      {
+        zone: "master", floor: 2, title: "Мастер-спальня (24.8 м²)",
+        options: [
+          { id: "a", name: "Кровать 180×200 + будуар + кресло отдыха", desc: "Мягкое зонирование: спальная зона, туалетный столик с подсветкой и кресло у окна." },
+          { id: "b", name: "Кровать 180×200 + кабинет + ТВ-комод", desc: "Изолированное рабочее место 150 см у окна + консоль под ТВ напротив кровати." }
         ]
       }
     ];
@@ -888,119 +1111,216 @@
       { id: "eq_gas", cat: "Безопасность", name: "Датчики утечки газа и дыма (кухня + котельная)", def: true }
     ];
 
+    // Multi-part realistic 3D furniture builder (tagged with semantic roles so 3D paints it in chosen Style & 60/30/10 palette!)
     function buildDynamicFurniture() {
       const lp = state.layouts;
       const items = [
-        // Stairs (always on F1)
-        { floor: 1, x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85, color: "#b68b5e" },
-        { floor: 1, x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85, color: "#ad8154" },
-        { floor: 1, x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85, color: "#a3784c" },
-        { floor: 1, x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85, color: "#9c7146" },
-        { floor: 1, x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85, color: "#91673d" },
-        // Hall wardrobe
-        { floor: 1, x: 5.82, y: 0, z: 7.15, w: 0.62, h: 2.45, d: 2.80, color: "#bfb5a6" },
-        // Bedroom 1 & Bedroom 2 & Wardrobe (Floor 2)
-        { floor: 2, x: 0.08, y: 0, z: 1.45, w: 2.05, h: 0.52, d: 1.65, color: "#cfc3b4" },
-        { floor: 2, x: 0.08, y: 0, z: 0.85, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-        { floor: 2, x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-        { floor: 2, x: 3.12, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
-        { floor: 2, x: 0.15, y: 0, z: 4.10, w: 2.15, h: 2.40, d: 0.60, color: "#c2b5a3" },
-        { floor: 2, x: 4.38, y: 0, z: 1.15, w: 2.04, h: 0.52, d: 1.65, color: "#cfc3b4" },
-        { floor: 2, x: 5.94, y: 0, z: 0.55, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-        { floor: 2, x: 5.94, y: 0, z: 2.88, w: 0.48, h: 0.52, d: 0.48, color: "#8c6543" },
-        { floor: 2, x: 3.30, y: 1.05, z: 1.93, w: 0.08, h: 0.70, d: 1.15, color: "#1e293b" },
-        { floor: 2, x: 4.55, y: 0, z: 4.10, w: 1.85, h: 2.40, d: 0.60, color: "#c2b5a3" },
-        { floor: 2, x: 5.82, y: 0, z: 9.10, w: 0.60, h: 2.45, d: 2.75, color: "#b69c7e" }
+        // Stairs (F1)
+        { floor: 1, role: "stairs", x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85 },
+        { floor: 1, role: "stairs", x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85 },
+        { floor: 1, role: "stairs", x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85 },
+        { floor: 1, role: "stairs", x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85 },
+        { floor: 1, role: "stairs", x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85 },
+        // Hall built-in wardrobe + bench
+        { floor: 1, role: "wardrobe", x: 5.82, y: 0, z: 7.12, w: 0.62, h: 2.55, d: 2.85 },
+        { floor: 1, role: "sofa_base", x: 3.62, y: 0, z: 9.80, w: 0.45, h: 0.45, d: 1.10 },
+        // Wardrobe room shelving (F2)
+        { floor: 2, role: "wardrobe", x: 5.82, y: 0, z: 9.10, w: 0.60, h: 2.50, d: 2.75 },
+        { floor: 2, role: "wood_mid", x: 4.95, y: 0, z: 9.10, w: 0.45, h: 0.85, d: 1.15 }
       ];
 
-      // Living Room layout options
-      items.push({ floor: 1, x: 1.25, y: 1.15, z: 4.58, w: 1.45, h: 0.82, d: 0.08, color: "#1e293b" });
+      // ---- LIVING & DINING (F1) ----
+      // Accent TV wall panel + floating console + TV screen
+      items.push(
+        { floor: 1, role: "tv_panel", x: 0.80, y: 0.42, z: 4.62, w: 2.35, h: 2.10, d: 0.05 },
+        { floor: 1, role: "wood_mid", x: 0.85, y: 0.25, z: 4.22, w: 2.25, h: 0.34, d: 0.42 },
+        { floor: 1, role: "tv_screen", x: 1.25, y: 1.15, z: 4.56, w: 1.48, h: 0.84, d: 0.06 }
+      );
       if (lp.living === "b") {
         items.push(
-          { floor: 1, x: 0.65, y: 0, z: 1.15, w: 2.45, h: 0.78, d: 0.98, color: "#c8b8a4" },
-          { floor: 1, x: 0.45, y: 0, z: 2.55, w: 0.82, h: 0.75, d: 0.82, color: "#b59d84" },
-          { floor: 1, x: 2.65, y: 0, z: 2.55, w: 0.82, h: 0.75, d: 0.82, color: "#b59d84" },
-          { floor: 1, x: 1.45, y: 0, z: 2.65, w: 0.95, h: 0.38, d: 0.65, color: "#9c7552" },
-          { floor: 1, x: 4.35, y: 0, z: 0.95, w: 1.10, h: 0.75, d: 2.75, color: "#a47a52" }
+          { floor: 1, role: "rug", x: 0.35, y: 0.01, z: 1.00, w: 3.25, h: 0.02, d: 2.65 },
+          { floor: 1, role: "sofa_base", x: 0.65, y: 0, z: 1.15, w: 2.45, h: 0.42, d: 0.96 },
+          { floor: 1, role: "sofa_back", x: 0.65, y: 0.42, z: 1.15, w: 2.45, h: 0.38, d: 0.24 },
+          { floor: 1, role: "pillow", x: 0.85, y: 0.44, z: 1.40, w: 0.42, h: 0.26, d: 0.16 },
+          { floor: 1, role: "pillow", x: 2.48, y: 0.44, z: 1.40, w: 0.42, h: 0.26, d: 0.16 },
+          { floor: 1, role: "sofa_base", x: 0.45, y: 0, z: 2.55, w: 0.80, h: 0.56, d: 0.80 },
+          { floor: 1, role: "sofa_base", x: 2.65, y: 0, z: 2.55, w: 0.80, h: 0.56, d: 0.80 },
+          { floor: 1, role: "table_top", x: 1.45, y: 0, z: 2.62, w: 0.95, h: 0.38, d: 0.65 },
+          { floor: 1, role: "table_top", x: 4.35, y: 0.70, z: 0.95, w: 1.10, h: 0.07, d: 2.75 },
+          { floor: 1, role: "wood_dark", x: 4.55, y: 0, z: 1.25, w: 0.70, h: 0.70, d: 2.15 }
         );
+        [[4.00,1.25],[4.00,1.95],[4.00,2.65],[4.00,3.30],[5.58,1.25],[5.58,1.95],[5.58,2.65],[5.58,3.30]].forEach(([cx, cz]) => {
+          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        });
       } else if (lp.living === "c") {
         items.push(
-          { floor: 1, x: 0.55, y: 0, z: 1.25, w: 2.55, h: 0.78, d: 0.98, color: "#c8b8a4" },
-          { floor: 1, x: 2.15, y: 0, z: 2.20, w: 0.95, h: 0.45, d: 0.80, color: "#c8b8a4" },
-          { floor: 1, x: 1.05, y: 0, z: 2.75, w: 0.95, h: 0.38, d: 0.58, color: "#9c7552" },
-          { floor: 1, x: 4.55, y: 0, z: 0.25, w: 1.45, h: 0.75, d: 0.65, color: "#8c6543" },
-          { floor: 1, x: 4.55, y: 0, z: 1.95, w: 1.00, h: 0.75, d: 1.60, color: "#a47a52" }
+          { floor: 1, role: "rug", x: 0.40, y: 0.01, z: 1.10, w: 2.95, h: 0.02, d: 2.45 },
+          { floor: 1, role: "sofa_base", x: 0.55, y: 0, z: 1.25, w: 2.55, h: 0.42, d: 0.96 },
+          { floor: 1, role: "sofa_back", x: 0.55, y: 0.42, z: 1.25, w: 2.55, h: 0.38, d: 0.24 },
+          { floor: 1, role: "sofa_base", x: 2.15, y: 0, z: 2.20, w: 0.95, h: 0.42, d: 0.80 },
+          { floor: 1, role: "pillow", x: 0.75, y: 0.44, z: 1.50, w: 0.42, h: 0.26, d: 0.16 },
+          { floor: 1, role: "pillow", x: 2.45, y: 0.44, z: 1.50, w: 0.42, h: 0.26, d: 0.16 },
+          { floor: 1, role: "table_top", x: 1.05, y: 0, z: 2.75, w: 0.95, h: 0.38, d: 0.58 },
+          { floor: 1, role: "desk", x: 4.55, y: 0, z: 0.25, w: 1.48, h: 0.75, d: 0.65 },
+          { floor: 1, role: "chair", x: 5.05, y: 0, z: 0.98, w: 0.48, h: 0.82, d: 0.48 },
+          { floor: 1, role: "table_top", x: 4.55, y: 0.70, z: 2.05, w: 1.00, h: 0.07, d: 1.65 },
+          { floor: 1, role: "wood_dark", x: 4.75, y: 0, z: 2.25, w: 0.60, h: 0.70, d: 1.25 }
         );
+        [[4.18,2.30],[4.18,3.05],[5.65,2.30],[5.65,3.05]].forEach(([cx, cz]) => {
+          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        });
       } else {
         items.push(
-          { floor: 1, x: 0.55, y: 0, z: 1.05, w: 2.65, h: 0.78, d: 1.05, color: "#c8b8a4" },
-          { floor: 1, x: 2.15, y: 0, z: 2.05, w: 1.05, h: 0.45, d: 0.85, color: "#c8b8a4" },
-          { floor: 1, x: 1.05, y: 0, z: 2.55, w: 1.05, h: 0.38, d: 0.65, color: "#9c7552" },
-          { floor: 1, x: 4.45, y: 0, z: 1.15, w: 1.05, h: 0.75, d: 2.25, color: "#a47a52" }
+          { floor: 1, role: "rug", x: 0.38, y: 0.01, z: 0.92, w: 3.05, h: 0.02, d: 2.55 },
+          { floor: 1, role: "sofa_base", x: 0.55, y: 0, z: 1.05, w: 2.65, h: 0.42, d: 1.02 },
+          { floor: 1, role: "sofa_back", x: 0.55, y: 0.42, z: 1.05, w: 2.65, h: 0.38, d: 0.24 },
+          { floor: 1, role: "sofa_base", x: 2.15, y: 0, z: 2.05, w: 1.05, h: 0.42, d: 0.85 },
+          { floor: 1, role: "pillow", x: 0.75, y: 0.44, z: 1.32, w: 0.44, h: 0.26, d: 0.16 },
+          { floor: 1, role: "pillow", x: 2.48, y: 0.44, z: 1.32, w: 0.44, h: 0.26, d: 0.16 },
+          { floor: 1, role: "table_top", x: 1.05, y: 0, z: 2.55, w: 1.05, h: 0.38, d: 0.65 },
+          { floor: 1, role: "table_top", x: 4.45, y: 0.70, z: 1.15, w: 1.05, h: 0.07, d: 2.25 },
+          { floor: 1, role: "wood_dark", x: 4.65, y: 0, z: 1.40, w: 0.65, h: 0.70, d: 1.75 }
         );
+        [[4.06,1.35],[4.06,2.10],[4.06,2.85],[5.58,1.35],[5.58,2.10],[5.58,2.85]].forEach(([cx, cz]) => {
+          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        });
       }
 
-      // Kitchen layout options
+      // ---- KITCHEN (F1) ----
       if (lp.kitchen === "b") {
         items.push(
-          { floor: 1, x: 0.04, y: 0, z: 8.40, w: 0.62, h: 0.88, d: 3.54, color: "#d6cec2" },
-          { floor: 1, x: 0.66, y: 0, z: 11.32, w: 2.84, h: 0.88, d: 0.62, color: "#dfd8cd" },
-          { floor: 1, x: 1.10, y: 0, z: 8.65, w: 1.95, h: 0.90, d: 0.85, color: "#b59d84" } // Peninsula
+          { floor: 1, role: "kitchen_low", x: 0.04, y: 0, z: 8.40, w: 0.60, h: 0.84, d: 3.54 },
+          { floor: 1, role: "kitchen_counter", x: 0.04, y: 0.84, z: 8.40, w: 0.62, h: 0.05, d: 3.54 },
+          { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.84, h: 0.84, d: 0.60 },
+          { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.84, h: 0.05, d: 0.62 },
+          { floor: 1, role: "kitchen_tall", x: 1.10, y: 0, z: 8.65, w: 1.95, h: 0.86, d: 0.85 },
+          { floor: 1, role: "kitchen_counter", x: 1.06, y: 0.86, z: 8.62, w: 2.02, h: 0.05, d: 0.90 },
+          { floor: 1, role: "chair", x: 1.35, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", x: 2.00, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", x: 2.60, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 }
         );
       } else {
         items.push(
-          { floor: 1, x: 0.04, y: 0, z: 9.10, w: 0.62, h: 0.88, d: 2.84, color: "#d6cec2" },
-          { floor: 1, x: 0.66, y: 0, z: 11.32, w: 2.25, h: 0.88, d: 0.62, color: "#dfd8cd" },
-          { floor: 1, x: 2.88, y: 0, z: 9.20, w: 0.62, h: 2.25, d: 2.74, color: "#c2b8a8" },
-          { floor: 1, x: 1.10, y: 0, z: 7.45, w: 1.35, h: 0.75, d: 0.85, color: "#a47a52" }
+          { floor: 1, role: "kitchen_low", x: 0.04, y: 0, z: 9.10, w: 0.60, h: 0.84, d: 2.84 },
+          { floor: 1, role: "kitchen_counter", x: 0.04, y: 0.84, z: 9.10, w: 0.62, h: 0.05, d: 2.84 },
+          { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.22, h: 0.84, d: 0.60 },
+          { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.22, h: 0.05, d: 0.62 },
+          { floor: 1, role: "kitchen_tall", x: 2.88, y: 0, z: 9.20, w: 0.62, h: 2.35, d: 2.74 },
+          { floor: 1, role: "table_top", x: 1.05, y: 0.70, z: 7.45, w: 1.38, h: 0.06, d: 0.85 },
+          { floor: 1, role: "wood_dark", x: 1.25, y: 0, z: 7.62, w: 0.98, h: 0.70, d: 0.52 },
+          { floor: 1, role: "chair", x: 1.25, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.85, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.25, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.85, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 }
         );
       }
 
-      // Bath 1 options
+      // ---- BATH 1 (F1) ----
       if (lp.bath1 === "b") {
         items.push(
-          { floor: 1, x: 5.55, y: 0, z: 4.82, w: 0.90, h: 0.16, d: 0.90, color: "#cbd5e1" },
-          { floor: 1, x: 5.88, y: 0, z: 5.85, w: 0.55, h: 0.84, d: 0.55, color: "#e2e8f0" },
-          { floor: 1, x: 5.85, y: 0, z: 6.50, w: 0.55, h: 0.45, d: 0.40, color: "#f1f5f9" }
+          { floor: 1, role: "bath_tub", x: 5.55, y: 0, z: 4.82, w: 0.90, h: 0.14, d: 0.90 },
+          { floor: 1, role: "shower_glass", x: 5.54, y: 0.14, z: 5.70, w: 0.90, h: 1.95, d: 0.04 },
+          { floor: 1, role: "vanity", x: 5.88, y: 0, z: 5.85, w: 0.55, h: 0.84, d: 0.55 },
+          { floor: 1, role: "bath_tub", x: 5.85, y: 0, z: 6.50, w: 0.55, h: 0.45, d: 0.40 }
         );
       } else {
         items.push(
-          { floor: 1, x: 5.80, y: 0, z: 5.35, w: 0.62, h: 0.84, d: 1.00, color: "#e2e8f0" },
-          { floor: 1, x: 5.85, y: 0, z: 6.45, w: 0.55, h: 0.45, d: 0.40, color: "#f1f5f9" }
+          { floor: 1, role: "bath_tub", x: 5.80, y: 0, z: 4.82, w: 0.62, h: 1.72, d: 0.64 }, // Laundry column
+          { floor: 1, role: "vanity", x: 5.80, y: 0, z: 5.55, w: 0.62, h: 0.84, d: 0.78 },
+          { floor: 1, role: "bath_tub", x: 5.85, y: 0, z: 6.45, w: 0.55, h: 0.45, d: 0.40 }
         );
       }
 
-      // Bath 2 options
+      // ---- BATH 2 (F2) ----
       if (lp.bath2 === "b") {
         items.push(
-          { floor: 2, x: 5.82, y: 0, z: 5.05, w: 0.60, h: 0.85, d: 1.55, color: "#e2e8f0" },
-          { floor: 2, x: 5.55, y: 0, z: 7.15, w: 0.88, h: 0.58, d: 1.75, color: "#f8fafc" },
-          { floor: 2, x: 5.00, y: 0, z: 6.10, w: 0.45, h: 2.20, d: 0.55, color: "#cbd5e1" }
+          { floor: 2, role: "vanity", x: 5.82, y: 0, z: 5.05, w: 0.60, h: 0.85, d: 1.55 },
+          { floor: 2, role: "bath_tub", x: 5.55, y: 0, z: 7.15, w: 0.88, h: 0.58, d: 1.75 },
+          { floor: 2, role: "wardrobe", x: 5.00, y: 0, z: 6.10, w: 0.45, h: 2.20, d: 0.55 }
         );
       } else {
         items.push(
-          { floor: 2, x: 5.05, y: 0, z: 4.86, w: 1.38, h: 0.14, d: 1.05, color: "#cbd5e1" },
-          { floor: 2, x: 5.82, y: 0, z: 6.15, w: 0.60, h: 0.85, d: 0.90, color: "#e2e8f0" },
-          { floor: 2, x: 5.55, y: 0, z: 7.25, w: 0.85, h: 0.58, d: 1.65, color: "#f8fafc" }
+          { floor: 2, role: "bath_tub", x: 5.05, y: 0, z: 4.86, w: 1.38, h: 0.14, d: 1.05 },
+          { floor: 2, role: "shower_glass", x: 5.05, y: 0.14, z: 5.88, w: 1.05, h: 2.00, d: 0.04 },
+          { floor: 2, role: "vanity", x: 5.82, y: 0, z: 6.15, w: 0.60, h: 0.85, d: 0.90 },
+          { floor: 2, role: "bath_tub", x: 5.55, y: 0, z: 7.25, w: 0.85, h: 0.58, d: 1.65 }
         );
       }
 
-      // Master Bedroom options
+      // ---- BEDROOM 1 — KIDS ROOM (F2, uses kids palette accents if enabled!) ----
       items.push(
-        { floor: 2, x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.54, d: 1.95, color: "#c9bbae" },
-        { floor: 2, x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" },
-        { floor: 2, x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52, color: "#8c6543" }
+        { floor: 2, role: "wardrobe", x: 0.15, y: 0, z: 4.10, w: 2.15, h: 2.45, d: 0.60 },
+        { floor: 2, role: "tv_screen", x: 3.24, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15 }
+      );
+      if (lp.bed1 === "b") {
+        // Playful kids room with big central rug + toy shelving
+        items.push(
+          { floor: 2, role: "kids_rug", x: 0.85, y: 0.01, z: 1.35, w: 2.05, h: 0.02, d: 2.25 },
+          { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 0.55, w: 1.15, h: 0.38, d: 2.00 },
+          { floor: 2, role: "mattress", x: 0.14, y: 0.38, z: 0.62, w: 1.02, h: 0.18, d: 1.88 },
+          { floor: 2, role: "kids_pillow", x: 0.24, y: 0.56, z: 0.72, w: 0.78, h: 0.14, d: 0.38 },
+          { floor: 2, role: "kids_desk", x: 2.65, y: 0, z: 0.25, w: 0.55, h: 1.45, d: 1.35 } // Toy bookcase
+        );
+      } else {
+        // Schoolchild layout: bed + desk under window!
+        items.push(
+          { floor: 2, role: "kids_rug", x: 0.75, y: 0.01, z: 1.55, w: 2.05, h: 0.02, d: 1.95 },
+          { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 1.65, w: 2.05, h: 0.38, d: 1.35 },
+          { floor: 2, role: "mattress", x: 0.14, y: 0.38, z: 1.72, w: 1.92, h: 0.18, d: 1.22 },
+          { floor: 2, role: "kids_pillow", x: 0.20, y: 0.56, z: 1.85, w: 0.42, h: 0.14, d: 0.92 },
+          { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 3.08, w: 0.48, h: 0.52, d: 0.48 },
+          { floor: 2, role: "kids_desk", x: 0.95, y: 0, z: 0.18, w: 1.45, h: 0.74, d: 0.62 },
+          { floor: 2, role: "chair", x: 1.45, y: 0, z: 0.88, w: 0.46, h: 0.82, d: 0.46 }
+        );
+      }
+
+      // ---- BEDROOM 2 (F2, right — built-in wardrobe inside alcove niche!) ----
+      items.push(
+        { floor: 2, role: "wardrobe", x: 4.72, y: 0, z: 4.10, w: 1.70, h: 2.45, d: 0.60 },
+        { floor: 2, role: "tv_screen", x: 3.44, y: 1.05, z: 1.93, w: 0.08, h: 0.70, d: 1.15 }
+      );
+      if (lp.bed2 === "b") {
+        items.push(
+          { floor: 2, role: "bed_frame", x: 4.48, y: 0, z: 1.35, w: 1.94, h: 0.38, d: 1.45 },
+          { floor: 2, role: "mattress", x: 4.54, y: 0.38, z: 1.42, w: 1.82, h: 0.18, d: 1.32 },
+          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 1.56, w: 0.38, h: 0.14, d: 1.02 },
+          { floor: 2, role: "desk", x: 4.55, y: 0, z: 0.18, w: 1.28, h: 0.74, d: 0.58 },
+          { floor: 2, role: "chair", x: 4.98, y: 0, z: 0.82, w: 0.44, h: 0.80, d: 0.44 }
+        );
+      } else {
+        items.push(
+          { floor: 2, role: "rug", x: 4.10, y: 0.01, z: 0.90, w: 2.25, h: 0.02, d: 2.25 },
+          { floor: 2, role: "bed_frame", x: 4.40, y: 0, z: 1.15, w: 2.02, h: 0.38, d: 1.65 },
+          { floor: 2, role: "mattress", x: 4.46, y: 0.38, z: 1.22, w: 1.90, h: 0.18, d: 1.52 },
+          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 1.35, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 2.05, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "wood_mid", x: 5.94, y: 0, z: 0.55, w: 0.48, h: 0.52, d: 0.48 },
+          { floor: 2, role: "wood_mid", x: 5.94, y: 0, z: 2.88, w: 0.48, h: 0.52, d: 0.48 }
+        );
+      }
+
+      // ---- MASTER BEDROOM (F2) ----
+      items.push(
+        { floor: 2, role: "rug", x: 0.35, y: 0.01, z: 8.20, w: 2.65, h: 0.02, d: 2.95 },
+        { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.40, d: 1.95 },
+        { floor: 2, role: "mattress", x: 0.16, y: 0.40, z: 8.73, w: 1.98, h: 0.20, d: 1.80 },
+        { floor: 2, role: "bed_pillow", x: 0.22, y: 0.60, z: 8.88, w: 0.42, h: 0.15, d: 0.68 },
+        { floor: 2, role: "bed_pillow", x: 0.22, y: 0.60, z: 9.72, w: 0.42, h: 0.15, d: 0.68 },
+        { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52 },
+        { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52 }
       );
       if (lp.master === "b") {
         items.push(
-          { floor: 2, x: 1.60, y: 0, z: 11.20, w: 1.45, h: 0.75, d: 0.65, color: "#8c6543" },
-          { floor: 2, x: 4.25, y: 0, z: 8.80, w: 0.50, h: 0.72, d: 1.65, color: "#a47a52" },
-          { floor: 2, x: 4.68, y: 1.10, z: 9.05, w: 0.08, h: 0.72, d: 1.15, color: "#1e293b" }
+          { floor: 2, role: "desk", x: 1.55, y: 0, z: 11.20, w: 1.50, h: 0.75, d: 0.65 },
+          { floor: 2, role: "chair", x: 2.08, y: 0, z: 10.65, w: 0.48, h: 0.84, d: 0.48 },
+          { floor: 2, role: "wood_mid", x: 4.25, y: 0, z: 8.80, w: 0.50, h: 0.72, d: 1.65 },
+          { floor: 2, role: "tv_screen", x: 4.68, y: 1.10, z: 9.05, w: 0.08, h: 0.72, d: 1.15 }
         );
       } else {
         items.push(
-          { floor: 2, x: 4.20, y: 0, z: 9.20, w: 0.55, h: 0.75, d: 1.35, color: "#a47a52" },
-          { floor: 2, x: 2.85, y: 0, z: 10.85, w: 0.80, h: 0.75, d: 0.80, color: "#c2b5a3" }
+          { floor: 2, role: "desk", x: 4.20, y: 0, z: 9.20, w: 0.55, h: 0.75, d: 1.35 },
+          { floor: 2, role: "chair", x: 3.62, y: 0, z: 9.65, w: 0.44, h: 0.74, d: 0.44 },
+          { floor: 2, role: "sofa_base", x: 2.85, y: 0, z: 10.85, w: 0.82, h: 0.65, d: 0.82 }
         );
       }
       return items;
@@ -1067,13 +1387,13 @@
       { id: "p24", floor: 2, room: "Спальня 1 (левая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 1)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.55, y: 2.70, z: 0.14 },
       { id: "p25", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 1 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 1.08 },
       { id: "p26", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 2 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 3.42 },
-      { id: "p27", floor: 2, room: "Спальня 1 (левая)", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "Рамка 4х на общей перегородке (H=1400)", hMm: 1400, x: 3.19, y: 1.40, z: 2.30 },
-      { id: "p28", floor: 2, room: "Спальня 1 (левая)", kind: "switch", label: "Входной пост Гр.7 (из тамбура)", spec: "Проходной 2КЛ у двери тамбура", hMm: 900, x: 3.18, y: 0.90, z: 3.55 },
-      { id: "p29", floor: 2, room: "Спальня 2 (правая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 2)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 3.95, y: 2.70, z: 0.14 },
+      { id: "p27", floor: 2, room: "Спальня 1 (левая)", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "Рамка 4х на общей перегородке (H=1400)", hMm: 1400, x: 3.32, y: 1.40, z: 2.30 },
+      { id: "p28", floor: 2, room: "Спальня 1 (левая)", kind: "switch", label: "Входной пост Гр.7 (из тамбура)", spec: "Проходной 2КЛ у двери тамбура", hMm: 900, x: 3.32, y: 0.90, z: 3.50 },
+      { id: "p29", floor: 2, room: "Спальня 2 (правая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 2)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 4.05, y: 2.70, z: 0.14 },
       { id: "p30", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 1 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 0.80 },
       { id: "p31", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 2 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 3.10 },
-      { id: "p32", floor: 2, room: "Спальня 2 (правая)", kind: "tv", label: "ТВ 2 (смещ. +180 мм)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм)", hMm: 1400, x: 3.31, y: 1.40, z: 2.48 },
-      { id: "p32s", floor: 2, room: "Спальня 2 (правая)", kind: "switch", label: "Входной пост Гр.8 (из тамбура)", spec: "Проходной 2КЛ справа от двери в тамбуре", hMm: 900, x: 4.35, y: 0.90, z: 3.28 },
+      { id: "p32", floor: 2, room: "Спальня 2 (правая)", kind: "tv", label: "ТВ 2 (смещ. +180 мм)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм)", hMm: 1400, x: 3.44, y: 1.40, z: 2.48 },
+      { id: "p32s", floor: 2, room: "Спальня 2 (правая)", kind: "switch", label: "Входной пост Гр.8 (из тамбура)", spec: "Проходной 2КЛ справа от двери в тамбуре", hMm: 900, x: 4.55, y: 0.90, z: 3.30 },
       { id: "p33", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 1", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 8.28 },
       { id: "p34", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 2", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 10.95 },
       { id: "p35", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Рабочий / туал. столик", spec: "2×220V + RJ45 (+100 мм над столом)", hMm: 850, x: 4.79, y: 0.85, z: 9.85 },
@@ -1120,7 +1440,7 @@
     ];
 
     // ==================== 7. APP STATE ====================
-    const STORE_KEY = "domplan_3d_app_v2";
+    const STORE_KEY = "domplan_3d_app_v3";
 
     function createDefaultState() {
       return {
@@ -1135,10 +1455,13 @@
         isDemoLayout: true,
         rooms: JSON.parse(JSON.stringify(DEMO_ROOMS)),
         step2Tab: "layout",
-        layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", master: "a" },
+        designerConcept: "family",
+        layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" },
         equipment: Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, e.def])),
         styleId: "japandi",
-        palette: ["#f6f3ec","#c8a47e","#e5dfd3","#8a5c38","#1f242b"],
+        palette603010: { base60: "#f6f3ec", sec30: "#c8a47e", acc10: "#3c352f" },
+        kidsPaletteEnabled: true,
+        kidsColors: ["#7da5c4", "#e2b46d"],
         tierId: "opt",
         styleNotes: "Светлые матовые стены, пол SPC под дуб, магнитные треки в общих зонах, тёплый свет 2700K в спальнях, тёплый пол на кухне и в санузлах.",
         refs: [],
@@ -1148,7 +1471,7 @@
         reservePct: 10,
         budgetOverrides: {},
         points: JSON.parse(JSON.stringify(DEMO_POINTS)),
-        floorView: "2",
+        floorView: "1",
         wallMode: "cutaway",
         atmosphere: "day",
         showFurn: true,
@@ -1174,7 +1497,7 @@
       }
     }
 
-    // ==================== GEO & FORMAT HELPERS ====================
+    // ==================== GEO, PALETTE & FORMAT HELPERS ====================
     function getGeo() {
       const country = GEO_TREE.find(c => c.id === state.countryId) || GEO_TREE[0];
       const region = country.regions.find(r => r.id === state.regionId) || country.regions[0];
@@ -1187,6 +1510,10 @@
     }
     function getTier() { return TIERS.find(t => t.id === state.tierId) || TIERS[0]; }
     function getStyle() { return STYLES.find(s => s.id === state.styleId) || STYLES[0]; }
+    function getPalette603010() {
+      const st = getStyle();
+      return state.palette603010 || { base60: st.swatches[0], sec30: st.swatches[1], acc10: st.swatches[2] };
+    }
     function fmtMoney(n) {
       const c = getCity();
       return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + c.cur;
@@ -1321,6 +1648,17 @@
       if (typeof drawCadPlanSvg === "function") {
         document.getElementById("tpDigitalSvgWrap").innerHTML = drawCadPlanSvg(fl, "passport");
       }
+      const badge = document.getElementById("tpOpeningsBadge");
+      if (badge) {
+        const flWalls = getSceneGeometry().walls.filter(w => w.floor === fl);
+        let wins = 0, doors = 0, portals = 0;
+        flWalls.forEach(w => (w.openings || []).forEach(o => {
+          if (o.kind === "window") wins++;
+          else if (o.kind === "portal") portals++;
+          else doors++;
+        }));
+        badge.textContent = `Окон: ${wins} · Дверей: ${doors} · Проёмов: ${portals}`;
+      }
     }
 
     function renderStep1() {
@@ -1424,10 +1762,19 @@
       `).join("");
     }
 
-    // ==================== STEP 2: 3D MODEL + FURNITURE / APPLIANCE / PLUMBING PROPOSALS ====================
+    // ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + ROOM LAYOUT PROPOSALS ====================
     function setStep2Tab(t) { state.step2Tab = t; renderStep2(); }
+    function applyDesignerConcept(conceptId) {
+      const c = DESIGNER_CONCEPTS.find(x => x.id === conceptId);
+      if (!c) return;
+      state.designerConcept = c.id;
+      state.layouts = { ...c.layouts };
+      save();
+      renderStep2();
+    }
     function setLayoutPreset(zone, optId, floor) {
       state.layouts[zone] = optId;
+      state.designerConcept = "custom";
       if (floor) state.floorView = String(floor);
       save();
       renderStep2();
@@ -1448,11 +1795,35 @@
         document.getElementById(pid).classList.toggle("hidden", state.step2Tab !== k);
       });
 
+      const curStyle = getStyle();
+      const pal = getPalette603010();
+      const curConcept = DESIGNER_CONCEPTS.find(c => c.id === state.designerConcept);
+      const archBadge = document.getElementById("archDesignBadge");
+      if (archBadge) {
+        archBadge.innerHTML = `<span class="inline-flex flex-wrap items-center gap-1">${curConcept ? `<span>Концепция: <strong>${curConcept.name}</strong> ·</span>` : ''} <span>Стиль: <strong>${curStyle.name.split(" /")[0]}</strong></span> <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.base60}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.sec30}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.acc10}"></span></span>`;
+      }
+
+      const conceptsBar = document.getElementById("designerConceptsBar");
+      if (conceptsBar) {
+        conceptsBar.innerHTML = DESIGNER_CONCEPTS.map(c => {
+          const active = state.designerConcept === c.id;
+          return `
+            <button onclick="applyDesignerConcept('${c.id}')" class="text-left p-3 rounded-2xl border transition min-w-0 ${active ? 'border-2 border-[var(--primary)] bg-[var(--card)] shadow-sm' : 'border-[var(--border)] bg-[var(--card)]/75 hover:border-[var(--primary)]'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${active ? 'bg-[var(--primary)] text-[var(--primary-fg)]' : 'bg-[var(--surface)] text-[var(--muted)]'}">${c.badge}</span>
+                ${active ? '<span class="text-[11px] font-bold text-[var(--primary)]">✓ Выбрано</span>' : ''}
+              </div>
+              <div class="text-sm font-bold mt-1.5">${c.name}</div>
+              <div class="text-[11px] text-[var(--muted)] mt-0.5 leading-snug">${c.desc}</div>
+            </button>`;
+        }).join("");
+      }
+
       document.getElementById("s2PanelLayout").innerHTML = LAYOUT_PROPOSALS.map(grp => `
         <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
-          <div class="text-xs font-bold flex justify-between">
+          <div class="text-xs font-bold flex justify-between gap-2">
             <span>${grp.title}</span>
-            <span class="font-mono text-[11px] text-[var(--muted)]">${grp.floor} эт.</span>
+            <span class="font-mono text-[11px] text-[var(--muted)] shrink-0">${grp.floor} эт.</span>
           </div>
           <div class="space-y-1">
             ${grp.options.map(opt => {
@@ -1462,7 +1833,7 @@
                   <div class="flex items-center justify-between">
                     <span>${active ? '● ' : '○ '}${opt.name}</span>
                   </div>
-                  <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5">${opt.desc}</div>
+                  <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5 leading-snug">${opt.desc}</div>
                 </button>`;
             }).join("")}
           </div>
@@ -1494,19 +1865,34 @@
       `).join("");
     }
 
-    // ==================== STEP 3: 10 STYLES, COLOR STUDIO & REFERENCES ====================
+    // ==================== STEP 3: 10 VISUAL STYLE SAMPLES + 60/30/10 COLOR RULE + KIDS PALETTE ====================
     function setStyle(id) {
       state.styleId = id;
       const st = getStyle();
-      state.palette = [...st.swatches];
+      state.palette603010 = { base60: st.swatches[0], sec30: st.swatches[1], acc10: st.swatches[2] };
       save(); renderStep3();
     }
     function setPalettePreset(idx) {
-      state.palette = [...PALETTE_PRESETS[idx].colors];
+      const c = PALETTE_PRESETS[idx].colors;
+      state.palette603010 = { base60: c[0], sec30: c[1], acc10: c[2] };
       save(); renderStep3();
     }
-    function setCustomColor(idx, val) {
-      state.palette[idx] = val;
+    function setColor603010(role, val) {
+      state.palette603010 = { ...getPalette603010(), [role]: val };
+      save(); renderStep3();
+    }
+    function toggleKidsPalette(v) {
+      state.kidsPaletteEnabled = !!v;
+      save(); renderStep3();
+    }
+    function setKidsPreset(idx) {
+      state.kidsPaletteEnabled = true;
+      state.kidsColors = [...KIDS_PALETTES[idx].extras];
+      save(); renderStep3();
+    }
+    function setKidsColor(idx, val) {
+      if (!state.kidsColors) state.kidsColors = ["#7da5c4", "#e2b46d"];
+      state.kidsColors[idx] = val;
       save(); renderStep3();
     }
     function setTier(id) { state.tierId = id; state.budgetOverrides = {}; save(); renderStep3(); }
@@ -1534,38 +1920,107 @@
 
     function renderStep3() {
       const curStyle = getStyle();
+      const pal = getPalette603010();
       document.getElementById("activeStyleBadge").textContent = curStyle.name;
       document.getElementById("styleNotesInput").value = state.styleNotes;
       document.getElementById("refCountBadge").textContent = `${state.refs.length} фото`;
 
+      // 10 Style cards with rich architectural visual room samples!
       document.getElementById("styleCardsGrid").innerHTML = STYLES.map(s => {
         const active = s.id === state.styleId;
+        const previewPal = active ? pal : null;
         return `
-          <button onclick="setStyle('${s.id}')" class="text-left p-2.5 rounded-xl border transition ${active ? 'border-2 border-[var(--primary)] bg-[var(--surface)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface)]'}">
-            <div class="flex items-center gap-1 mb-1.5">
-              ${s.swatches.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${c}"></span>`).join("")}
+          <button onclick="setStyle('${s.id}')" class="text-left p-2.5 rounded-xl border transition space-y-2 ${active ? 'border-2 border-[var(--primary)] bg-[var(--surface)] shadow-sm' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">
+            ${renderStyleSampleSvg(s, previewPal)}
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold">${s.name}</span>
+                ${active ? '<span class="text-[10px] font-bold text-[var(--primary)] shrink-0">✓ Выбран</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[var(--muted)] mt-0.5 leading-snug">${s.desc}</div>
+              <div class="text-[10px] text-[var(--muted)] mt-1 pt-1 border-t border-[var(--border)]/60 truncate">
+                <strong class="text-[var(--fg)]">Пол:</strong> ${s.materials.floor}
+              </div>
             </div>
-            <div class="text-xs font-bold">${s.name}</div>
-            <div class="text-[11px] text-[var(--muted)] mt-0.5 leading-snug">${s.desc}</div>
           </button>`;
       }).join("");
 
+      // Live proportional 60/30/10 bar
+      const barEl = document.getElementById("palette603010Bar");
+      if (barEl) {
+        barEl.innerHTML = `
+          <div class="flex h-7 rounded-xl overflow-hidden border border-[var(--border)] text-[10px] font-mono font-bold shadow-inner">
+            <div style="width:60%;background:${pal.base60};color:#1e293b;" class="flex items-center justify-center">60% База</div>
+            <div style="width:30%;background:${pal.sec30};color:#1e293b;" class="flex items-center justify-center">30%</div>
+            <div style="width:10%;background:${pal.acc10};color:#ffffff;" class="flex items-center justify-center">10%</div>
+          </div>`;
+      }
+
+      // 3 Primary Pickers (60% / 30% / 10%)
+      const roles = [
+        { key: "base60", pct: "60%", label: "База", sub: "Стены, потолок" },
+        { key: "sec30", pct: "30%", label: "Вторичный", sub: "Пол, мебель" },
+        { key: "acc10", pct: "10%", label: "Акцент", sub: "Фурн., декор" }
+      ];
+      document.getElementById("customColorPickers").innerHTML = roles.map(r => `
+        <label class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-col items-center gap-0.5 cursor-pointer text-center">
+          <span class="text-[10px] font-mono font-bold text-[var(--primary)]">${r.pct}</span>
+          <input type="color" value="${pal[r.key] || '#ffffff'}" oninput="setColor603010('${r.key}', this.value)" class="w-9 h-6 rounded border-0 bg-transparent cursor-pointer" />
+          <span class="font-bold text-[11px]">${r.label}</span>
+          <span class="text-[9.5px] text-[var(--muted)] leading-tight">${r.sub}</span>
+          <span class="font-mono text-[9.5px] text-[var(--muted)]">${pal[r.key]}</span>
+        </label>
+      `).join("");
+
+      // 12 Curated 3-color Designer Presets (60/30/10)
       document.getElementById("palettePresetsGrid").innerHTML = PALETTE_PRESETS.map((p, idx) => `
-        <button onclick="setPalettePreset(${idx})" class="p-2 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--surface)] text-left transition">
-          <div class="flex h-4 rounded-md overflow-hidden border border-black/10 mb-1">
-            ${p.colors.map(c => `<span class="flex-1" style="background:${c}"></span>`).join("")}
+        <button onclick="setPalettePreset(${idx})" class="p-1.5 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--surface)] text-left transition">
+          <div class="flex h-3.5 rounded overflow-hidden border border-black/10 mb-1">
+            <span style="width:60%;background:${p.colors[0]}"></span>
+            <span style="width:30%;background:${p.colors[1]}"></span>
+            <span style="width:10%;background:${p.colors[2]}"></span>
           </div>
-          <div class="text-[11px] font-medium truncate">${p.name}</div>
+          <div class="text-[10.5px] font-medium truncate">${p.name}</div>
         </button>
       `).join("");
 
-      document.getElementById("customColorPickers").innerHTML = COLOR_ROLES.map(r => `
-        <label class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-col items-center gap-1 cursor-pointer">
-          <input type="color" value="${state.palette[r.idx] || '#ffffff'}" oninput="setCustomColor(${r.idx}, this.value)" class="w-8 h-6 rounded border-0 bg-transparent cursor-pointer" />
-          <span class="font-semibold text-[11px]">${r.label}</span>
-          <span class="font-mono text-[10px] text-[var(--muted)]">${state.palette[r.idx]}</span>
-        </label>
-      `).join("");
+      // Kids Room Extended Palette (up to 5 colors)
+      const kidsChk = document.getElementById("kidsPaletteChk");
+      const kidsBody = document.getElementById("kidsPaletteBody");
+      if (kidsChk) kidsChk.checked = !!state.kidsPaletteEnabled;
+      if (kidsBody) kidsBody.classList.toggle("hidden", !state.kidsPaletteEnabled);
+
+      const kc = state.kidsColors || ["#7da5c4", "#e2b46d"];
+      const kidsPresetsEl = document.getElementById("kidsPresetsGrid");
+      if (kidsPresetsEl) {
+        kidsPresetsEl.innerHTML = KIDS_PALETTES.map((kp, idx) => `
+          <button onclick="setKidsPreset(${idx})" class="p-1.5 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--surface)] text-left transition">
+            <div class="flex h-3 rounded overflow-hidden border border-black/10 mb-1">
+              <span style="width:36%;background:${pal.base60}"></span>
+              <span style="width:24%;background:${pal.sec30}"></span>
+              <span style="width:12%;background:${pal.acc10}"></span>
+              <span style="width:14%;background:${kp.extras[0]}"></span>
+              <span style="width:14%;background:${kp.extras[1]}"></span>
+            </div>
+            <div class="text-[10.5px] font-medium truncate">${kp.name} (5 цв.)</div>
+          </button>
+        `).join("");
+      }
+      const kidsPickEl = document.getElementById("kidsColorPickers");
+      if (kidsPickEl) {
+        kidsPickEl.innerHTML = [
+          { idx: 0, label: "4-й цвет (Ковёр / стена)" },
+          { idx: 1, label: "5-й цвет (Текстиль / декор)" }
+        ].map(k => `
+          <label class="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex items-center gap-2 cursor-pointer">
+            <input type="color" value="${kc[k.idx]}" oninput="setKidsColor(${k.idx}, this.value)" class="w-7 h-6 rounded border-0 bg-transparent cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-semibold leading-tight truncate">${k.label}</div>
+              <div class="text-[9.5px] font-mono text-[var(--muted)]">${kc[k.idx]}</div>
+            </div>
+          </label>
+        `).join("");
+      }
 
       document.getElementById("tierCardsGrid").innerHTML = TIERS.map(t => {
         const active = t.id === state.tierId;
@@ -1585,10 +2040,10 @@
             </div>
             <input type="text" value="${r.caption}" oninput="updateRefCaption(${i}, this.value)" class="w-full text-[11px] px-1.5 py-1 bg-transparent focus:outline-none" />
           </div>`).join("")
-        : `<div class="col-span-full py-5 text-center text-xs text-[var(--muted)] rounded-xl bg-[var(--surface)]/50 border border-[var(--border)]">Загрузите фото-референсы — они войдут в итоговый альбом проекта.</div>`;
+        : `<div class="col-span-full py-4 text-center text-xs text-[var(--muted)] rounded-xl bg-[var(--surface)]/50 border border-[var(--border)]">Можно не загружать — выше уже подобраны визуальные образцы и палитра 60/30/10.</div>`;
     }
 
-    // ==================== STEP 4: CASCADING LOCATION & ESTIMATE ====================
+    // ==================== STEP 4: CASCADING LOCATION & SEPARATE MATERIALS vs LABOR ESTIMATE ====================
     function setCountry(cid) {
       state.countryId = cid;
       const country = GEO_TREE.find(c => c.id === cid) || GEO_TREE[0];
@@ -1621,7 +2076,8 @@
 
     function computeBudgetRows() {
       const city = getCity(), tier = getTier();
-      const k = city.mult * tier.mult * city.rate;
+      const kMat = city.mult * tier.mult * city.rate;
+      const kWork = city.mult * (0.95 + (tier.mult - 1) * 0.45) * city.rate;
       const resMult = 1 + state.reservePct / 100;
 
       const totalArea = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
@@ -1636,27 +2092,32 @@
       const doorCount = Math.max(3, state.rooms.filter(r => r.type !== "hall").length - 1);
       const hasFloor2 = state.rooms.some(r => r.floor === 2);
 
+      // Every item explicitly separates baseMat (materials) and baseWork (installation labor)!
       const base = [
-        { id: "rough", title: "Черновые работы (штукатурка, стяжка, шпаклёвка)", note: `${totalArea.toFixed(1)} м² по полу`, qty: Math.round(totalArea), unit: "м²", basePrice: 28000 },
-        { id: "dry_floor", title: "Напольное покрытие сухих зон (SPC / доска + монтаж)", note: `${dryArea.toFixed(1)} м² + ${state.reservePct}%`, qty: Math.ceil(dryArea * resMult), unit: "м²", basePrice: 13500 },
-        { id: "wet_floor", title: "Керамогранит пол + стены санузлов (материал + укладка)", note: `Пол ${wetFloorArea.toFixed(1)} + стены ${bathWalls.toFixed(0)} м²`, qty: Math.ceil((wetFloorArea + bathWalls) * resMult), unit: "м²", basePrice: 18500 },
-        { id: "walls_fin", title: "Финишная отделка стен (краска / обои + плинтус)", note: `Стены нетто ${paintWalls.toFixed(0)} м²`, qty: Math.ceil(paintWalls * resMult), unit: "м²", basePrice: 6800 },
-        { id: "ceil", title: "Потолки (теневые / ниши под треки и шторы)", note: `${totalArea.toFixed(1)} м²`, qty: Math.round(totalArea), unit: "м²", basePrice: 8500 },
-        { id: "elec", title: "Электрика под ключ (точки, щит, кабель, механизмы)", note: `${elecCount} точек`, qty: elecCount, unit: "точ.", basePrice: 15500 },
-        { id: "lights", title: "Свет: магнитные треки, люстры, бра, споты и LED", note: `${trackCount} трек-систем + люстры + LED`, qty: 1, unit: "компл.", basePrice: 1350000 },
-        { id: "ac", title: "Кондиционирование (трассы + сплит-системы)", note: `${acCount} зоны`, qty: acCount, unit: "шт.", basePrice: 245000 },
-        { id: "plumb", title: "Сантехника, тёплый пол и защита от протечек/газа", note: `${bathCount} с/у + кухня + датчики`, qty: bathCount, unit: "с/у", basePrice: 1180000 },
-        { id: "doors", title: "Межкомнатные двери с монтажом и фурнитурой", note: `${doorCount} полотен`, qty: doorCount, unit: "шт.", basePrice: 150000 }
+        { id: "rough", title: "Черновой этап (штукатурка, стяжка, шпаклёвка)", note: `${totalArea.toFixed(1)} м² по полу`, qty: Math.round(totalArea), unit: "м²", baseMat: 12500, baseWork: 15500 },
+        { id: "dry_floor", title: "Полы сухих зон (SPC / инженерная доска)", note: `${dryArea.toFixed(1)} м² + ${state.reservePct}%`, qty: Math.ceil(dryArea * resMult), unit: "м²", baseMat: 9200, baseWork: 4300 },
+        { id: "wet_floor", title: "Керамогранит (пол мокрых зон + стены с/у)", note: `Пол ${wetFloorArea.toFixed(1)} + стены ${bathWalls.toFixed(0)} м²`, qty: Math.ceil((wetFloorArea + bathWalls) * resMult), unit: "м²", baseMat: 11200, baseWork: 7800 },
+        { id: "walls_fin", title: "Финиш стен (краска / молдинги + плинтус)", note: `Стены нетто ${paintWalls.toFixed(0)} м²`, qty: Math.ceil(paintWalls * resMult), unit: "м²", baseMat: 3400, baseWork: 3600 },
+        { id: "ceil", title: "Потолки (теневой профиль, ниши под треки/шторы)", note: `${totalArea.toFixed(1)} м²`, qty: Math.round(totalArea), unit: "м²", baseMat: 4200, baseWork: 4500 },
+        { id: "elec", title: "Электрика (кабель, щит, подрозетники, механизмы)", note: `${elecCount} точек`, qty: elecCount, unit: "точ.", baseMat: 8200, baseWork: 7500 },
+        { id: "lights", title: "Освещение: магнитные треки, люстры, бра и LED", note: `${trackCount} трек-систем + люстры + LED`, qty: 1, unit: "компл.", baseMat: 1020000, baseWork: 340000 },
+        { id: "ac", title: "Кондиционирование (сплит-системы + трассы)", note: `${acCount} зоны`, qty: acCount, unit: "шт.", baseMat: 180000, baseWork: 70000 },
+        { id: "plumb", title: "Сантехника, тёплый пол и защита от протечек/газа", note: `${bathCount} с/у + кухня + датчики`, qty: bathCount, unit: "с/у", baseMat: 790000, baseWork: 410000 },
+        { id: "doors", title: "Межкомнатные двери с фурнитурой и установкой", note: `${doorCount} полотен`, qty: doorCount, unit: "шт.", baseMat: 118000, baseWork: 34000 }
       ];
-      if (hasFloor2) base.push({ id: "stairs", title: "Отделка межэтажной лестницы (дерево + перила)", note: "1 пролёт + подсветка", qty: 1, unit: "компл.", basePrice: 1350000 });
+      if (hasFloor2) base.push({ id: "stairs", title: "Отделка лестницы (дубовые ступени + ограждение)", note: "1 пролёт + подсветка", qty: 1, unit: "компл.", baseMat: 860000, baseWork: 490000 });
 
       return base.map(b => {
         const ov = state.budgetOverrides[b.id] || {};
         const stepRound = city.cur === "AED" ? 10 : 100;
-        const defaultUnit = Math.max(1, Math.round((b.basePrice * k) / stepRound) * stepRound);
-        const unitPrice = ov.price !== undefined ? ov.price : defaultUnit;
+        const defMat = Math.max(1, Math.round((b.baseMat * kMat) / stepRound) * stepRound);
+        const defWork = Math.max(1, Math.round((b.baseWork * kWork) / stepRound) * stepRound);
+        const matPrice = ov.mat !== undefined ? ov.mat : defMat;
+        const workPrice = ov.work !== undefined ? ov.work : defWork;
         const enabled = ov.enabled !== undefined ? ov.enabled : true;
-        return { ...b, enabled, unitPrice, total: enabled ? b.qty * unitPrice : 0 };
+        const matTotal = enabled ? b.qty * matPrice : 0;
+        const workTotal = enabled ? b.qty * workPrice : 0;
+        return { ...b, enabled, matPrice, workPrice, unitPrice: matPrice + workPrice, matTotal, workTotal, total: matTotal + workTotal };
       });
     }
 
@@ -1665,24 +2126,42 @@
       state.budgetOverrides[id] = { ...(state.budgetOverrides[id] || {}), enabled: !r.enabled };
       save(); renderStep4();
     }
-    function setBudgetPrice(id, val) {
-      state.budgetOverrides[id] = { ...(state.budgetOverrides[id] || {}), price: Math.max(0, parseFloat(val) || 0) };
+    function setBudgetPartPrice(id, part, val) {
+      state.budgetOverrides[id] = { ...(state.budgetOverrides[id] || {}), [part]: Math.max(0, parseFloat(val) || 0) };
       save(); renderBudgetTotals();
     }
     function recalcBudgetFromLocation() { state.budgetOverrides = {}; save(); renderStep4(); }
 
     function renderBudgetTotals() {
       const rows = computeBudgetRows();
-      const total = rows.reduce((s, r) => s + r.total, 0);
+      const matGrand = rows.reduce((s, r) => s + r.matTotal, 0);
+      const workGrand = rows.reduce((s, r) => s + r.workTotal, 0);
+      const total = matGrand + workGrand;
       const area = Math.max(1, state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0));
+      const matPct = total > 0 ? Math.round((matGrand / total) * 100) : 0;
+      const workPct = total > 0 ? 100 - matPct : 0;
+
+      const matEl = document.getElementById("budgetMatTotal");
+      const workEl = document.getElementById("budgetWorkTotal");
+      if (matEl) matEl.textContent = fmtMoney(matGrand);
+      if (workEl) workEl.textContent = fmtMoney(workGrand);
+      const matMeta = document.getElementById("budgetMatMeta");
+      const workMeta = document.getElementById("budgetWorkMeta");
+      if (matMeta) matMeta.textContent = `${matPct}% сметы · ${fmtMoney(matGrand / area)}/м² (запас +${state.reservePct}%)`;
+      if (workMeta) workMeta.textContent = `${workPct}% сметы · ${fmtMoney(workGrand / area)}/м²`;
+
       document.getElementById("budgetGrandTotal").textContent = fmtMoney(total);
       document.getElementById("budgetPerSqmLine").textContent = `${fmtMoney(total / area)} / м² (на ${area.toFixed(1)} м²)`;
       rows.forEach(r => {
-        const val = fmtMoney(r.qty * r.unitPrice);
-        const el = document.getElementById("btot_" + r.id);
-        if (el) el.textContent = val;
-        const mel = document.getElementById("btot_m_" + r.id);
-        if (mel) mel.textContent = val;
+        const mt = fmtMoney(r.qty * r.matPrice);
+        const wt = fmtMoney(r.qty * r.workPrice);
+        const tt = fmtMoney(r.qty * (r.matPrice + r.workPrice));
+        const eM = document.getElementById("bmat_" + r.id); if (eM) eM.textContent = mt;
+        const eW = document.getElementById("bwrk_" + r.id); if (eW) eW.textContent = wt;
+        const eT = document.getElementById("btot_" + r.id); if (eT) eT.textContent = tt;
+        const mM = document.getElementById("bmat_m_" + r.id); if (mM) mM.textContent = mt;
+        const mW = document.getElementById("bwrk_m_" + r.id); if (mW) mW.textContent = wt;
+        const mT = document.getElementById("btot_m_" + r.id); if (mT) mT.textContent = tt;
       });
     }
 
@@ -1714,17 +2193,30 @@
           <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs ${r.enabled ? '' : 'opacity-45'}">
             <label class="flex items-start gap-2 cursor-pointer">
               <input type="checkbox" ${r.enabled?'checked':''} onchange="toggleBudgetRow('${r.id}')" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="font-semibold leading-snug break-words">${r.title}</div>
-                <div class="text-[11px] text-[var(--muted)] mt-0.5">${r.note}</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5">${r.note} · <strong class="font-mono">${r.qty} ${r.unit}</strong></div>
               </div>
             </label>
-            <div class="grid grid-cols-12 gap-2 items-center pt-1.5 border-t border-[var(--border)]">
-              <div class="col-span-3 font-mono text-[11px] text-[var(--muted)]">${r.qty} ${r.unit}</div>
-              <div class="col-span-4 min-w-0">
-                <input type="number" step="500" value="${r.unitPrice}" oninput="setBudgetPrice('${r.id}', this.value)" class="w-full text-right px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]" />
+            <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-[var(--border)]">
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex justify-between">
+                  <span>Мат. / ед.</span>
+                  <span id="bmat_m_${r.id}" class="font-mono">${fmtMoney(r.qty * r.matPrice)}</span>
+                </div>
+                <input type="number" step="500" value="${r.matPrice}" oninput="setBudgetPartPrice('${r.id}', 'mat', this.value)" class="mt-0.5 w-full text-right px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]" />
               </div>
-              <div id="btot_m_${r.id}" class="col-span-5 text-right font-mono font-bold text-xs truncate">${fmtMoney(r.qty * r.unitPrice)}</div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex justify-between">
+                  <span>Раб. / ед.</span>
+                  <span id="bwrk_m_${r.id}" class="font-mono">${fmtMoney(r.qty * r.workPrice)}</span>
+                </div>
+                <input type="number" step="500" value="${r.workPrice}" oninput="setBudgetPartPrice('${r.id}', 'work', this.value)" class="mt-0.5 w-full text-right px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border)]/60 text-xs">
+              <span class="text-[var(--muted)]">Итого по разделу:</span>
+              <span id="btot_m_${r.id}" class="font-mono font-bold">${fmtMoney(r.qty * (r.matPrice + r.workPrice))}</span>
             </div>
           </div>
         `).join("");
@@ -1733,13 +2225,20 @@
       document.getElementById("budgetTbody").innerHTML = rows.map(r => `
         <tr class="${r.enabled ? '' : 'opacity-40'}">
           <td class="py-2 pr-2"><input type="checkbox" ${r.enabled?'checked':''} onchange="toggleBudgetRow('${r.id}')" class="accent-[var(--primary)] w-4 h-4" /></td>
-          <td class="py-2 pr-3 font-medium">${r.title}</td>
-          <td class="py-2 pr-3 text-[var(--muted)]">${r.note}</td>
-          <td class="py-2 pr-3 text-right font-mono whitespace-nowrap">${r.qty} ${r.unit}</td>
-          <td class="py-2 pr-3 text-right font-mono">
-            <input type="number" step="500" value="${r.unitPrice}" oninput="setBudgetPrice('${r.id}', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono text-xs" />
+          <td class="py-2 pr-3">
+            <div class="font-medium">${r.title}</div>
+            <div class="text-[11px] text-[var(--muted)]">${r.note}</div>
           </td>
-          <td id="btot_${r.id}" class="py-2 text-right font-mono font-semibold whitespace-nowrap">${fmtMoney(r.qty * r.unitPrice)}</td>
+          <td class="py-2 pr-2 text-right font-mono whitespace-nowrap">${r.qty} ${r.unit}</td>
+          <td class="py-2 pr-2 text-right font-mono">
+            <input type="number" step="500" value="${r.matPrice}" oninput="setBudgetPartPrice('${r.id}', 'mat', this.value)" class="w-24 text-right px-1.5 py-1 rounded-lg bg-[var(--surface)] border border-blue-500/30 font-mono text-xs" />
+          </td>
+          <td class="py-2 pr-2 text-right font-mono">
+            <input type="number" step="500" value="${r.workPrice}" oninput="setBudgetPartPrice('${r.id}', 'work', this.value)" class="w-24 text-right px-1.5 py-1 rounded-lg bg-[var(--surface)] border border-emerald-500/30 font-mono text-xs" />
+          </td>
+          <td id="bmat_${r.id}" class="py-2 pr-2 text-right font-mono text-blue-600 dark:text-blue-400 whitespace-nowrap">${fmtMoney(r.qty * r.matPrice)}</td>
+          <td id="bwrk_${r.id}" class="py-2 pr-2 text-right font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtMoney(r.qty * r.workPrice)}</td>
+          <td id="btot_${r.id}" class="py-2 text-right font-mono font-bold whitespace-nowrap">${fmtMoney(r.qty * (r.matPrice + r.workPrice))}</td>
         </tr>`).join("");
       renderBudgetTotals();
     }
@@ -1878,23 +2377,96 @@
         });
       }
 
-      // 1. Floor zones (supports polygon L-shapes like Bedroom 2!)
+      const pal = getPalette603010();
+      const curStyle = getStyle();
+      const kidsCols = (state.kidsPaletteEnabled && state.kidsColors) ? state.kidsColors : [pal.sec30, pal.acc10];
+
+      function hexToRgba(hex, alpha) {
+        const h = (hex || "#f5f5f5").replace("#", "");
+        const n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16);
+        return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+      }
+
+      function mixHex(hexA, hexB, t) {
+        const a = parseInt((hexA || "#ffffff").slice(1), 16);
+        const b2 = parseInt((hexB || "#000000").slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b2 >> 16) & 255) * t);
+        const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b2 >> 8) & 255) * t);
+        const bl = Math.round((a & 255) * (1 - t) + (b2 & 255) * t);
+        return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
+      }
+
+      function roleColor(role) {
+        switch (role) {
+          case "rug": return mixHex(pal.base60, pal.acc10, 0.22);
+          case "kids_rug": return mixHex(pal.base60, kidsCols[0], 0.55);
+          case "kids_pillow": return kidsCols[1];
+          case "kids_desk": return mixHex(pal.base60, kidsCols[0], 0.35);
+          case "sofa_base": return mixHex(pal.base60, pal.sec30, 0.42);
+          case "sofa_back": return mixHex(pal.base60, pal.sec30, 0.55);
+          case "pillow": return pal.acc10;
+          case "chair": return mixHex(pal.sec30, pal.acc10, 0.35);
+          case "table_top": return pal.sec30;
+          case "wood_mid": return shadeHex(pal.sec30, -14).startsWith("rgb") ? mixHex(pal.sec30, "#3b2c20", 0.16) : pal.sec30;
+          case "wood_dark": return pal.acc10;
+          case "desk": return mixHex(pal.sec30, pal.base60, 0.25);
+          case "bed_frame": return mixHex(pal.sec30, pal.base60, 0.32);
+          case "mattress": return "#f8fafc";
+          case "bed_pillow": return mixHex("#ffffff", pal.acc10, 0.18);
+          case "kitchen_low": return mixHex(pal.base60, pal.sec30, 0.25);
+          case "kitchen_counter": return curStyle.id === "loft" ? "#475569" : "#f1f5f9";
+          case "kitchen_tall": return mixHex(pal.base60, pal.sec30, 0.45);
+          case "tv_panel": return curStyle.vibe === "slats" || curStyle.vibe === "stone" ? pal.sec30 : mixHex(pal.base60, pal.acc10, 0.28);
+          case "tv_screen": return "#0f172a";
+          case "bath_tub": return "#f8fafc";
+          case "vanity": return mixHex(pal.base60, pal.sec30, 0.30);
+          case "wardrobe": return mixHex(pal.base60, pal.sec30, 0.18);
+          case "stairs": return mixHex(pal.sec30, "#5c4028", 0.18);
+          default: return pal.sec30;
+        }
+      }
+
+      // 1. Floor zones (painted with 30% secondary wood tone + tile tone & architectural plank lines!)
+      const woodFloorDay = mixHex(pal.sec30, pal.base60, 0.28);
+      const tileFloorDay = mixHex(pal.base60, "#cbd5e1", 0.35);
       geo.zones.forEach(z => {
         if (!isFlVis(z.floor)) return;
         const yb = flYBase(z.floor);
-        const fill = z.mat === "tile" ? (isNight ? "#1e2736" : "#d9e1e8") : (isNight ? "#2a231c" : "#e0cbb0");
+        const isKidsZone = z.id === "f2_bed1" && state.kidsPaletteEnabled;
+        let fill = z.mat === "tile" ? (isNight ? "#1e2736" : tileFloorDay) : (isNight ? "#2a231c" : woodFloorDay);
+        if (isKidsZone && !isNight) fill = mixHex(woodFloorDay, kidsCols[0], 0.08);
         const pts = z.poly ? z.poly.map(([px, pz]) => [px, yb, pz]) : [[z.x,yb,z.z],[z.x+z.sx,yb,z.z],[z.x+z.sx,yb,z.z+z.sz],[z.x,yb,z.z+z.sz]];
-        poly(pts, fill, isNight ? "rgba(255,255,255,0.08)" : "rgba(30,41,59,0.22)", 1, 2.5);
-        const lx = z.poly ? z.x + z.sx * 0.58 : z.x + z.sx / 2;
-        const lz = z.poly ? z.z + z.sz * 0.36 : z.z + z.sz / 2;
+        poly(pts, fill, isNight ? "rgba(255,255,255,0.09)" : "rgba(30,41,59,0.22)", 1, 2.5);
+
+        // Subtle plank / tile lines on floor for realistic texture
+        if (!z.poly && z.sx >= 1.5) {
+          const step = z.mat === "tile" ? 0.65 : 0.55;
+          for (let px = z.x + step; px < z.x + z.sx - 0.15; px += step) {
+            const a = proj(px, yb + 0.005, z.z, b, W, H);
+            const e = proj(px, yb + 0.005, z.z + z.sz, b, W, H);
+            if (a && e) {
+              drawList.push({
+                depth: (a.depth + e.depth) / 2 + 2.45,
+                draw() {
+                  ctx.strokeStyle = isNight ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.07)";
+                  ctx.lineWidth = 0.7;
+                  ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(e.sx, e.sy); ctx.stroke();
+                }
+              });
+            }
+          }
+        }
+
+        const lx = z.id === "f2_bed2" ? 4.95 : (z.poly ? z.x + z.sx * 0.52 : z.x + z.sx / 2);
+        const lz = z.id === "f2_bed2" ? 1.85 : (z.poly ? z.z + z.sz * 0.36 : z.z + z.sz / 2);
         const cp = proj(lx, yb + 0.02, lz, b, W, H);
         if (cp) {
           drawList.push({
             depth: cp.depth + 2.3,
             draw() {
-              ctx.font = "600 11px system-ui, sans-serif";
+              ctx.font = "600 10.5px system-ui, sans-serif";
               ctx.textAlign = "center";
-              ctx.fillStyle = isNight ? "rgba(226,232,240,0.48)" : "rgba(30,41,59,0.58)";
+              ctx.fillStyle = isNight ? "rgba(226,232,240,0.45)" : "rgba(30,41,59,0.52)";
               ctx.fillText(z.name.split(" (")[0], cp.sx, cp.sy);
             }
           });
@@ -1927,25 +2499,51 @@
         });
       }
 
-      // 3. Furniture
+      // 3. Multi-Part Realistic Furniture (tinted dynamically from Style + 60/30/10 + Kids Palette!)
       if (state.showFurn) {
         geo.furniture.forEach(f => {
           if (!isFlVis(f.floor)) return;
           const yb = flYBase(f.floor);
           const x0=f.x, x1=f.x+f.w, y0=yb+f.y, y1=yb+f.y+f.h, z0=f.z, z1=f.z+f.d;
-          const top = isNight ? "rgba(30,36,48,0.68)" : f.color;
-          const s1 = isNight ? "rgba(20,25,36,0.74)" : shadeHex(f.color, -18);
-          const s2 = isNight ? "rgba(15,20,30,0.78)" : shadeHex(f.color, -30);
-          const st = isNight ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.25)";
-          poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], top, st, 0.9, 0.30);
-          poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s1, st, 0.8, 0.32);
-          poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], s1, st, 0.8, 0.32);
-          poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s2, st, 0.8, 0.32);
-          poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]], s2, st, 0.8, 0.32);
+
+          if (f.role === "shower_glass") {
+            const gf = isNight ? "rgba(125,211,252,0.18)" : "rgba(186,230,253,0.42)";
+            poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], gf, "#0284c7", 1.1, 0.25);
+            return;
+          }
+          if (f.role === "rug" || f.role === "kids_rug") {
+            const rc = roleColor(f.role);
+            poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], isNight ? hexToRgba(rc, 0.42) : rc, isNight ? "rgba(255,255,255,0.12)" : hexToRgba(pal.acc10, 0.35), 1, 2.32);
+            return;
+          }
+
+          const baseHex = f.color || roleColor(f.role);
+          const top = isNight ? hexToRgba(baseHex, 0.42) : baseHex;
+          const s1 = isNight ? hexToRgba(baseHex, 0.32) : shadeHex(baseHex, -18);
+          const s2 = isNight ? hexToRgba(baseHex, 0.26) : shadeHex(baseHex, -30);
+          const st = isNight ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.22)";
+          poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], top, st, 0.85, 0.30);
+          poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s1, st, 0.75, 0.32);
+          poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], s1, st, 0.75, 0.32);
+          poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s2, st, 0.75, 0.32);
+          poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]], s2, st, 0.75, 0.32);
+
+          // Decorative wooden vertical slats on TV panel for Japandi / Mid-Century!
+          if (f.role === "tv_panel" && curStyle.vibe === "slats" && !isNight) {
+            for (let sx = x0 + 0.14; sx < x1 - 0.1; sx += 0.18) {
+              const pa = proj(sx, y0, z0 - 0.01, b, W, H), pe = proj(sx, y1, z0 - 0.01, b, W, H);
+              if (pa && pe) drawList.push({
+                depth: (pa.depth + pe.depth) / 2 + 0.27,
+                draw() { ctx.strokeStyle = hexToRgba(pal.acc10, 0.35); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pe.sx, pe.sy); ctx.stroke(); }
+              });
+            }
+          }
         });
       }
 
-      // 4. Walls
+      // 4. Walls (painted with 60% Base color + realistic windows, wooden doors & open portals!)
+      const wallDayBase = hexToRgba(pal.base60, 0.90);
+      const wallDayCut = hexToRgba(mixHex(pal.base60, pal.acc10, 0.35), 0.72);
       geo.walls.forEach(w => {
         if (!isFlVis(w.floor)) return;
         const yb = flYBase(w.floor);
@@ -1954,18 +2552,29 @@
         let wh = w.h, cut = false;
         if (state.wallMode === "cutaway" && w.outer && dot > 0.2) { wh = 0.42; cut = true; }
         const xray = state.wallMode === "xray";
+        // Kids Room subtle tinted accent wall on outer top wall if enabled
+        const isKidsAccentWall = w.floor === 2 && state.kidsPaletteEnabled && w.x1 === 0 && w.z1 === 0 && w.x2 === 6.50 && !cut && !xray;
         const fill = xray ? (isNight ? "rgba(148,163,184,0.12)" : "rgba(100,116,139,0.13)")
-          : cut ? (isNight ? "rgba(71,85,105,0.55)" : "rgba(148,163,184,0.62)")
-          : (isNight ? "rgba(55,69,90,0.74)" : "rgba(248,250,252,0.86)");
-        const stroke = xray ? "rgba(100,116,139,0.45)" : (isNight ? "rgba(148,163,184,0.42)" : "rgba(71,85,105,0.48)");
+          : cut ? (isNight ? "rgba(71,85,105,0.55)" : wallDayCut)
+          : (isNight ? "rgba(48,60,80,0.78)" : wallDayBase);
+        const stroke = xray ? "rgba(100,116,184,0.45)" : (isNight ? "rgba(148,163,184,0.42)" : "rgba(51,65,85,0.45)");
         poly([[w.x1,yb,w.z1],[w.x2,yb,w.z2],[w.x2,yb+wh,w.z2],[w.x1,yb+wh,w.z1]], fill, stroke, 1.2, 0.15);
+
+        // Neoclassic decorative wall molding frame hint on main living wall
+        if (!cut && !xray && curStyle.vibe === "molding" && w.floor === 1 && w.x1 === 6.50 && w.x2 === 6.50) {
+          poly([[6.48, yb + 0.55, 0.75], [6.48, yb + 0.55, 4.10], [6.48, yb + 2.35, 4.10], [6.48, yb + 2.35, 0.75]], null, hexToRgba(pal.sec30, 0.75), 1.3, 0.12);
+        }
+        if (isKidsAccentWall && !isNight) {
+          poly([[0.05, yb + 0.05, 0.03], [3.34, yb + 0.05, 0.03], [3.34, yb + wh - 0.05, 0.03], [0.05, yb + wh - 0.05, 0.03]], hexToRgba(kidsCols[0], 0.18), null, 0, 0.13);
+        }
+
         if (!cut && w.openings) {
           w.openings.forEach(op => {
             const ox1 = w.x1 + (w.x2-w.x1)*op.t0, oz1 = w.z1 + (w.z2-w.z1)*op.t0;
             const ox2 = w.x1 + (w.x2-w.x1)*op.t1, oz2 = w.z1 + (w.z2-w.z1)*op.t1;
-            poly([[ox1,yb+op.y0,oz1],[ox2,yb+op.y0,oz2],[ox2,yb+op.y1,oz2],[ox1,yb+op.y1,oz1]],
-              op.kind==="window" ? "rgba(125,211,252,0.42)" : "rgba(164,122,82,0.34)",
-              op.kind==="window" ? "#38bdf8" : "#92400e", 1.3, 0.10);
+            const opFill = op.kind === "window" ? "rgba(125,211,252,0.44)" : (op.kind === "portal" ? "rgba(15,23,42,0.08)" : hexToRgba(pal.sec30, 0.65));
+            const opStroke = op.kind === "window" ? "#0284c7" : (op.kind === "portal" ? "rgba(100,116,139,0.5)" : pal.acc10);
+            poly([[ox1,yb+op.y0,oz1],[ox2,yb+op.y0,oz2],[ox2,yb+op.y1,oz2],[ox1,yb+op.y1,oz1]], opFill, opStroke, 1.3, 0.10);
           });
         }
       });
@@ -2300,6 +2909,28 @@
     }
 
     function renderStep5() {
+      const syncBadge = document.getElementById("elecDesignSyncBadge");
+      if (syncBadge) {
+        const st = getStyle();
+        const pal = getPalette603010();
+        const concept = DESIGNER_CONCEPTS.find(c => c.id === state.designerConcept);
+        const kidsHtml = state.kidsPaletteEnabled
+          ? `<span class="inline-flex items-center gap-1 pl-2 border-l border-[var(--border)]"><span>Детская (+${state.kidsColors.length} акц., всего ${3 + state.kidsColors.length} цв.):</span>${state.kidsColors.slice(0,5).map(c => `<span class="w-3 h-3 rounded-full border border-black/20" style="background:${c}"></span>`).join("")}</span>`
+          : "";
+        syncBadge.innerHTML = `
+          <span class="font-semibold text-[var(--primary)]">Синхронизация:</span>
+          <span>${st.name}</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-3 h-3 rounded-full border border-black/20" title="60% база" style="background:${pal.base60}"></span>
+            <span class="w-3 h-3 rounded-full border border-black/20" title="30% вторичный" style="background:${pal.sec30}"></span>
+            <span class="w-3 h-3 rounded-full border border-black/20" title="10% акцент" style="background:${pal.acc10}"></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">60/30/10</span>
+          </span>
+          ${concept ? `<span class="pl-2 border-l border-[var(--border)] text-[var(--muted)]">Планировка: <strong class="text-[var(--fg)]">${concept.name}</strong></span>` : ""}
+          ${kidsHtml}
+        `;
+      }
+
       document.querySelectorAll(".f3d-btn").forEach(b => {
         b.className = b.dataset.f === state.floorView
           ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
@@ -2320,7 +2951,6 @@
       const p = state.points.find(x => x.id === state.selectedPointId) || state.points[0];
       if (p) {
         const isL = p.kind === "light";
-        const kc = isL ? kelvinColor(p.kelvin) : null;
         document.getElementById("ePanelInspect").innerHTML = `
           <div class="space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
@@ -2354,7 +2984,7 @@
                   ${Object.entries(FIXTURE_TYPES).map(([k, v]) => `<option value="${k}" ${p.lightType===k?'selected':''}>${v}</option>`).join("")}
                 </select>
                 <div class="flex items-center gap-1">
-                  ${[2700, 3000, 3500, 4000].map(k => `<button onclick="updateFixtureKelvin('${p.id}', ${k})" class="flex-1 py-1 rounded font-mono text-[11px] border ${p.kelvin===k?'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-bold':'bg-[var(--card)] border-[var(--border)]'}">${k}K</button>`).join("")}
+                  ${[2700, 3000, 3500, 4000].map(k => `<button onclick="updateFixtureKelvin('${p.id}', ${k})" class="flex-1 py-1 rounded font-mono text-[11px] border ${p.kelvin===k?'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-bold':'bg-[var(--card)] border border-[var(--border)]'}">${k}K</button>`).join("")}
                 </div>
               </div>` : ''}
           </div>`;
@@ -2383,22 +3013,53 @@
     // ==================== STEP 6: 10-SHEET A3 WORKING DESIGN PROJECT (RP) ====================
     function renderStep6() { if (typeof renderRpAlbum === "function") renderRpAlbum(); }
     function printAllSheets() {
-      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") setRpSheetFilter("all");
-      setTimeout(() => { window.print(); }, 120);
+      if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") {
+        setRpSheetFilter("all");
+      } else if (typeof renderRpAlbum === "function") {
+        renderRpAlbum();
+      }
+      // Wait for SVGs & reference images to finish layout and paint before opening Print Preview
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        setTimeout(() => { window.print(); }, 180);
+      }));
     }
     function exportAllCsv() {
       const city = getCity();
-      const lines = ["Раздел;Этаж/Помещение;Позиция;Объем/Высота;Цена;Сумма/Спецификация"];
-      state.rooms.forEach(r => lines.push(`Экспликация;${r.floor} эт.;"${r.name}";${r.area} м² (${r.w}x${r.d});;Стены нетто ~${computeRoomWallNet(r)} м²`));
-      state.points.forEach(p => lines.push(`${p.kind==='light'?'Свет':'Электрика'};${p.floor} эт. ${p.room};"${p.label}";H=${p.hMm} мм;;"${p.spec}"`));
-      computeBudgetRows().filter(r => r.enabled).forEach(r => lines.push(`Смета (${city.fullName});;"${r.title}";${r.qty} ${r.unit};${r.unitPrice};${r.total} ${city.cur}`));
+      const lines = ["Раздел;Этаж/Помещение;Позиция;Объем/Высота;Материалы;Работы;Итого/Спецификация"];
+      state.rooms.forEach(r => lines.push(`Экспликация;${r.floor} эт.;"${r.name}";${r.area} м² (${r.w}x${r.d});;;Стены нетто ~${computeRoomWallNet(r)} м²`));
+      state.points.forEach(p => lines.push(`${p.kind==='light'?'Свет':'Электрика'};${p.floor} эт. ${p.room};"${p.label}";H=${p.hMm} мм;;;"${p.spec}"`));
+      const rows = computeBudgetRows().filter(r => r.enabled);
+      rows.forEach(r => lines.push(`Смета (${city.fullName});;"${r.title}";${r.qty} ${r.unit};${r.matTotal} ${city.cur};${r.workTotal} ${city.cur};${r.total} ${city.cur}`));
+      const matSum = rows.reduce((s, r) => s + r.matTotal, 0);
+      const workSum = rows.reduce((s, r) => s + r.workTotal, 0);
+      lines.push(`ИТОГО СМЕТА (${city.fullName});;"Материалы + Работы";;${matSum} ${city.cur};${workSum} ${city.cur};${matSum + workSum} ${city.cur}`);
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "design_project_RP_spec.csv"; a.click();
     }
     function exportStandaloneHtml() {
       if (typeof activeRpSheetFilter !== "undefined" && activeRpSheetFilter !== "all" && typeof setRpSheetFilter === "function") setRpSheetFilter("all");
       const albumHtml = document.getElementById("projectAlbum").innerHTML;
-      const doc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${state.title} — Рабочий дизайн-проект (РП, А3)</title><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A3 landscape;margin:8mm;}body{font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#111827;padding:20px;max-width:1320px;margin:0 auto;} .print-break{page-break-before:always;break-before:page;} @media print{body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body class="space-y-6">${albumHtml}</body></html>`;
+      const baseTag = (typeof location !== "undefined" && location.origin && location.origin !== "null") ? `<base href="${location.origin}/">` : "";
+      const printCss = `
+        @page { size: A3 landscape; margin: 7mm; }
+        body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; color: #111827; padding: 20px; max-width: 1320px; margin: 0 auto; }
+        .print-col { display: table-cell; }
+        @media print {
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+          .no-print, .print-hide { display: none !important; }
+          .print-col { display: table-cell !important; }
+          html, body { background: #fff !important; color: #111827 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
+          .rp-sheet { display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 5mm !important; min-height: 0 !important; height: auto !important; overflow: visible !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: page !important; page-break-after: always !important; }
+          .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
+          .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm !important; align-items: start !important; }
+          .rp-print-split { display: grid !important; grid-template-columns: 58% 40% !important; gap: 2% !important; align-items: start !important; }
+          .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
+          .rp-svg-box svg { width: 100% !important; max-height: 175mm !important; height: auto !important; display: block !important; }
+          .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
+          .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+          img { display: block !important; max-width: 100% !important; }
+        }`;
+      const doc = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">${baseTag}<title>${state.title} — Рабочий дизайн-проект (РП, А3)</title><script src="https://cdn.tailwindcss.com"><\/script><style>${printCss}</style></head><body class="space-y-6">${albumHtml}</body></html>`;
       const blob = new Blob([doc], { type: "text/html;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rabochiy_proekt_RP_A3.html"; a.click();
     }
@@ -2421,7 +3082,7 @@
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/cad-sheets.js"></script>
+  <script src="/cad-sheets.js?v=3"></script>
   <script>
     renderAll();
     loop();
