@@ -105,6 +105,23 @@ function svgArchDoor(ox1, oy1, ox2, oy2, swing, hinge) {
   `;
 }
 
+// Architectural sliding pocket door (zero swing intrusion into room or wardrobe!)
+function svgArchSlidingDoor(ox1, oy1, ox2, oy2) {
+  const dx = ox2 - ox1, dy = oy2 - oy1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const px = (x, y, s) => `${(x + nx * s).toFixed(1)},${(y + ny * s).toFixed(1)}`;
+  const midX = ox1 + dx * 0.45, midY = oy1 + dy * 0.45;
+  return `
+    <g>
+      <line x1="${ox1.toFixed(1)}" y1="${oy1.toFixed(1)}" x2="${ox2.toFixed(1)}" y2="${oy2.toFixed(1)}" stroke="#ffffff" stroke-width="5.6" />
+      <line x1="${ox1.toFixed(1)}" y1="${oy1.toFixed(1)}" x2="${ox2.toFixed(1)}" y2="${oy2.toFixed(1)}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 2" />
+      <polyline points="${px(ox1, oy1, 2.2)} ${px(midX, midY, 2.2)}" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" />
+      <line x1="${(ox1 + dx * 0.55).toFixed(1)}" y1="${(oy1 + dy * 0.55).toFixed(1)}" x2="${(ox1 + dx * 0.85).toFixed(1)}" y2="${(oy1 + dy * 0.85).toFixed(1)}" stroke="#0284c7" stroke-width="1.1" />
+    </g>
+  `;
+}
+
 // Open portal without a door (e.g. 1.30m living portal, 1.06m 2F alcove portal)
 function svgArchPortal(ox1, oy1, ox2, oy2) {
   return `
@@ -226,6 +243,8 @@ function drawCadPlanSvg(floor, mode) {
           out += svgArchWindow(ox1, oy1, ox2, oy2, w.outer);
         } else if (op.kind === "portal") {
           out += svgArchPortal(ox1, oy1, ox2, oy2);
+        } else if (op.kind === "sliding") {
+          out += svgArchSlidingDoor(ox1, oy1, ox2, oy2);
         } else {
           out += svgArchDoor(ox1, oy1, ox2, oy2, op.swing, op.hinge);
         }
@@ -236,11 +255,15 @@ function drawCadPlanSvg(floor, mode) {
   // 5. Room labels, BTI numbers & areas
   zones.forEach((z, zi) => {
     const { cx, cy } = zoneLabelAnchor(z);
-    const isTiny = z.id === "f2_alcove" || z.sx < 1.5;
+    const isTiny = z.id === "f2_alcove" || z.sx < 1.8;
     const short = z.name
       .replace(" (тамбур спален)", "")
       .replace(" (объед.)", "")
+      .replace(" (4+5)", "")
+      .replace(" / топочная", "")
       .replace(" / холл 1 эт.", "")
+      .replace(" (Детская / левая)", " (Детская)")
+      .replace(" этажа", " эт.")
       .replace(" (левая)", "")
       .replace(" (правая)", "");
 
@@ -726,7 +749,7 @@ function renderRpAlbum() {
           </div>` : ''}
         </div>
         <div class="border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-1.5 rounded text-[9.5px] text-[#334155] break-words">
-          <strong>✓ Аудит открывания дверей (9/9):</strong> Входная дверь — наружу (пожарный СНиП); С/У 1 эт., Ванная 2 эт. и Котельная — наружу в холлы (СНиП безопасности + 0 коллизий с душем/раковиной); двери спален в тамбуре 2 эт. — внутрь без удара о кровати; дверь гардеробной — ниже столика/ТВ-комода; 100% выключателей со стороны ручки.
+          <strong>✓ Аудит открывания дверей (9/9):</strong> Входная — наружу; С/У 1 и Ванная 2 — наружу (сразу видна раковина, 75 см от порталов); Спальня 2 — петли слева вдоль стены (36 см до ТВ, 84 см до кровати); Детская — шкаф-купе в 42 см и ТВ в 63 см; Гардеробная 2 эт. — раздвижная дверь-пенал (0 мёртвой зоны); 100% выключателей у ручки.
         </div>
         ${chosenLayouts.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5 text-[9.5px] min-w-0">
