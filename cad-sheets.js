@@ -473,41 +473,41 @@ function wrapRpSheet(meta, bodyHtml, isFirst) {
   const today = new Date().toLocaleDateString("ru-RU");
   const totalArea = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0).toFixed(1);
   return `
-    <div class="rp-sheet bg-white text-[#111827] border-2 border-[#111827] rounded-lg p-3 sm:p-5 flex flex-col justify-between gap-4 shadow-sm ${isFirst ? '' : 'print-break'}" data-sheet="${meta.num}">
+    <div class="rp-sheet min-w-0 overflow-hidden bg-white text-[#111827] border-2 border-[#111827] rounded-lg p-2.5 sm:p-5 flex flex-col justify-between gap-4 shadow-sm ${isFirst ? '' : 'print-break'}" data-sheet="${meta.num}">
       <!-- Sheet Title Banner -->
-      <div class="border-b-2 border-[#111827] pb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xs sm:text-base font-extrabold tracking-wide uppercase text-[#111827]">${meta.title}</h2>
-        <span class="text-[11px] font-mono font-bold px-2 py-0.5 border border-[#111827] bg-[#f8fafc]">${meta.code} · Формат А3</span>
+      <div class="border-b-2 border-[#111827] pb-2 flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <h2 class="text-xs sm:text-base font-extrabold tracking-wide uppercase text-[#111827] break-words min-w-0">${meta.title}</h2>
+        <span class="shrink-0 text-[11px] font-mono font-bold px-2 py-0.5 border border-[#111827] bg-[#f8fafc]">${meta.code} · Формат А3</span>
       </div>
 
       <!-- Main CAD Sheet Content -->
-      <div class="flex-1 space-y-4">
+      <div class="flex-1 space-y-4 min-w-0">
         ${bodyHtml}
       </div>
 
       <!-- Official GOST-style Title Block (Штамп РП) -->
-      <div class="border-2 border-[#111827] grid grid-cols-12 text-[11px] leading-tight">
-        <div class="col-span-12 sm:col-span-4 border-b sm:border-b-0 sm:border-r border-[#111827] p-2">
+      <div class="border-2 border-[#111827] grid grid-cols-12 text-[11px] leading-tight min-w-0">
+        <div class="col-span-12 sm:col-span-4 border-b sm:border-b-0 sm:border-r border-[#111827] p-2 min-w-0 break-words">
           <div class="text-[9px] uppercase text-[#64748b]">Объект / Локация</div>
-          <div class="font-bold">${state.title} · ${city.fullName}</div>
+          <div class="font-bold break-words">${state.title} · ${city.fullName}</div>
           <div class="text-[10px] text-[#475569]">Общая площадь: ${totalArea} м² · h = ${state.h1.toFixed(2)} / ${state.h2.toFixed(2)} м</div>
         </div>
-        <div class="col-span-8 sm:col-span-5 border-r border-[#111827] p-2 flex flex-col justify-center">
+        <div class="col-span-7 sm:col-span-5 border-r border-[#111827] p-2 flex flex-col justify-center min-w-0 break-words">
           <div class="text-[9px] uppercase text-[#64748b]">Наименование чертежа</div>
-          <div class="font-bold text-[11px]">${meta.title}</div>
+          <div class="font-bold text-[10.5px] sm:text-[11px] break-words">${meta.title}</div>
         </div>
-        <div class="col-span-4 sm:col-span-3 grid grid-cols-3 text-center">
-          <div class="border-r border-[#111827] p-1.5 flex flex-col justify-center">
-            <div class="text-[9px] text-[#64748b]">Стадия</div>
-            <div class="font-extrabold text-xs">РП</div>
+        <div class="col-span-5 sm:col-span-3 grid grid-cols-3 text-center min-w-0">
+          <div class="border-r border-[#111827] p-1 sm:p-1.5 flex flex-col justify-center min-w-0">
+            <div class="text-[8.5px] sm:text-[9px] text-[#64748b]">Стадия</div>
+            <div class="font-extrabold text-[11px] sm:text-xs">РП</div>
           </div>
-          <div class="border-r border-[#111827] p-1.5 flex flex-col justify-center">
-            <div class="text-[9px] text-[#64748b]">Лист</div>
-            <div class="font-extrabold text-xs font-mono">${meta.num}</div>
+          <div class="border-r border-[#111827] p-1 sm:p-1.5 flex flex-col justify-center min-w-0">
+            <div class="text-[8.5px] sm:text-[9px] text-[#64748b]">Лист</div>
+            <div class="font-extrabold text-[11px] sm:text-xs font-mono">${meta.num}</div>
           </div>
-          <div class="p-1.5 flex flex-col justify-center">
-            <div class="text-[9px] text-[#64748b]">Дата</div>
-            <div class="font-mono text-[10px] font-bold">${today}</div>
+          <div class="p-1 sm:p-1.5 flex flex-col justify-center min-w-0">
+            <div class="text-[8.5px] sm:text-[9px] text-[#64748b]">Дата</div>
+            <div class="font-mono text-[9px] sm:text-[10px] font-bold break-all">${today}</div>
           </div>
         </div>
       </div>
@@ -552,81 +552,90 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[0],
     html: `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 space-y-3">
-          <div class="border border-[#cbd5e1] p-3 rounded">
-            <div class="text-xs font-bold uppercase mb-1.5">Концепция и палитра (${style.name} · ${tier.name})</div>
-            <div class="grid grid-cols-5 gap-1.5 mb-2">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
+        <div class="lg:col-span-5 min-w-0 space-y-3">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded min-w-0">
+            <div class="text-xs font-bold uppercase mb-1.5 break-words">Концепция и палитра (${style.name} · ${tier.name})</div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 mb-2">
               ${activePalette.map((c, idx) => `
-                <div class="border border-[#cbd5e1] rounded p-1 text-center">
+                <div class="border border-[#cbd5e1] rounded p-1.5 text-center min-w-0">
                   <div class="w-full h-4 rounded-sm border border-black/10" style="background:${c}"></div>
-                  <div class="text-[8.5px] font-semibold text-[#334155] mt-0.5 truncate">${(typeof COLOR_ROLES !== 'undefined' && COLOR_ROLES[idx]) ? COLOR_ROLES[idx].label : ''}</div>
-                  <div class="text-[8px] font-mono text-[#64748b]">${c}</div>
+                  <div class="text-[10px] sm:text-[8.5px] font-semibold text-[#334155] mt-0.5 leading-tight break-words">${(typeof COLOR_ROLES !== 'undefined' && COLOR_ROLES[idx]) ? COLOR_ROLES[idx].label : ''}</div>
+                  <div class="text-[9px] sm:text-[8px] font-mono text-[#64748b]">${c}</div>
                 </div>
               `).join("")}
             </div>
-            <ul class="text-[11px] space-y-1 text-[#334155]">
+            <ul class="text-[11px] space-y-1 text-[#334155] break-words">
               <li><strong>Пол жилых зон:</strong> ${style.materials.floor}</li>
               <li><strong>Стены:</strong> ${style.materials.walls}</li>
               <li><strong>Санузлы:</strong> ${style.materials.bath}</li>
               <li><strong>Кухня и акценты:</strong> ${style.materials.counter}; ${style.materials.accent}</li>
             </ul>
-            ${state.styleNotes ? `<div class="mt-2 pt-2 border-t border-[#e2e8f0] text-[11px]"><strong>Пожелания заказчика:</strong> ${state.styleNotes}</div>` : ''}
+            ${state.styleNotes ? `<div class="mt-2 pt-2 border-t border-[#e2e8f0] text-[11px] break-words"><strong>Пожелания заказчика:</strong> ${state.styleNotes}</div>` : ''}
           </div>
 
-          <div class="border border-[#cbd5e1] p-3 rounded">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded min-w-0">
             <div class="text-xs font-bold uppercase mb-1.5">Ведомость чертежей основного комплекта РП</div>
             <div class="grid grid-cols-1 gap-0.5 text-[11px]">
-              ${RP_SHEETS_META.map(m => `<div class="flex justify-between border-b border-[#f1f5f9] py-0.5"><span class="font-mono font-bold mr-2">${m.code}</span><span class="flex-1">${m.short}</span></div>`).join("")}
+              ${RP_SHEETS_META.map(m => `<div class="flex justify-between gap-2 border-b border-[#f1f5f9] py-0.5"><span class="font-mono font-bold shrink-0">${m.code}</span><span class="flex-1 min-w-0 break-words">${m.short}</span></div>`).join("")}
             </div>
           </div>
 
           ${state.refs.length ? `
-            <div class="border border-[#cbd5e1] p-2.5 rounded">
+            <div class="border border-[#cbd5e1] p-2.5 rounded min-w-0">
               <div class="text-xs font-bold uppercase mb-1.5">Референсы заказчика (${state.refs.length} фото)</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${state.refs.slice(0, 6).map(r => `<figure class="border border-[#e2e8f0]"><img src="${r.dataUrl}" class="w-full h-20 object-cover" /><figcaption class="text-[9px] text-center p-0.5 truncate">${r.caption}</figcaption></figure>`).join("")}
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                ${state.refs.slice(0, 6).map(r => `<figure class="border border-[#e2e8f0] min-w-0"><img src="${r.dataUrl}" class="w-full h-20 object-cover" /><figcaption class="text-[9px] text-center p-0.5 truncate">${r.caption}</figcaption></figure>`).join("")}
               </div>
             </div>` : ''}
         </div>
 
-        <div class="lg:col-span-7 space-y-3">
-          <div class="border border-[#cbd5e1] p-3 rounded">
-            <div class="flex justify-between items-center mb-2">
+        <div class="lg:col-span-7 min-w-0 space-y-3">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded min-w-0">
+            <div class="flex flex-wrap justify-between items-center gap-1 mb-2">
               <div class="text-xs font-bold uppercase">Экспликация помещений (по техпаспорту)</div>
-              <div class="text-xs font-mono font-bold">Итого: ${totalArea.toFixed(1)} м²</div>
+              <div class="text-xs font-mono font-bold shrink-0">Итого: ${totalArea.toFixed(1)} м²</div>
             </div>
-            <table class="w-full text-[11px] text-left border-collapse">
-              <thead>
-                <tr class="border-b-2 border-[#111827] bg-[#f8fafc]">
-                  <th class="py-1.5 px-1.5">Эт.</th><th class="py-1.5 px-1.5">Помещение</th><th class="py-1.5 px-1.5">Назначение</th>
-                  <th class="py-1.5 px-1.5 text-right">Ш × Д (м)</th><th class="py-1.5 px-1.5 text-right">Пол (м²)</th><th class="py-1.5 px-1.5 text-right">Стены (~м²)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[#e2e8f0]">
-                ${state.rooms.map(r => `
-                  <tr>
-                    <td class="py-1 px-1.5 font-mono">${r.floor}</td>
-                    <td class="py-1 px-1.5 font-semibold">${r.name}</td>
-                    <td class="py-1 px-1.5 text-[#475569]">${ROOM_TYPES[r.type] || r.type}</td>
-                    <td class="py-1 px-1.5 text-right font-mono">${r.w} × ${r.d}</td>
-                    <td class="py-1 px-1.5 text-right font-mono font-bold">${r.area}</td>
-                    <td class="py-1 px-1.5 text-right font-mono">${computeRoomWallNet(r)}</td>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] text-left border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-[#111827] bg-[#f8fafc]">
+                    <th class="py-1.5 px-1">Эт.</th>
+                    <th class="py-1.5 px-1">Помещение</th>
+                    <th class="py-1.5 px-1 hidden sm:table-cell print-col">Назначение</th>
+                    <th class="py-1.5 px-1 text-right hidden sm:table-cell print-col">Ш × Д (м)</th>
+                    <th class="py-1.5 px-1 text-right whitespace-nowrap">Пол</th>
+                    <th class="py-1.5 px-1 text-right whitespace-nowrap">Стены</th>
                   </tr>
-                `).join("")}
-              </tbody>
-            </table>
+                </thead>
+                <tbody class="divide-y divide-[#e2e8f0]">
+                  ${state.rooms.map(r => `
+                    <tr>
+                      <td class="py-1 px-1 font-mono align-top">${r.floor}</td>
+                      <td class="py-1 px-1 align-top break-words">
+                        <div class="font-semibold">${r.name}</div>
+                        <div class="sm:hidden print-hide text-[9.5px] text-[#64748b]">${ROOM_TYPES[r.type] || r.type} · ${r.w}×${r.d} м</div>
+                      </td>
+                      <td class="py-1 px-1 text-[#475569] hidden sm:table-cell print-col">${ROOM_TYPES[r.type] || r.type}</td>
+                      <td class="py-1 px-1 text-right font-mono whitespace-nowrap hidden sm:table-cell print-col">${r.w} × ${r.d}</td>
+                      <td class="py-1 px-1 text-right font-mono font-bold whitespace-nowrap align-top">${r.area}</td>
+                      <td class="py-1 px-1 text-right font-mono whitespace-nowrap align-top">${computeRoomWallNet(r)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           ${chosenEquipment.length ? `
-          <div class="border border-[#cbd5e1] p-2.5 rounded">
+          <div class="border border-[#cbd5e1] p-2.5 rounded min-w-0">
             <div class="text-[11px] font-bold uppercase mb-1.5">Согласованная техника и сантехника (${chosenEquipment.length} поз.)</div>
             <div class="flex flex-wrap gap-1">
-              ${chosenEquipment.map(e => `<span class="px-1.5 py-0.5 text-[10px] border border-[#cbd5e1] rounded bg-[#f8fafc]">✓ ${e.name}</span>`).join("")}
+              ${chosenEquipment.map(e => `<span class="px-1.5 py-0.5 text-[10px] border border-[#cbd5e1] rounded bg-[#f8fafc] break-words">✓ ${e.name}</span>`).join("")}
             </div>
           </div>` : ''}
 
-          <div class="border border-[#cbd5e1] p-3 rounded text-[11px] text-[#334155] space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded text-[11px] text-[#334155] space-y-1 break-words">
             <div class="font-bold uppercase text-[#111827]">Общие примечания (обязательно для прораба)</div>
             <p>1. За условную отметку 0.000 принят уровень чистового пола каждого этажа. Все высоты (H) указаны от чистового пола.</p>
             <p>2. Перед заказом встроенной мебели (кухня, шкафы, двери) выполнить контрольный лазерный обмер оштукатуренных стен.</p>
@@ -642,22 +651,22 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[1],
     html: `
-      <div class="space-y-3">
-        <div class="grid grid-cols-1 ${hasFloor2 ? 'md:grid-cols-2' : ''} gap-4 items-start">
-          <div class="border border-[#cbd5e1] p-2 rounded">
+      <div class="space-y-3 min-w-0">
+        <div class="grid grid-cols-1 ${hasFloor2 ? 'md:grid-cols-2' : ''} gap-4 items-start min-w-0">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ · h = ${state.h1.toFixed(2)} м (размеры в мм)</div>
             ${drawCadPlanSvg(1, "furniture")}
           </div>
           ${hasFloor2 ? `
-          <div class="border border-[#cbd5e1] p-2 rounded">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ · h = ${state.h2.toFixed(2)} м (размеры в мм)</div>
             ${drawCadPlanSvg(2, "furniture")}
           </div>` : ''}
         </div>
         ${chosenLayouts.length ? `
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-[10.5px] sm:text-[10px] min-w-0">
             ${chosenLayouts.map(l => `
-              <div class="border border-[#cbd5e1] p-2 rounded bg-[#f8fafc]">
+              <div class="border border-[#cbd5e1] p-2 rounded bg-[#f8fafc] min-w-0 break-words">
                 <div class="font-bold text-[#111827]">${l.title}</div>
                 <div class="text-[#0f766e] font-semibold mt-0.5">${l.name}</div>
               </div>
@@ -673,35 +682,35 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[2],
     html: `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
-          <div class="border border-[#cbd5e1] p-2 rounded">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+        <div class="lg:col-span-8 min-w-0 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ — Покрытия и тёплый пол</div>
             ${drawCadPlanSvg(1, "floors")}
           </div>
           ${hasFloor2 ? `
-          <div class="border border-[#cbd5e1] p-2 rounded">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ — Покрытия и тёплый пол</div>
             ${drawCadPlanSvg(2, "floors")}
           </div>` : ''}
         </div>
-        <div class="lg:col-span-4 space-y-3 text-[11px]">
-          <div class="border border-[#cbd5e1] p-3 rounded space-y-2">
+        <div class="lg:col-span-4 min-w-0 space-y-3 text-[11px]">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded space-y-2 min-w-0">
             <div class="font-bold uppercase">Ведомость напольных покрытий (запас +${state.reservePct}%)</div>
-            <div class="flex items-center justify-between border-b border-[#e2e8f0] pb-1.5">
-              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-3 border border-[#d4a373] bg-[#fdf6ec] inline-block"></span>${style.materials.floor}</span>
-              <span class="font-mono font-bold">${dryArea.toFixed(1)} → ${Math.ceil(dryArea*(1+state.reservePct/100))} м²</span>
+            <div class="flex items-center justify-between gap-2 border-b border-[#e2e8f0] pb-1.5">
+              <span class="inline-flex items-center gap-1.5 min-w-0 break-words"><span class="w-4 h-3 shrink-0 border border-[#d4a373] bg-[#fdf6ec] inline-block"></span>${style.materials.floor}</span>
+              <span class="font-mono font-bold shrink-0">${dryArea.toFixed(1)} → ${Math.ceil(dryArea*(1+state.reservePct/100))} м²</span>
             </div>
-            <div class="flex items-center justify-between border-b border-[#e2e8f0] pb-1.5">
-              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-3 border border-[#93c5fd] bg-[#eff6ff] inline-block"></span>Керамогранит (кухня, с/у, котельн.)</span>
-              <span class="font-mono font-bold">${wetArea.toFixed(1)} → ${Math.ceil(wetArea*(1+state.reservePct/100))} м²</span>
+            <div class="flex items-center justify-between gap-2 border-b border-[#e2e8f0] pb-1.5">
+              <span class="inline-flex items-center gap-1.5 min-w-0 break-words"><span class="w-4 h-3 shrink-0 border border-[#93c5fd] bg-[#eff6ff] inline-block"></span>Керамогранит (кухня, с/у, котельн.)</span>
+              <span class="font-mono font-bold shrink-0">${wetArea.toFixed(1)} → ${Math.ceil(wetArea*(1+state.reservePct/100))} м²</span>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-3 border border-[#ef4444] border-dashed bg-[#fef2f2] inline-block"></span>Тёплый пол (контуры + терморегуляторы)</span>
-              <span class="font-mono font-bold">~${Math.round(wetArea)} м²</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0 break-words"><span class="w-4 h-3 shrink-0 border border-[#ef4444] border-dashed bg-[#fef2f2] inline-block"></span>Тёплый пол (контуры + терморегуляторы)</span>
+              <span class="font-mono font-bold shrink-0">~${Math.round(wetArea)} м²</span>
             </div>
           </div>
-          <div class="border border-[#cbd5e1] p-3 rounded text-[#334155] space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded text-[#334155] space-y-1 break-words">
             <div class="font-bold uppercase text-[#111827]">Указания по стыковке</div>
             <p>• Вывести стяжку всех зон в единый уровень 0.000 с учётом толщины керамогранита + клея (12–14 мм) и SPC + подложки (6–7 мм).</p>
             <p>• Стык плитки и SPC выполнить строго под полотном закрытых дверей через Т-профиль или пробковый компенсатор.</p>
@@ -718,35 +727,40 @@ function renderRpAlbum() {
     sheets.push({
       meta,
       html: `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-7 border border-[#cbd5e1] p-2 rounded">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+          <div class="lg:col-span-7 min-w-0 border border-[#cbd5e1] p-2 rounded">
             ${drawCadPlanSvg(fl, "lighting")}
           </div>
-          <div class="lg:col-span-5 space-y-3 text-[11px]">
-            <div class="border border-[#cbd5e1] p-2.5 rounded">
+          <div class="lg:col-span-5 min-w-0 space-y-3 text-[11px]">
+            <div class="border border-[#cbd5e1] p-2.5 rounded min-w-0">
               <div class="font-bold uppercase mb-1.5">Осветительные приборы и треки · ${fl} этаж (${flLights.length} поз.)</div>
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-[#111827] bg-[#f8fafc]">
-                    <th class="py-1 pr-2">Помещение</th><th class="py-1 pr-2">Прибор / Тип</th><th class="py-1 pr-2">Кельвин</th><th class="py-1 text-right">H (мм)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[#e2e8f0]">
-                  ${flLights.map(l => `
-                    <tr>
-                      <td class="py-1 pr-2 text-[#475569]">${l.room.split(" ")[0]}</td>
-                      <td class="py-1 pr-2">
-                        <div class="font-semibold">${l.label}</div>
-                        <div class="text-[9.5px] text-[#64748b]">${(typeof FIXTURE_TYPES !== 'undefined' && FIXTURE_TYPES[l.lightType]) ? FIXTURE_TYPES[l.lightType] : l.lightType}</div>
-                      </td>
-                      <td class="py-1 pr-2 font-mono">${l.kelvin || 3000}K</td>
-                      <td class="py-1 text-right font-mono">${l.hMm}</td>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#111827] bg-[#f8fafc]">
+                      <th class="py-1 pr-1.5 hidden sm:table-cell print-col">Зона</th>
+                      <th class="py-1 pr-1.5">Прибор / Тип</th>
+                      <th class="py-1 pr-1.5 whitespace-nowrap">K</th>
+                      <th class="py-1 text-right whitespace-nowrap">H (мм)</th>
                     </tr>
-                  `).join("")}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-[#e2e8f0]">
+                    ${flLights.map(l => `
+                      <tr>
+                        <td class="py-1 pr-1.5 text-[#475569] hidden sm:table-cell print-col align-top">${l.room.split(" ")[0]}</td>
+                        <td class="py-1 pr-1.5 align-top break-words">
+                          <div class="font-semibold">${l.label}</div>
+                          <div class="text-[9.5px] text-[#64748b]"><span class="sm:hidden print-hide">${l.room.split(" ")[0]} · </span>${(typeof FIXTURE_TYPES !== 'undefined' && FIXTURE_TYPES[l.lightType]) ? FIXTURE_TYPES[l.lightType] : l.lightType}</div>
+                        </td>
+                        <td class="py-1 pr-1.5 font-mono whitespace-nowrap align-top">${l.kelvin || 3000}K</td>
+                        <td class="py-1 text-right font-mono whitespace-nowrap align-top">${l.hMm}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="border border-[#cbd5e1] p-2.5 rounded text-[#334155] space-y-1">
+            <div class="border border-[#cbd5e1] p-2.5 rounded text-[#334155] space-y-1 break-words">
               <div class="font-bold uppercase text-[#111827]">Условные обозначения и нормы</div>
               <p><strong>══[T]══</strong> Магнитный трек 48V · <strong>◎</strong> Кольцевая LED-люстра · <strong>▬</strong> Линейный подвес · <strong>◌◌</strong> Каскадная люстра · <strong>⊗</strong> Классическая люстра · <strong>○</strong> Спот · <strong>⊕</strong> Бра · <strong>□</strong> Зеркало · <strong>---</strong> LED-лента.</p>
               <p>Цветовая температура: спальни/отдых <strong>2700K</strong>, треки/кухня/холл <strong>3000K</strong>, санузлы <strong>3500K</strong>, фартук и зеркала <strong>4000K</strong>.</p>
@@ -762,31 +776,31 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[5],
     html: `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
-          <div class="border border-[#cbd5e1] p-2 rounded">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+        <div class="lg:col-span-8 min-w-0 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ — Разводка групп света и треков</div>
             ${drawCadPlanSvg(1, "wiring")}
           </div>
           ${hasFloor2 ? `
-          <div class="border border-[#cbd5e1] p-2 rounded">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ — Разводка групп света и треков</div>
             ${drawCadPlanSvg(2, "wiring")}
           </div>` : ''}
         </div>
-        <div class="lg:col-span-4 space-y-3 text-[11px]">
-          <div class="border border-[#cbd5e1] p-2.5 rounded">
+        <div class="lg:col-span-4 min-w-0 space-y-3 text-[11px]">
+          <div class="border border-[#cbd5e1] p-2.5 rounded min-w-0">
             <div class="font-bold uppercase mb-1.5">Таблица групп освещения (${LIGHT_GROUPS.length} групп)</div>
             <div class="space-y-1 max-h-[340px] overflow-y-auto">
               ${LIGHT_GROUPS.map(g => `
                 <div class="flex items-start justify-between gap-2 border-b border-[#f1f5f9] pb-1">
-                  <div><strong class="font-mono">${g.code}</strong> (${g.floor} эт.) · ${g.name}</div>
+                  <div class="min-w-0 break-words"><strong class="font-mono">${g.code}</strong> (${g.floor} эт.) · ${g.name}</div>
                   <span class="shrink-0 font-mono text-[10px] text-[#475569]">${g.kelvin}K</span>
                 </div>
               `).join("")}
             </div>
           </div>
-          <div class="border border-[#cbd5e1] p-2.5 rounded">
+          <div class="border border-[#cbd5e1] p-2.5 rounded break-words">
             <div class="font-bold uppercase mb-1">Выключатели (высота H=900 мм, Мастер H=1200)</div>
             <div class="text-[#334155]">Всего постов на планах: <strong>${swAll.length}</strong> + прикроватные дубль-выключатели в 3 спальнях (по высоте тумб H=650 мм). Блоки питания 48V для треков вынести в щит или ревизионный люк.</div>
           </div>
@@ -802,32 +816,41 @@ function renderRpAlbum() {
     sheets.push({
       meta,
       html: `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-7 border border-[#cbd5e1] p-2 rounded">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+          <div class="lg:col-span-7 min-w-0 border border-[#cbd5e1] p-2 rounded">
             ${drawCadPlanSvg(fl, "sockets")}
           </div>
-          <div class="lg:col-span-5 space-y-3 text-[11px]">
-            <div class="border border-[#cbd5e1] p-2.5 rounded">
+          <div class="lg:col-span-5 min-w-0 space-y-3 text-[11px]">
+            <div class="border border-[#cbd5e1] p-2.5 rounded min-w-0">
               <div class="font-bold uppercase mb-1.5">Спецификация электроточек · ${fl} этаж (${flPts.length} поз.)</div>
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-[#111827] bg-[#f8fafc]">
-                    <th class="py-1 pr-1.5">№</th><th class="py-1 pr-2">Помещение / Точка</th><th class="py-1 pr-2">H (мм)</th><th class="py-1">Примечание</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[#e2e8f0]">
-                  ${flPts.map((p, idx) => `
-                    <tr>
-                      <td class="py-1 pr-1.5 font-mono font-bold">${p.isMaster ? 'M' : (p.isAc ? 'AC' : (p.kind==='sensor' ? (p.sensorType==='gas'?'G':'W') : idx+1))}</td>
-                      <td class="py-1 pr-2"><strong>${p.label}</strong><div class="text-[10px] text-[#64748b]">${p.room}</div></td>
-                      <td class="py-1 pr-2 font-mono whitespace-nowrap">${p.hMm === 0 ? 'пол' : p.hMm}</td>
-                      <td class="py-1 text-[10px] text-[#475569]">${p.spec}</td>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#111827] bg-[#f8fafc]">
+                      <th class="py-1 pr-1.5">№</th>
+                      <th class="py-1 pr-1.5">Помещение / Точка</th>
+                      <th class="py-1 pr-1.5 text-right sm:text-left whitespace-nowrap">H (мм)</th>
+                      <th class="py-1 hidden sm:table-cell print-col">Примечание</th>
                     </tr>
-                  `).join("")}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-[#e2e8f0]">
+                    ${flPts.map((p, idx) => `
+                      <tr>
+                        <td class="py-1 pr-1.5 font-mono font-bold align-top whitespace-nowrap">${p.isMaster ? 'M' : (p.isAc ? 'AC' : (p.kind==='sensor' ? (p.sensorType==='gas'?'G':'W') : idx+1))}</td>
+                        <td class="py-1 pr-1.5 align-top break-words">
+                          <strong>${p.label}</strong>
+                          <div class="text-[10px] text-[#64748b]">${p.room}</div>
+                          <div class="sm:hidden print-hide text-[9.5px] text-[#475569] mt-0.5">${p.spec}</div>
+                        </td>
+                        <td class="py-1 pr-1.5 font-mono text-right sm:text-left whitespace-nowrap align-top">${p.hMm === 0 ? 'пол' : p.hMm}</td>
+                        <td class="py-1 text-[10px] text-[#475569] hidden sm:table-cell print-col align-top break-words">${p.spec}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="border border-[#cbd5e1] p-2.5 rounded text-[#334155] space-y-1">
+            <div class="border border-[#cbd5e1] p-2.5 rounded text-[#334155] space-y-1 break-words">
               <div class="font-bold uppercase text-[#111827]">Единый стандарт высот и привязок</div>
               <p>• Обычные розетки: <strong>300 мм</strong> · Выключатели: <strong>900 мм</strong> · Мастер: <strong>1200 мм</strong> · Прикроватные: <strong>650 мм</strong> · Фартук: <strong>1050 мм</strong> · ТВ 1 эт.: <strong>1600 мм</strong> · ТВ 2 эт.: <strong>1400 мм</strong> (смещение ТВ1/ТВ2 на общей стене <strong>180 мм</strong>).</p>
               <p>• Вторые концы всех UTP RJ45 свести к роутеру в щитовой. Встроенная техника кухни (духовка, холодильник, ПММ) — розетки в цоколе H=100 мм.</p>
@@ -844,36 +867,36 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[8],
     html: `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
-          <div class="border border-[#cbd5e1] p-2 rounded">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+        <div class="lg:col-span-8 min-w-0 grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-3">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ — Климат, вода, канализация, датчики</div>
             ${drawCadPlanSvg(1, "engineering")}
           </div>
           ${hasFloor2 ? `
-          <div class="border border-[#cbd5e1] p-2 rounded">
+          <div class="border border-[#cbd5e1] p-2 rounded min-w-0">
             <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ — Климат, вода, канализация, датчики</div>
             ${drawCadPlanSvg(2, "engineering")}
           </div>` : ''}
         </div>
-        <div class="lg:col-span-4 space-y-3 text-[11px] text-[#334155]">
+        <div class="lg:col-span-4 min-w-0 space-y-3 text-[11px] text-[#334155] break-words">
           ${wPerSqm > 0 ? `
-          <div class="border border-[#cbd5e1] p-3 rounded space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded space-y-1">
             <div class="font-bold uppercase text-[#111827]">Отопление (${city.fullName} · ~${wPerSqm} Вт/м²)</div>
             <p>• Ориентировочная тепловая мощность на ${totalArea.toFixed(1)} м²: <strong>~${totalKw} кВт</strong> (рекомендуемый котёл с запасом на ГВС).</p>
             <p>• Радиаторы под всеми окнами + тёплый пол на кухне и в санузлах с термоголовками.</p>
           </div>` : `
-          <div class="border border-[#cbd5e1] p-3 rounded space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded space-y-1">
             <div class="font-bold uppercase text-[#111827]">Кондиционирование (${city.fullName})</div>
             <p>• Жаркий климат (отопление радиаторами не требуется). Расчётная холодопроизводительность на ${totalArea.toFixed(1)} м²: <strong>~${totalKw} кВт</strong>.</p>
             <p>• Предусмотреть канальные или сплит-системы с отводом дренажа в канализацию через сифон с сухим затвором.</p>
           </div>`}
-          <div class="border border-[#cbd5e1] p-3 rounded space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded space-y-1">
             <div class="font-bold uppercase text-[#111827]">Водоснабжение и канализация</div>
             <p>• Стояки ХВС (синий) / ГВС (красный): ПП 25 мм, коллекторная разводка 20 мм, фильтр + редуктор давления на вводе.</p>
             <p>• Канализация (коричневый): унитазы Ø110 мм, ванна/душ/раковины/СМ/ПММ Ø50 мм, обязательный уклон 2–3 см/м и ревизия.</p>
           </div>
-          <div class="border border-[#cbd5e1] p-3 rounded space-y-1">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded space-y-1">
             <div class="font-bold uppercase text-[#111827]">Защита от протечек (W) и газа/дыма (G)</div>
             <p>• Проводные датчики протечки в мокрых зонах + контроллер с электроприводами перекрытия ХВС/ГВС.</p>
             <p>• Датчики газа/дыма под потолком над газовой плитой и котлом (H=2850 мм).</p>
@@ -887,42 +910,51 @@ function renderRpAlbum() {
   sheets.push({
     meta: RP_SHEETS_META[9],
     html: `
-      <div class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="border border-[#cbd5e1] p-3 rounded bg-[#f8fafc]">
+      <div class="space-y-4 min-w-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs min-w-0">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded bg-[#f8fafc] min-w-0 break-words">
             <div class="text-[#64748b]">Локация и класс</div>
             <div class="font-bold text-sm mt-0.5">${city.fullName} · ${tier.name}</div>
           </div>
-          <div class="border border-[#cbd5e1] p-3 rounded bg-[#f8fafc]">
+          <div class="border border-[#cbd5e1] p-2.5 sm:p-3 rounded bg-[#f8fafc] min-w-0">
             <div class="text-[#64748b]">Общая площадь / запас</div>
             <div class="font-bold text-sm font-mono mt-0.5">${totalArea.toFixed(1)} м² (+${state.reservePct}% запас)</div>
           </div>
-          <div class="border-2 border-[#111827] p-3 rounded bg-[#fffcf7]">
+          <div class="border-2 border-[#111827] p-2.5 sm:p-3 rounded bg-[#fffcf7] min-w-0 break-words">
             <div class="text-[#64748b]">Итоговая оценка ремонта</div>
-            <div class="font-extrabold text-base font-mono mt-0.5">${fmtMoney(budgetTotal)} (${fmtMoney(budgetTotal / Math.max(1, totalArea))}/м²)</div>
+            <div class="font-extrabold text-sm sm:text-base font-mono mt-0.5">${fmtMoney(budgetTotal)} <span class="text-xs font-semibold text-[#475569]">(${fmtMoney(budgetTotal / Math.max(1, totalArea))}/м²)</span></div>
           </div>
         </div>
 
-        <table class="w-full text-xs text-left border-collapse border border-[#cbd5e1]">
-          <thead>
-            <tr class="border-b-2 border-[#111827] bg-[#f8fafc]">
-              <th class="py-2 px-2">№</th><th class="py-2 px-2">Статья расходов / Материалы и работы</th><th class="py-2 px-2">База расчёта</th>
-              <th class="py-2 px-2 text-right">Объём</th><th class="py-2 px-2 text-right">Цена за ед.</th><th class="py-2 px-2 text-right">Сумма</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[#e2e8f0]">
-            ${budgetRows.map((r, i) => `
-              <tr>
-                <td class="py-1.5 px-2 font-mono">${i + 1}</td>
-                <td class="py-1.5 px-2 font-semibold">${r.title}</td>
-                <td class="py-1.5 px-2 text-[#475569]">${r.note}</td>
-                <td class="py-1.5 px-2 text-right font-mono">${r.qty} ${r.unit}</td>
-                <td class="py-1.5 px-2 text-right font-mono">${fmtMoney(r.unitPrice)}</td>
-                <td class="py-1.5 px-2 text-right font-mono font-bold">${fmtMoney(r.total)}</td>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11px] sm:text-xs text-left border-collapse border border-[#cbd5e1]">
+            <thead>
+              <tr class="border-b-2 border-[#111827] bg-[#f8fafc]">
+                <th class="py-2 px-1.5 sm:px-2 hidden sm:table-cell print-col">№</th>
+                <th class="py-2 px-1.5 sm:px-2">Статья расходов / Материалы и работы</th>
+                <th class="py-2 px-1.5 sm:px-2 hidden sm:table-cell print-col">База расчёта</th>
+                <th class="py-2 px-1.5 sm:px-2 text-right hidden sm:table-cell print-col whitespace-nowrap">Объём</th>
+                <th class="py-2 px-1.5 sm:px-2 text-right hidden sm:table-cell print-col whitespace-nowrap">Цена за ед.</th>
+                <th class="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">Сумма</th>
               </tr>
-            `).join("")}
-          </tbody>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-[#e2e8f0]">
+              ${budgetRows.map((r, i) => `
+                <tr>
+                  <td class="py-1.5 px-1.5 sm:px-2 font-mono hidden sm:table-cell print-col align-top">${i + 1}</td>
+                  <td class="py-1.5 px-1.5 sm:px-2 align-top break-words">
+                    <div class="font-semibold">${r.title}</div>
+                    <div class="sm:hidden print-hide text-[10px] text-[#64748b] mt-0.5">${r.note} · ${r.qty} ${r.unit} × ${fmtMoney(r.unitPrice)}</div>
+                  </td>
+                  <td class="py-1.5 px-1.5 sm:px-2 text-[#475569] hidden sm:table-cell print-col align-top">${r.note}</td>
+                  <td class="py-1.5 px-1.5 sm:px-2 text-right font-mono hidden sm:table-cell print-col whitespace-nowrap align-top">${r.qty} ${r.unit}</td>
+                  <td class="py-1.5 px-1.5 sm:px-2 text-right font-mono hidden sm:table-cell print-col whitespace-nowrap align-top">${fmtMoney(r.unitPrice)}</td>
+                  <td class="py-1.5 px-1.5 sm:px-2 text-right font-mono font-bold whitespace-nowrap align-top">${fmtMoney(r.total)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
       </div>
     `
   });

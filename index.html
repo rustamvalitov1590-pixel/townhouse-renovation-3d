@@ -33,8 +33,9 @@
       --err: #ef4444;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--fg);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -48,11 +49,13 @@
     @page { size: A3 landscape; margin: 8mm; }
     @media print {
       .no-print { display: none !important; }
+      .print-col { display: table-cell !important; }
+      .print-hide { display: none !important; }
       body { background: #ffffff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
       #step-6 { display: block !important; }
       .print-only-album { border: none !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
-      .rp-sheet { box-shadow: none !important; border-radius: 0 !important; min-height: 92vh; }
+      .rp-sheet { box-shadow: none !important; border-radius: 0 !important; min-height: 92vh; overflow: visible !important; }
       .print-break { page-break-before: always; break-before: page; }
       .print-avoid { break-inside: avoid; }
     }
@@ -114,23 +117,23 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- Left: Upload + Photo vs Digital Copy Viewer -->
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="lg:col-span-6 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
-              <button id="tpFloor1Btn" onclick="setTpFloor(1)" class="px-3 py-1 rounded-lg">1 этаж</button>
-              <button id="tpFloor2Btn" onclick="setTpFloor(2)" class="px-3 py-1 rounded-lg">2 этаж</button>
+              <button id="tpFloor1Btn" onclick="setTpFloor(1)" class="px-2.5 sm:px-3 py-1 rounded-lg">1 этаж</button>
+              <button id="tpFloor2Btn" onclick="setTpFloor(2)" class="px-2.5 sm:px-3 py-1 rounded-lg">2 этаж</button>
             </div>
-            <div class="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
-              <button id="tpViewSplitBtn" onclick="setTpView('split')" class="px-2.5 py-1 rounded-lg">Фото + Копия</button>
-              <button id="tpViewDigitalBtn" onclick="setTpView('digital')" class="px-2.5 py-1 rounded-lg">Цифровая копия</button>
-              <button id="tpViewPhotoBtn" onclick="setTpView('photo')" class="px-2.5 py-1 rounded-lg">Фото</button>
+            <div class="inline-flex flex-wrap max-w-full p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[11px] sm:text-xs font-semibold">
+              <button id="tpViewSplitBtn" onclick="setTpView('split')" class="px-2 sm:px-2.5 py-1 rounded-lg">Фото + Копия</button>
+              <button id="tpViewDigitalBtn" onclick="setTpView('digital')" class="px-2 sm:px-2.5 py-1 rounded-lg">Цифровая копия</button>
+              <button id="tpViewPhotoBtn" onclick="setTpView('photo')" class="px-2 sm:px-2.5 py-1 rounded-lg">Фото</button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <label class="flex-1 border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl px-3 py-2 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+            <label class="flex-1 min-w-[200px] border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl px-3 py-2 text-center cursor-pointer bg-[var(--surface)]/60 transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePassportUpload(event)" />
-              <div class="text-xs font-semibold">+ Загрузить фото техпаспорта (<span id="tpUploadFloorLabel">1 этаж</span>)</div>
+              <div class="text-xs font-semibold break-words">+ Загрузить фото техпаспорта (<span id="tpUploadFloorLabel">1 этаж</span>)</div>
             </label>
             <button id="tpMirrorBtn" onclick="toggleTpMirror()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">
               Зеркало ←→
@@ -142,58 +145,64 @@
 
           <!-- Dual / Single Preview: Photo & Vector Digital Copy -->
           <div id="tpViewerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative">
-            <div id="tpPhotoPane" class="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col">
-              <div class="px-2.5 py-1.5 border-b border-[var(--border)] text-[11px] font-semibold flex justify-between">
-                <span>Исходник (фото техпаспорта)</span>
-                <span id="tpMirrorTag" class="font-mono text-[var(--primary)]">←→</span>
+            <div id="tpPhotoPane" class="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col">
+              <div class="px-2.5 py-1.5 border-b border-[var(--border)] text-[11px] font-semibold flex items-center justify-between gap-2">
+                <span class="truncate">Исходник (техпаспорт)</span>
+                <span id="tpMirrorTag" class="font-mono text-[var(--primary)] shrink-0">←→</span>
               </div>
-              <div class="flex-1 flex items-center justify-center min-h-[260px] max-h-[420px] p-2">
-                <img id="tpPreviewImg" alt="Техпаспорт" class="max-h-[390px] w-auto object-contain transition-transform duration-200" />
+              <div class="flex-1 flex items-center justify-center min-h-[240px] max-h-[420px] p-2">
+                <img id="tpPreviewImg" alt="Техпаспорт" class="max-h-[390px] max-w-full w-auto object-contain transition-transform duration-200" />
                 <div id="tpEmptyState" class="hidden p-4 text-center text-xs text-[var(--muted)]">Загрузите фото техпаспорта выше</div>
               </div>
             </div>
 
-            <div id="tpDigitalPane" class="rounded-xl border border-[var(--border)] bg-white text-[#111827] overflow-hidden flex flex-col">
-              <div class="px-2.5 py-1.5 border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold flex justify-between">
-                <span>Цифровая копия техпаспорта (вектор)</span>
-                <span id="tpDigitalAreaTag" class="font-mono text-[#0f172a]">0 м²</span>
+            <div id="tpDigitalPane" class="min-w-0 rounded-xl border border-[var(--border)] bg-white text-[#111827] overflow-hidden flex flex-col">
+              <div class="px-2.5 py-1.5 border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold flex items-center justify-between gap-2">
+                <span class="truncate">Цифровая копия (вектор)</span>
+                <span id="tpDigitalAreaTag" class="font-mono text-[#0f172a] shrink-0">0 м²</span>
               </div>
-              <div id="tpDigitalSvgWrap" class="flex-1 flex items-center justify-center min-h-[260px] max-h-[420px] p-1 overflow-auto"></div>
+              <div id="tpDigitalSvgWrap" class="flex-1 flex items-center justify-center min-h-[240px] max-h-[420px] p-1 overflow-auto"></div>
             </div>
 
-            <div id="scanOverlay" class="hidden absolute inset-0 rounded-xl bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2 z-10">
+            <div id="scanOverlay" class="hidden absolute inset-0 rounded-xl bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2 z-10 p-4 text-center">
               <div class="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
               <div class="text-xs font-semibold">Создаём точную цифровую копию техпаспорта...</div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Editable Recognized Rooms Table -->
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <!-- Right: Editable Recognized Rooms Table (Desktop) + Cards (Mobile) -->
+        <div class="lg:col-span-6 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <h2 class="text-sm sm:text-base font-bold">Цифровая экспликация помещений</h2>
               <p class="text-xs text-[var(--muted)]">Измените любые размеры — цифровая копия, 3D-модель и смета пересчитаются сразу.</p>
             </div>
-            <span id="totalAreaBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--surface)] border border-[var(--border)]">0 м²</span>
+            <span id="totalAreaBadge" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--surface)] border border-[var(--border)]">0 м²</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <div>
+            <div class="min-w-0">
               <label class="text-[var(--muted)] block mb-1">Название объекта</label>
               <input id="projectTitleInput" type="text" oninput="updateMeta('title', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]" />
             </div>
-            <div>
-              <label class="text-[var(--muted)] block mb-1">Высота 1 этажа (м)</label>
-              <input id="h1Input" type="number" step="0.05" min="2.2" max="5" oninput="updateMeta('h1', parseFloat(this.value)||3)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
-            </div>
-            <div>
-              <label class="text-[var(--muted)] block mb-1">Высота 2 этажа (м)</label>
-              <input id="h2Input" type="number" step="0.05" min="2.2" max="5" oninput="updateMeta('h2', parseFloat(this.value)||3.05)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
+            <div class="grid grid-cols-2 sm:contents gap-2">
+              <div class="min-w-0">
+                <label class="text-[var(--muted)] block mb-1">Высота 1 эт. (м)</label>
+                <input id="h1Input" type="number" step="0.05" min="2.2" max="5" oninput="updateMeta('h1', parseFloat(this.value)||3)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
+              </div>
+              <div class="min-w-0">
+                <label class="text-[var(--muted)] block mb-1">Высота 2 эт. (м)</label>
+                <input id="h2Input" type="number" step="0.05" min="2.2" max="5" oninput="updateMeta('h2', parseFloat(this.value)||3.05)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
+              </div>
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <!-- Mobile-native room cards (zero horizontal scroll, full visibility) -->
+          <div id="roomsEditMobile" class="sm:hidden space-y-2"></div>
+
+          <!-- Desktop editable table -->
+          <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-[var(--border)] text-[var(--muted)]">
@@ -407,15 +416,16 @@
         </div>
       </div>
 
-      <!-- Estimate Table -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+      <!-- Estimate Table (Desktop) + Mobile Cards -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-bold">Детализация сметы (можно править любую цену вручную)</h2>
           <button onclick="recalcBudgetFromLocation()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--surface)]">
             Сбросить к ценам города
           </button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="budgetMobileList" class="sm:hidden space-y-2.5"></div>
+        <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted)]">
@@ -431,7 +441,7 @@
           </table>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
           <button onclick="goStep(3)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">← Стиль и цвета</button>
           <button onclick="goStep(5)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: 3D-электрика и свет →</button>
         </div>
@@ -441,9 +451,9 @@
     <!-- ==================== STEP 5: 3D ELECTRICAL, TRACKS, CHANDELIERS, TV & AC ==================== -->
     <section id="step-5" class="step-section hidden space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 5 ИЗ 6</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Розетки, выключатели, треки, разные люстры, ТВ и кондиционеры в 3D</h1>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Розетки, выключатели, треки, разные люстры, ТВ и кондиционеры в 3D</h1>
           <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Кликните по любому светильнику, чтобы сменить тип люстры (кольцевая, каскадная, классика, трек) и Кельвины — или по розетке для замера H (мм).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -467,12 +477,12 @@
       <div id="elecCamBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <div class="lg:col-span-8 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sockets', this.checked)" class="accent-[var(--primary)]" />Розетки/ТВ/AC</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('switches', this.checked)" class="accent-[var(--primary)]" />Выкл.</label>
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки/LED</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sensors', this.checked)" class="accent-[var(--primary)]" />Датчики</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />Мебель</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('heights', this.checked)" class="accent-[var(--primary)]" />Высоты H</label>
@@ -485,21 +495,21 @@
             </div>
           </div>
 
-          <div id="elecCanvasHost" class="relative w-full h-[460px] sm:h-[560px] bg-[var(--surface)]">
+          <div id="elecCanvasHost" class="relative w-full h-[380px] sm:h-[560px] bg-[var(--surface)]">
             <canvas id="scene3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-            <div class="pointer-events-none absolute left-2.5 bottom-2.5 flex flex-wrap gap-1.5 max-w-[95%]">
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f59e0b"></span>220V</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#06b6d4"></span>IP44</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6366f1"></span>ТВ+LAN</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#10b981"></span>Выкл.</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f43f5e"></span>Силовой/AC</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-3 h-1 inline-block bg-slate-800 border border-amber-400"></span>Трек</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--card)]/90 border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 inline-block" style="background:#9333ea"></span>Датчики</span>
-            </div>
+          </div>
+          <div class="px-2.5 py-2 border-t border-[var(--border)] bg-[var(--card)] flex flex-wrap gap-1.5">
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f59e0b"></span>220V</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#06b6d4"></span>IP44</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6366f1"></span>ТВ+LAN</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#10b981"></span>Выкл.</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f43f5e"></span>Силовой/AC</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-3 h-1 inline-block bg-slate-800 border border-amber-400"></span>Трек</span>
+            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 inline-block" style="background:#9333ea"></span>Датчики</span>
           </div>
         </div>
 
-        <div class="lg:col-span-4 space-y-3">
+        <div class="lg:col-span-4 min-w-0 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
               <button id="eTabInspect" onclick="setElecTab('inspect')" class="py-1.5 rounded-lg">Точка</button>
@@ -510,7 +520,7 @@
             <div id="ePanelInspect"></div>
 
             <div id="ePanelLights" class="hidden space-y-2">
-              <div class="flex items-center justify-between gap-1 text-xs pb-1.5 border-b border-[var(--border)]">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs pb-1.5 border-b border-[var(--border)]">
                 <span class="text-[var(--muted)]">Группы света + треки</span>
                 <div class="flex gap-1">
                   <button onclick="setAllLights(true)" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">Все ВКЛ</button>
@@ -527,7 +537,7 @@
                 <select id="addPtRoom" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]"></select>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <div>
+                <div class="min-w-0">
                   <label class="text-[var(--muted)] block mb-1">Тип элемента</label>
                   <select id="addPtKind" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
                     <option value="socket">Розетка 220V</option>
@@ -544,7 +554,7 @@
                     <option value="sensor">Датчик протечки / газа</option>
                   </select>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="text-[var(--muted)] block mb-1">Высота H (мм)</label>
                   <input id="addPtHeight" type="number" value="300" min="0" max="3050" step="50" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
                 </div>
@@ -559,7 +569,7 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <button onclick="goStep(4)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Смета</button>
             <button onclick="goStep(6)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Альбом проекта →</button>
           </div>
@@ -570,30 +580,30 @@
     <!-- ==================== STEP 6: EXPORT 10-SHEET WORKING DESIGN PROJECT (RP A3) ==================== -->
     <section id="step-6" class="step-section hidden space-y-4">
       <div class="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 6 ИЗ 6 · РАБОЧИЙ ПРОЕКТ (СТАДИЯ РП · ФОРМАТ А3)</div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Готовый альбом чертежей и спецификаций</h1>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Готовый альбом чертежей и спецификаций</h1>
           <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">10 векторных листов формата А3 со штампом РП: экспликация, обмер/мебель, полы, свет и треки, разводка, розетки/ТВ/AC, вода/радиаторы и смета.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="printAllSheets()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-            Печать / PDF Альбома А3
+          <button onclick="printAllSheets()" class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
+            Печать / PDF А3
           </button>
-          <button onclick="exportAllCsv()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
+          <button onclick="exportAllCsv()" class="px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
             Excel / CSV
           </button>
-          <button onclick="exportStandaloneHtml()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
+          <button onclick="exportStandaloneHtml()" class="px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
             Скачать .HTML
           </button>
         </div>
       </div>
 
       <div id="rpSheetFilterBar" class="no-print flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-      <article id="projectAlbum" class="print-only-album space-y-6"></article>
+      <article id="projectAlbum" class="print-only-album space-y-6 min-w-0"></article>
 
-      <div class="no-print flex items-center justify-between pt-2">
-        <button onclick="goStep(5)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Вернуться в 3D-электрику</button>
-        <button onclick="printAllSheets()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Печать / Сохранить Альбом А3 в PDF</button>
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="goStep(5)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← 3D-электрика</button>
+        <button onclick="printAllSheets()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Печать / PDF Альбома А3</button>
       </div>
     </section>
 
@@ -1197,7 +1207,9 @@
       document.getElementById("themeBtn").textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
       const totalA = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
       const { country, city } = getGeo();
-      document.getElementById("headerSubtitle").textContent = `${state.title} · ${totalA.toFixed(1)} м² · ${city.name}, ${country.name}`;
+      document.getElementById("headerSubtitle").textContent = window.innerWidth < 640
+        ? `${totalA.toFixed(1)} м² · ${city.name}`
+        : `${state.title} · ${totalA.toFixed(1)} м² · ${city.name}, ${country.name}`;
 
       document.getElementById("stepperBar").innerHTML = STEPS.map(s => {
         const active = s.n === state.step, passed = s.n < state.step;
@@ -1319,11 +1331,11 @@
 
       [1, 2].forEach(f => {
         document.getElementById(`tpFloor${f}Btn`).className = state.tpFloor === f
-          ? "px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-3 py-1 rounded-lg text-[var(--muted)]";
+          ? "px-2.5 sm:px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 sm:px-3 py-1 rounded-lg text-[var(--muted)]";
       });
       [["split","tpViewSplitBtn"],["digital","tpViewDigitalBtn"],["photo","tpViewPhotoBtn"]].forEach(([v, id]) => {
         document.getElementById(id).className = state.tpView === v
-          ? "px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 py-1 rounded-lg text-[var(--muted)]";
+          ? "px-2 sm:px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2 sm:px-2.5 py-1 rounded-lg text-[var(--muted)]";
       });
 
       const grid = document.getElementById("tpViewerGrid");
@@ -1352,6 +1364,41 @@
 
       const totalA = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
       document.getElementById("totalAreaBadge").textContent = `Итого: ${totalA.toFixed(1)} м²`;
+
+      const mobRooms = document.getElementById("roomsEditMobile");
+      if (mobRooms) {
+        mobRooms.innerHTML = state.rooms.map((r, i) => `
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <select onchange="updateRoomField(${i}, 'floor', this.value)" class="shrink-0 px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono font-semibold">
+                <option value="1" ${r.floor===1?'selected':''}>1 эт.</option>
+                <option value="2" ${r.floor===2?'selected':''}>2 эт.</option>
+              </select>
+              <input type="text" value="${r.name}" onchange="updateRoomField(${i}, 'name', this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium" />
+              <button onclick="deleteRoom(${i})" class="shrink-0 w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--err)] font-bold">×</button>
+            </div>
+            <div>
+              <select onchange="updateRoomField(${i}, 'type', this.value)" class="w-full px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px]">
+                ${Object.entries(ROOM_TYPES).map(([k,v]) => `<option value="${k}" ${r.type===k?'selected':''}>${v}</option>`).join("")}
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 items-end">
+              <div class="min-w-0">
+                <label class="text-[10px] text-[var(--muted)] block mb-0.5">Ширина (м)</label>
+                <input type="number" step="0.05" value="${r.w}" onchange="updateRoomField(${i}, 'w', this.value)" class="w-full font-mono px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="text-[10px] text-[var(--muted)] block mb-0.5">Длина (м)</label>
+                <input type="number" step="0.05" value="${r.d}" onchange="updateRoomField(${i}, 'd', this.value)" class="w-full font-mono px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="text-[10px] text-[var(--muted)] block mb-0.5">Площадь (м²)</label>
+                <input type="number" step="0.1" value="${r.area}" onchange="updateRoomField(${i}, 'area', this.value)" class="w-full font-mono font-bold px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
 
       document.getElementById("roomsEditTbody").innerHTML = state.rooms.map((r, i) => `
         <tr>
@@ -1631,8 +1678,11 @@
       document.getElementById("budgetGrandTotal").textContent = fmtMoney(total);
       document.getElementById("budgetPerSqmLine").textContent = `${fmtMoney(total / area)} / м² (на ${area.toFixed(1)} м²)`;
       rows.forEach(r => {
+        const val = fmtMoney(r.qty * r.unitPrice);
         const el = document.getElementById("btot_" + r.id);
-        if (el) el.textContent = fmtMoney(r.qty * r.unitPrice);
+        if (el) el.textContent = val;
+        const mel = document.getElementById("btot_m_" + r.id);
+        if (mel) mel.textContent = val;
       });
     }
 
@@ -1647,7 +1697,7 @@
         <span>Локация: <strong class="text-[var(--fg)]">${city.name}, ${region.name}, ${country.name}</strong></span>
         <span>Индекс цен: <strong class="font-mono text-[var(--fg)]">×${city.mult.toFixed(2)}</strong></span>
         <span>Валюта: <strong class="font-mono text-[var(--fg)]">${country.cur}</strong></span>
-        <span>Климат (отопление): <strong class="font-mono text-[var(--fg)]">${city.heatW > 0 ? city.heatW + ' Вт/м²' : 'охлаждение (АС)'}</strong></span>
+        <span>Климат: <strong class="font-mono text-[var(--fg)]">${city.heatW > 0 ? city.heatW + ' Вт/м²' : 'охлаждение (АС)'}</strong></span>
       `;
 
       document.getElementById("reserveSlider").value = state.reservePct;
@@ -1658,6 +1708,28 @@
       document.getElementById("budgetDuration").textContent = `~${months}–${months + 1} мес.`;
 
       const rows = computeBudgetRows();
+      const mobBudget = document.getElementById("budgetMobileList");
+      if (mobBudget) {
+        mobBudget.innerHTML = rows.map(r => `
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs ${r.enabled ? '' : 'opacity-45'}">
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" ${r.enabled?'checked':''} onchange="toggleBudgetRow('${r.id}')" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" />
+              <div class="min-w-0">
+                <div class="font-semibold leading-snug break-words">${r.title}</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5">${r.note}</div>
+              </div>
+            </label>
+            <div class="grid grid-cols-12 gap-2 items-center pt-1.5 border-t border-[var(--border)]">
+              <div class="col-span-3 font-mono text-[11px] text-[var(--muted)]">${r.qty} ${r.unit}</div>
+              <div class="col-span-4 min-w-0">
+                <input type="number" step="500" value="${r.unitPrice}" oninput="setBudgetPrice('${r.id}', this.value)" class="w-full text-right px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]" />
+              </div>
+              <div id="btot_m_${r.id}" class="col-span-5 text-right font-mono font-bold text-xs truncate">${fmtMoney(r.qty * r.unitPrice)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
       document.getElementById("budgetTbody").innerHTML = rows.map(r => `
         <tr class="${r.enabled ? '' : 'opacity-40'}">
           <td class="py-2 pr-2"><input type="checkbox" ${r.enabled?'checked':''} onchange="toggleBudgetRow('${r.id}')" class="accent-[var(--primary)] w-4 h-4" /></td>
@@ -1991,10 +2063,11 @@
                 ctx.save(); ctx.setLineDash([4,3]); ctx.strokeStyle = isSel ? "#38bdf8" : col; ctx.lineWidth = isSel ? 2.2 : 1.5;
                 ctx.beginPath(); ctx.moveTo(fpr.sx, fpr.sy); ctx.lineTo(pr.sx, pr.sy); ctx.stroke(); ctx.setLineDash([]);
                 ctx.fillStyle = isSel ? "#38bdf8" : col; ctx.beginPath(); ctx.arc(fpr.sx, fpr.sy, 3.5, 0, Math.PI*2); ctx.fill();
-                const mx = (fpr.sx + pr.sx)/2 + 8, my = (fpr.sy + pr.sy)/2;
                 const txt = p.hMm === 0 ? "H = 0 мм (пол)" : `H = ${p.hMm} мм`;
-                ctx.font = "700 12px monospace";
+                ctx.font = "700 11px monospace";
                 const tw = ctx.measureText(txt).width + 12;
+                const mx = Math.max(6, Math.min((fpr.sx + pr.sx)/2 + 8, W - tw - 6));
+                const my = Math.max(16, Math.min((fpr.sy + pr.sy)/2, H - 16));
                 ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(mx, my - 11, tw, 22, 6); ctx.fill();
                 ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.2; ctx.stroke();
                 ctx.fillStyle = "#f8fafc"; ctx.textAlign = "left"; ctx.fillText(txt, mx + 6, my + 4);
@@ -2034,12 +2107,15 @@
               }
 
               if (isSel || isHov) {
-                ctx.save(); ctx.font = "600 12px system-ui, sans-serif";
-                const tw = ctx.measureText(p.label).width + 12;
-                const bx = Math.min(Math.max(8, pr.sx - tw/2), W - tw - 8), by = Math.max(8, pr.sy - 30);
+                ctx.save(); ctx.font = "600 11px system-ui, sans-serif";
+                let lbl = p.label;
+                const maxTw = Math.max(80, W - 16);
+                while (lbl.length > 6 && ctx.measureText(lbl).width + 12 > maxTw) lbl = lbl.slice(0, -2) + "…";
+                const tw = Math.min(maxTw, ctx.measureText(lbl).width + 12);
+                const bx = Math.max(6, Math.min(pr.sx - tw/2, W - tw - 6)), by = Math.max(8, pr.sy - 30);
                 ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.beginPath(); ctx.roundRect(bx, by, tw, 22, 6); ctx.fill();
                 ctx.strokeStyle = isSel ? "#38bdf8" : col; ctx.lineWidth = 1.2; ctx.stroke();
-                ctx.fillStyle = "#f8fafc"; ctx.textAlign = "left"; ctx.fillText(p.label, bx + 6, by + 15); ctx.restore();
+                ctx.fillStyle = "#f8fafc"; ctx.textAlign = "left"; ctx.fillText(lbl, bx + 6, by + 15); ctx.restore();
               } else if (state.elecLayers.heights && p.kind !== "light") {
                 ctx.save(); ctx.font = "600 11px monospace"; ctx.textAlign = "center";
                 ctx.fillStyle = isNight ? "rgba(241,245,249,0.75)" : "rgba(15,23,42,0.75)";
