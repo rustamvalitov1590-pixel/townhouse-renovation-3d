@@ -1445,7 +1445,7 @@
     function createDefaultState() {
       return {
         step: 1,
-        title: "Жилой дом (2 этажа)",
+        title: "Мой дизайн-проект",
         h1: 3.00,
         h2: 3.05,
         tpFloor: 1,
@@ -1466,8 +1466,8 @@
         styleNotes: "Светлые матовые стены, пол SPC под дуб, магнитные треки в общих зонах, тёплый свет 2700K в спальнях, тёплый пол на кухне и в санузлах.",
         refs: [],
         countryId: "kz",
-        regionId: "kz_zko",
-        cityId: "uralsk",
+        regionId: "kz_rep",
+        cityId: "almaty",
         reservePct: 10,
         budgetOverrides: {},
         points: JSON.parse(JSON.stringify(DEMO_POINTS)),
@@ -1485,7 +1485,11 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) return { ...createDefaultState(), ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = { ...createDefaultState(), ...JSON.parse(raw) };
+          if (parsed.title === "Жилой дом (2 этажа)") parsed.title = "Мой дизайн-проект";
+          return parsed;
+        }
       } catch (e) {}
       return createDefaultState();
     }
@@ -1532,11 +1536,9 @@
 
     function renderStepper() {
       document.getElementById("themeBtn").textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
-      const totalA = state.rooms.reduce((s, r) => s + (parseFloat(r.area) || 0), 0);
-      const { country, city } = getGeo();
       document.getElementById("headerSubtitle").textContent = window.innerWidth < 640
-        ? `${totalA.toFixed(1)} м² · ${city.name}`
-        : `${state.title} · ${totalA.toFixed(1)} м² · ${city.name}, ${country.name}`;
+        ? "3D-дизайн, смета и альбом РП"
+        : "Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП";
 
       document.getElementById("stepperBar").innerHTML = STEPS.map(s => {
         const active = s.n === state.step, passed = s.n < state.step;
