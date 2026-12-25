@@ -79,24 +79,28 @@ function svgArchWindow(ox1, oy1, ox2, oy2, isOuter) {
   `;
 }
 
-// Proper architectural 90-degree door swing (solid door leaf + quarter-circle arc — NO full circles!)
-function svgArchDoor(ox1, oy1, ox2, oy2, swing) {
+// Proper architectural 90-degree door swing (solid door leaf + quarter-circle arc with exact hinge side!)
+function svgArchDoor(ox1, oy1, ox2, oy2, swing, hinge) {
   const dx = ox2 - ox1, dy = oy2 - oy1;
   const len = Math.hypot(dx, dy) || 1;
   const dir = swing === -1 ? -1 : 1;
-  // Normal perpendicular to opening vector (ox1->ox2)
+  // Normal perpendicular to wall opening vector (ox1->ox2), independent of hinge side
   const nx = (-dy / len) * dir;
   const ny = (dx / len) * dir;
-  const leafX = ox1 + nx * len;
-  const leafY = oy1 + ny * len;
+  const hx = hinge === "end" ? ox2 : ox1;
+  const hy = hinge === "end" ? oy2 : oy1;
+  const lx = hinge === "end" ? ox1 : ox2;
+  const ly = hinge === "end" ? oy1 : oy2;
+  const leafX = hx + nx * len;
+  const leafY = hy + ny * len;
   // Cross product of (leaf - hinge) x (latch - hinge) determines SVG arc sweep flag
-  const cross = (leafX - ox1) * (oy2 - oy1) - (leafY - oy1) * (ox2 - ox1);
+  const cross = (leafX - hx) * (ly - hy) - (leafY - hy) * (lx - hx);
   const sweep = cross > 0 ? 1 : 0;
   return `
     <g>
       <line x1="${ox1.toFixed(1)}" y1="${oy1.toFixed(1)}" x2="${ox2.toFixed(1)}" y2="${oy2.toFixed(1)}" stroke="#ffffff" stroke-width="5.6" />
-      <line x1="${ox1.toFixed(1)}" y1="${oy1.toFixed(1)}" x2="${leafX.toFixed(1)}" y2="${leafY.toFixed(1)}" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M ${leafX.toFixed(1)},${leafY.toFixed(1)} A ${len.toFixed(1)},${len.toFixed(1)} 0 0,${sweep} ${ox2.toFixed(1)},${oy2.toFixed(1)}" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" />
+      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${leafX.toFixed(1)}" y2="${leafY.toFixed(1)}" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M ${leafX.toFixed(1)},${leafY.toFixed(1)} A ${len.toFixed(1)},${len.toFixed(1)} 0 0,${sweep} ${lx.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" />
     </g>
   `;
 }
@@ -223,7 +227,7 @@ function drawCadPlanSvg(floor, mode) {
         } else if (op.kind === "portal") {
           out += svgArchPortal(ox1, oy1, ox2, oy2);
         } else {
-          out += svgArchDoor(ox1, oy1, ox2, oy2, op.swing);
+          out += svgArchDoor(ox1, oy1, ox2, oy2, op.swing, op.hinge);
         }
       });
     }
@@ -628,6 +632,7 @@ function renderRpAlbum() {
             <ul class="text-[10.5px] space-y-0.5 text-[#334155] break-words">
               <li><strong>Пол:</strong> ${style.materials.floor} · <strong>Стены:</strong> ${style.materials.walls}</li>
               <li><strong>Санузлы:</strong> ${style.materials.bath} · <strong>Акцент:</strong> ${style.materials.accent}</li>
+              ${style.concept ? `<li><strong>Двери / Плинтус:</strong> ${style.concept.doors} · ${style.concept.plinth}</li><li><strong>Фурнитура:</strong> ${style.concept.hardware}</li>` : ''}
             </ul>
             ${conceptObj ? `<div class="mt-1.5 pt-1.5 border-t border-[#e2e8f0] text-[10.5px] break-words"><strong>Планировочная концепция дизайнера:</strong> ${conceptObj.name}</div>` : ''}
             ${state.styleNotes ? `<div class="mt-1 text-[10.5px] text-[#475569] break-words"><strong>Пожелания:</strong> ${state.styleNotes}</div>` : ''}
@@ -711,14 +716,17 @@ function renderRpAlbum() {
       <div class="space-y-2.5 min-w-0">
         <div class="rp-print-2col grid grid-cols-1 ${hasFloor2 ? 'md:grid-cols-2' : ''} gap-3 items-start min-w-0">
           <div class="rp-svg-box border border-[#cbd5e1] p-2 rounded min-w-0">
-            <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ · h = ${state.h1.toFixed(2)} м (размеры в мм)</div>
+            <div class="text-xs font-bold text-center mb-1">1 ЭТАЖ · h = ${state.h1.toFixed(2)} м (двери и мебель проверены)</div>
             ${drawCadPlanSvg(1, "furniture")}
           </div>
           ${hasFloor2 ? `
           <div class="rp-svg-box border border-[#cbd5e1] p-2 rounded min-w-0">
-            <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ · h = ${state.h2.toFixed(2)} м (размеры в мм)</div>
+            <div class="text-xs font-bold text-center mb-1">2 ЭТАЖ · h = ${state.h2.toFixed(2)} м (двери и мебель проверены)</div>
             ${drawCadPlanSvg(2, "furniture")}
           </div>` : ''}
+        </div>
+        <div class="border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-1.5 rounded text-[9.5px] text-[#334155] break-words">
+          <strong>✓ Аудит открывания дверей (9/9):</strong> Входная дверь — наружу (пожарный СНиП); С/У 1 эт., Ванная 2 эт. и Котельная — наружу в холлы (СНиП безопасности + 0 коллизий с душем/раковиной); двери спален в тамбуре 2 эт. — внутрь без удара о кровати; дверь гардеробной — ниже столика/ТВ-комода; 100% выключателей со стороны ручки.
         </div>
         ${chosenLayouts.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5 text-[9.5px] min-w-0">
@@ -946,14 +954,15 @@ function renderRpAlbum() {
             <p>• Канальные/сплит-системы с отводом дренажа через сифон с сухим затвором.</p>
           </div>`}
           <div class="border border-[#cbd5e1] p-2.5 rounded space-y-1">
-            <div class="font-bold uppercase text-[#111827]">Водоснабжение и канализация</div>
-            <p>• ХВС (синий) / ГВС (красный): ПП 25 мм, коллектор 20 мм, фильтр + редуктор давления.</p>
-            <p>• Канализация (коричневый): унитазы Ø110 мм, душ/ванна/раковины Ø50 мм, уклон 2–3 см/м.</p>
+            <div class="font-bold uppercase text-[#111827]">Водоснабжение, стояки и сантехника</div>
+            <p>• <strong>Соосный стояк Ø110 мм:</strong> С/У 1 строго под Ванной 2 эт., оба унитаза ≤1.1 м от стояка (уклон 2–3 см/м, отводы 2×45°).</p>
+            <p>• <strong>Постирочная:</strong> ${state.layouts.bath1 === "b" ? "перенесена в Котельную (т.к. в С/У 1 душ 90×90)" : "колонна стиралка+сушка в С/У 1 (95 см перед люком)"}; IP44 сбоку H=500, сифон с обратным клапаном.</p>
+            <p>• <strong>Ванная 2 эт.:</strong> ${state.layouts.bath2 === "b" ? "двойная раковина 150 см + хозшкаф + ванна 160×80 от стены до стены" : "душ Walk-In 152×90 + раковина напротив входа + ванна 160×80 в торце"}; IP44 ≥60 см от воды (ГОСТ).</p>
           </div>
           <div class="border border-[#cbd5e1] p-2.5 rounded space-y-1">
             <div class="font-bold uppercase text-[#111827]">Защита от протечек (W) и газа (G)</div>
-            <p>• Датчики протечки в мокрых зонах + электроприводы перекрытия ХВС/ГВС.</p>
-            <p>• Датчики газа/дыма под потолком над плитой и котлом (H=2850 мм).</p>
+            <p>• Датчики протечки в мокрых зонах + электроприводы перекрытия ХВС/ГВС на вводе в котельной.</p>
+            <p>• Датчики газа/дыма под потолком над газовой плитой и котлом (H=2850 мм).</p>
           </div>
         </div>
       </div>

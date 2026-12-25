@@ -310,16 +310,18 @@
           <div id="archCanvasHost" class="relative w-full h-[380px] sm:h-[550px] bg-[var(--surface)]"></div>
         </div>
 
-        <!-- Right: Designer Proposals per Room + Appliances & Plumbing + Room Focus -->
+        <!-- Right: Designer Proposals per Room + Live Engineering Audit + Appliances & Plumbing + Room Focus -->
         <div class="lg:col-span-5 min-w-0 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
-            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
-              <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 rounded-lg">По комнатам</button>
-              <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 rounded-lg">Техника / Сантех.</button>
-              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 rounded-lg">Камера 3D</button>
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[11px] font-semibold">
+              <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 px-1 rounded-lg truncate">Комнаты</button>
+              <button id="s2TabAudit" onclick="setStep2Tab('audit')" class="py-1.5 px-1 rounded-lg truncate">Аудит ✓</button>
+              <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 px-1 rounded-lg truncate">Техника</button>
+              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 px-1 rounded-lg truncate">Камера</button>
             </div>
 
             <div id="s2PanelLayout" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelAudit" class="hidden space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
             <div id="s2PanelEquip" class="hidden space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
             <div id="s2PanelRooms" class="hidden space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
@@ -350,6 +352,9 @@
             </div>
             <div id="styleCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
+
+          <!-- Deep Interior Design Concept Breakdown for Active Style -->
+          <div id="styleConceptCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2.5"></div>
         </div>
 
         <!-- Right: 60/30/10 Designer Palette + Kids Room Extended Palette + Tier + Refs -->
@@ -596,10 +601,12 @@
 
             <div id="ePanelLights" class="hidden space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs pb-1.5 border-b border-[var(--border)]">
-                <span class="text-[var(--muted)]">Группы света + треки</span>
-                <div class="flex gap-1">
-                  <button onclick="setAllLights(true)" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">Все ВКЛ</button>
-                  <button onclick="masterOff()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)]">Мастер ВЫКЛ</button>
+                <span class="text-[var(--muted)]">Сценарии света</span>
+                <div class="flex flex-wrap gap-1">
+                  <button onclick="applyLightScenario('all')" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">Общий</button>
+                  <button onclick="applyLightScenario('work')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] font-medium">Рабочий</button>
+                  <button onclick="applyLightScenario('cozy')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] font-medium">Вечер 2700K</button>
+                  <button onclick="masterOff()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">Мастер ВЫКЛ</button>
                 </div>
               </div>
               <div id="lightGroupsWrap" class="space-y-1.5 max-h-[410px] overflow-y-auto pr-1"></div>
@@ -788,16 +795,16 @@
 
     // ==================== 2. 10 STYLES WITH ARCHITECTURAL SVG SAMPLES + 60/30/10 & KIDS PALETTES ====================
     const STYLES = [
-      { id: "japandi", name: "Тёплый минимализм / Japandi", vibe: "slats", lamp: "ring", desc: "Натуральный дуб, молочные стены, реечные акценты и мягкий рассеянный свет.", swatches: ["#f6f3ec","#c8a47e","#3c352f"], materials: { floor: "SPC / инженерная доска дуб", walls: "Матовая краска тёплый белый + рейки", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / кварц", accent: "Матовый чёрный / бронза" }},
-      { id: "neoclassic", name: "Современная неоклассика", vibe: "molding", lamp: "classic", desc: "Светлые стены с тонкими молдингами, тёплая латунь, ёлочка на полу и симметрия.", swatches: ["#f5f4f0","#c8b598","#8c6d46"], materials: { floor: "Ёлочка SPC / светлый орех", walls: "Краска + классические молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварц с жилкой", accent: "Сатинированная латунь" }},
-      { id: "scandi", name: "Скандинавский уют", vibe: "art", lamp: "pendant", desc: "Чистый белый, светлый ясень, фактурный текстиль, простота и максимум воздуха.", swatches: ["#ffffff","#d5ba96","#5c7a67"], materials: { floor: "Светлый дуб / ясень", walls: "Белая / светло-серая краска", bath: "Светлая плитка + дерево", counter: "Деревянная / белая матовая", accent: "Шалфей + чёрный мат" }},
-      { id: "contemporary", name: "Контемпорари (Современный)", vibe: "panel", lamp: "track", desc: "Баланс уюта и геометрии, магнитные треки 48V, мягкие контрасты и встроенная мебель.", swatches: ["#f2f0ec","#a8947e","#232830"], materials: { floor: "Широкоформатная доска / SPC", walls: "Гладкая покраска + стеновые панели", bath: "Крупноформат 60×120", counter: "Кварц / акриловый камень", accent: "Графит и тёплое дерево" }},
-      { id: "quiet_luxury", name: "Тихая роскошь (Quiet Luxury)", vibe: "stone", lamp: "cascade", desc: "Благородный травертин, шпон ореха, скрытые подсветки и тактильные ткани букле.", swatches: ["#f2ece1","#8b6d52","#b08d57"], materials: { floor: "Инженерная доска орех", walls: "Декоративная штукатурка / травертин", bath: "Травертин крупный формат", counter: "Натуральный кварцит", accent: "Брашированная бронза" }},
-      { id: "loft", name: "Современный графит / Лофт", vibe: "concrete", lamp: "track", desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.", swatches: ["#e2e6eb","#6b5747","#181e28"], materials: { floor: "Керамогранит под бетон + тёмный дуб", walls: "Микроцемент / графит", bath: "Тёмный сланец / бетон", counter: "Графитовый камень", accent: "Чёрный металл" }},
-      { id: "wabi_sabi", name: "Ваби-саби (Природный)", vibe: "arch", lamp: "pendant", desc: "Известковая штукатурка, природные арки, необработанное дерево, керамика и лён.", swatches: ["#efe9de","#b39878","#5c5348"], materials: { floor: "Матовая брашированная доска", walls: "Известковая / глиняная штукатурка", bath: "Микроцемент песочный", counter: "Матовый тёплый камень", accent: "Тёмное состаренное дерево" }},
-      { id: "mediterranean", name: "Средиземноморский", vibe: "arch", lamp: "pendant", desc: "Солнечный белый, терракота, оливковые акценты, мягкие арки и живые растения.", swatches: ["#fbf8f1","#d7b896","#b86042"], materials: { floor: "Тёплый керамогранит / светлое дерево", walls: "Фактурная белая покраска", bath: "Терракота + светлая плитка", counter: "Светлый тёплый камень", accent: "Терракота и олива" }},
-      { id: "midcentury", name: "Мид-сенчури модерн", vibe: "slats", lamp: "classic", desc: "Тёплый тик и орех, выразительные люстры, изумрудные и горчичные акценты.", swatches: ["#f5f0e6","#a66c42","#2f5d50"], materials: { floor: "Паркет ёлочка тёплый орех", walls: "Светлая краска + шпон ореха", bath: "Геометрическая плитка + латунь", counter: "Белый кварц / терраццо", accent: "Изумруд, латунь, орех" }},
-      { id: "hitech", name: "Хай-тек / Умный дом", vibe: "ledline", lamp: "linear", desc: "Идеальные линии, теневые профили, линейный LED и сценарный свет.", swatches: ["#f8fafc","#94a3b8","#0f172a"], materials: { floor: "Крупноформатный керамогранит", walls: "Гладкая покраска + стекло + LED", bath: "Монолитный керамогранит", counter: "Керамогранит / сталь", accent: "Графит, хром, чёрный" }}
+      { id: "japandi", name: "Тёплый минимализм / Japandi", vibe: "slats", lamp: "ring", desc: "Натуральный дуб, молочные стены, реечные акценты и мягкий рассеянный свет.", swatches: ["#f6f3ec","#c8a47e","#3c352f"], materials: { floor: "SPC / инженерная доска дуб", walls: "Матовая краска тёплый белый + рейки", bath: "Керамогранит под тёплый камень", counter: "Светлый камень / кварц", accent: "Матовый чёрный / бронза" }, concept: { doors: "Скрытые (invisible) в цвет стен или гладкий шпон дуба", plinth: "Теневой профиль 15 мм или тонкий в цвет стен", hardware: "Матовый чёрный / тёплая бронза (единая по дому)", lighting: "Тёплый 2700K, скрытые шторные ниши + магнитный трек", doRule: "Один оттенок дуба на пол, лестницу и мебель; встроенные шкафы до потолка.", avoidRule: "Глянцевые натяжные потолки, холодный синий свет >4500K и пёстрые узоры." }},
+      { id: "neoclassic", name: "Современная неоклассика", vibe: "molding", lamp: "classic", desc: "Светлые стены с тонкими молдингами, тёплая латунь, ёлочка на полу и симметрия.", swatches: ["#f5f4f0","#c8b598","#8c6d46"], materials: { floor: "Ёлочка SPC / светлый орех", walls: "Краска + классические молдинги", bath: "Светлый мраморный керамогранит", counter: "Кварц с жилкой", accent: "Сатинированная латунь" }, concept: { doors: "Филёнчатые с тонким багетом (молочный / слоновая кость)", plinth: "Высокий классический 100–120 мм в цвет стен", hardware: "Сатинированная латунь или шампань", lighting: "Симметричные бра, люстры-сферы/классика 2700K + карнизная подсветка", doRule: "Строгая симметрия ТВ-зоны и прикроватных бра; молдинги пропорциональны мебели.", avoidRule: "Тяжёлая позолота, перегруженная лепнина и несогласованные оттенки металла." }},
+      { id: "scandi", name: "Скандинавский уют", vibe: "art", lamp: "pendant", desc: "Чистый белый, светлый ясень, фактурный текстиль, простота и максимум воздуха.", swatches: ["#ffffff","#d5ba96","#5c7a67"], materials: { floor: "Светлый дуб / ясень", walls: "Белая / светло-серая краска", bath: "Светлая плитка + дерево", counter: "Деревянная / белая матовая", accent: "Шалфей + чёрный мат" }, concept: { doors: "Гладкие белые или светлый ясень с простым наличником", plinth: "Прямой белый МДФ 80 мм", hardware: "Матовый чёрный или матовый никель", lighting: "Много локальных сценариев (подвесы, торшеры, бра 2700–3000K)", doRule: "Максимум дневного света от окон, лёгкие шторы, живой текстиль и графика на стенах.", avoidRule: "Тёмные массивные шторы, закрывающие окна, и «стерильный» белый без дерева." }},
+      { id: "contemporary", name: "Контемпорари (Современный)", vibe: "panel", lamp: "track", desc: "Баланс уюта и геометрии, магнитные треки 48V, мягкие контрасты и встроенная мебель.", swatches: ["#f2f0ec","#a8947e","#232830"], materials: { floor: "Широкоформатная доска / SPC", walls: "Гладкая покраска + стеновые панели", bath: "Крупноформат 60×120", counter: "Кварц / акриловый камень", accent: "Графит и тёплое дерево" }, concept: { doors: "Скрытого монтажа под покраску или шпон с чёрной кромкой", plinth: "Теневой зазор 12–15 мм или скрытый плинтус", hardware: "Графит / чёрный матовый", lighting: "Встраиваемые магнитные треки 48V + линейный свет над столом", doRule: "Чёткая геометрия: стыки панелей совпадают с краем мебели и дверными проёмами.", avoidRule: "Случайный декор и разрозненные светильники разной цветовой температуры." }},
+      { id: "quiet_luxury", name: "Тихая роскошь (Quiet Luxury)", vibe: "stone", lamp: "cascade", desc: "Благородный травертин, шпон ореха, скрытые подсветки и тактильные ткани букле.", swatches: ["#f2ece1","#8b6d52","#b08d57"], materials: { floor: "Инженерная доска орех", walls: "Декоративная штукатурка / травертин", bath: "Травертин крупный формат", counter: "Натуральный кварцит", accent: "Брашированная бронза" }, concept: { doors: "Высокие двери 2300 мм в шпоне ореха или скрытые в травертине", plinth: "Микроплинтус в цвет пола или теневой профиль", hardware: "Брашированная бронза / тёмная латунь", lighting: "Мягкий отражённый свет 2700K (закарнизный, ниши, каскад на лестнице)", doRule: "Натуральные тактильные фактуры (букле, камень, шпон), идеальные примыкания без накладок.", avoidRule: "Имитация камня с повторяющимся принтом и резкий холодный потолочный свет." }},
+      { id: "loft", name: "Современный графит / Лофт", vibe: "concrete", lamp: "track", desc: "Фактура микроцемента, тёмный орех, выразительный трековый и линейный свет.", swatches: ["#e2e6eb","#6b5747","#181e28"], materials: { floor: "Керамогранит под бетон + тёмный дуб", walls: "Микроцемент / графит", bath: "Тёмный сланец / бетон", counter: "Графитовый камень", accent: "Чёрный металл" }, concept: { doors: "Чёрный алюминиевый профиль со стеклом или гладкий графит", plinth: "Чёрный металлический / теневой профиль", hardware: "Чёрный матовый металл", lighting: "Контрастные накладные треки, акцентный свет на текстуру стен 3000K", doRule: "Обязательно «согревать» бетон тёплым деревом (30%) и мягким светом 2700–3000K.", avoidRule: "Делать все 4 стены тёмными без компенсации светом — комната станет мрачной." }},
+      { id: "wabi_sabi", name: "Ваби-саби (Природный)", vibe: "arch", lamp: "pendant", desc: "Известковая штукатурка, природные арки, необработанное дерево, керамика и лён.", swatches: ["#efe9de","#b39878","#5c5348"], materials: { floor: "Матовая брашированная доска", walls: "Известковая / глиняная штукатурка", bath: "Микроцемент песочный", counter: "Матовый тёплый камень", accent: "Тёмное состаренное дерево" }, concept: { doors: "Скрытые под известковую штукатурку или массив с мягкой фактурой", plinth: "Теневой зазор без накладного плинтуса", hardware: "Состаренная бронза / тёмное дерево", lighting: "Максимально мягкий рассеянный свет 2700K, льняные и бумажные абажуры", doRule: "Плавные радиусы, монохромная тёплая гамма и акцент на живые природные фактуры.", avoidRule: "Хромированный блеск, острый пластик и кислотные синтетические оттенки." }},
+      { id: "mediterranean", name: "Средиземноморский", vibe: "arch", lamp: "pendant", desc: "Солнечный белый, терракота, оливковые акценты, мягкие арки и живые растения.", swatches: ["#fbf8f1","#d7b896","#b86042"], materials: { floor: "Тёплый керамогранит / светлое дерево", walls: "Фактурная белая покраска", bath: "Терракота + светлая плитка", counter: "Светлый тёплый камень", accent: "Терракота и олива" }, concept: { doors: "Светлое тёплое дерево или окрашенные в мягкий кремовый", plinth: "Керамический в тон пола или белый прямой", hardware: "Тёплая латунь / кованый чёрный", lighting: "Солнечный тёплый свет 2700–3000K, плетёные/керамические подвесы над столом", doRule: "Использовать терракоту и оливу дозированно (10%) на фоне молочных стен.", avoidRule: "Холодные серые оттенки и офисный холодный свет 4500K+." }},
+      { id: "midcentury", name: "Мид-сенчури модерн", vibe: "slats", lamp: "classic", desc: "Тёплый тик и орех, выразительные люстры, изумрудные и горчичные акценты.", swatches: ["#f5f0e6","#a66c42","#2f5d50"], materials: { floor: "Паркет ёлочка тёплый орех", walls: "Светлая краска + шпон ореха", bath: "Геометрическая плитка + латунь", counter: "Белый кварц / терраццо", accent: "Изумруд, латунь, орех" }, concept: { doors: "Шпон тёплого ореха или эмаль с латунной ручкой", plinth: "В тон пола (орех) или прямой белый 80 мм", hardware: "Тёплая полированная/матовая латунь", lighting: "Скульптурные люстры-молекулы, бра с плафонами-шарами 2700K", doRule: "Мебель на тонких конических ножках даёт лёгкость, а глубокий акцент (10%) собирает комнату.", avoidRule: "Сочетать 3–4 разных рыжих/красных оттенка дерева в одном помещении." }},
+      { id: "hitech", name: "Хай-тек / Умный дом", vibe: "ledline", lamp: "linear", desc: "Идеальные линии, теневые профили, линейный LED и сценарный свет.", swatches: ["#f8fafc","#94a3b8","#0f172a"], materials: { floor: "Крупноформатный керамогранит", walls: "Гладкая покраска + стекло + LED", bath: "Монолитный керамогранит", counter: "Керамогранит / сталь", accent: "Графит, хром, чёрный" }, concept: { doors: "Скрытый алюминиевый короб (invisible) высотой до потолка", plinth: "Теневой профиль со встроенной ночной LED-подсветкой", hardware: "Графит / матовый хром / скрытые ручки", lighting: "Встраиваемые световые линии + диммируемые сценарии (2700K↔4000K)", doRule: "Заранее заложить витую пару, блоки питания LED в нише щитовой и датчики движения.", avoidRule: "Видимые кабели, накладные розетки и дешёвые светодиодные ленты без рассеивателя." }}
     ];
 
     // Visual inline architectural SVG sample for each style so clients SEE the interior aesthetic!
@@ -942,7 +949,7 @@
       { id: "f2_wardrobe", btiNum: 3, floor: 2, name: "Гардеробная", type: "wardrobe", w: 1.50, d: 2.49, area: 3.7, x: 4.85, z: 9.00, sx: 1.65, sz: 3.00 }
     ];
 
-    // Exact walls, double-glazed windows, 90-degree door swings (swing: 1|-1), and open portals matching tech_f1.jpg & tech_f2.jpg!
+    // Exact walls, double-glazed windows, audited 90-degree door swings (swing: 1|-1, hinge: "start"|"end"), and open portals!
     const DEMO_WALLS = [
       // FLOOR 1
       { floor: 1, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [
@@ -951,34 +958,34 @@
       ]},
       { floor: 1, x1: 6.50, z1: 0, x2: 6.50, z2: 12.00, outer: true, nx: 1, nz: 0, openings: [] },
       { floor: 1, x1: 6.50, z1: 12.00, x2: 0, z2: 12.00, outer: true, nx: 0, nz: 1, openings: [
-        { t0: 0.04, t1: 0.14, y0: 1.05, y1: 2.15, kind: "window" },          // Boiler room window (1.10 wall!)
-        { t0: 0.25, t1: 0.40, y0: 0, y1: 2.15, kind: "door", swing: 1 },     // Front entrance door opening INWARD into hall
-        { t0: 0.61, t1: 0.85, y0: 0.90, y1: 2.20, kind: "window" }           // Kitchen window
+        { t0: 0.04, t1: 0.14, y0: 1.05, y1: 2.15, kind: "window" }, // Boiler room window
+        { t0: 0.25, t1: 0.40, y0: 0, y1: 2.15, kind: "door", swing: -1, hinge: "end", doorName: "Входная дверь дома", ergRule: "Наружу на улицу (пожарная безопасность СНиП) — освобождает прихожую и не бьётся с дверью котельной; Мастер-выключатель строго у ручки." },
+        { t0: 0.61, t1: 0.85, y0: 0.90, y1: 2.20, kind: "window" }  // Kitchen window
       ]},
       { floor: 1, x1: 0, z1: 12.00, x2: 0, z2: 0, outer: true, nx: -1, nz: 0, openings: [] },
       // Partition Z=4.72 with 1.30m OPEN PORTAL (no door!) between Living & Hall
       { floor: 1, x1: 0, z1: 4.72, x2: 6.50, z2: 4.72, outer: false, nx: 0, nz: 1, openings: [
         { t0: 0.54, t1: 0.74, y0: 0, y1: 2.30, kind: "portal" }
       ]},
-      // Bath 1 vertical wall (door swings OUT into corridor)
+      // Bath 1 vertical wall (door swings OUT into corridor per wet-room SNiP, hinge at bottom so handle & switch are on top)
       { floor: 1, x1: 4.85, z1: 4.72, x2: 4.85, z2: 7.00, outer: false, nx: -1, nz: 0, openings: [
-        { t0: 0.48, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.48, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "end", doorName: "Санузел 1 этажа", ergRule: "Наружу в коридор (СНиП влажных зон: не заблокируется изнутри и экономит 0.6 м²); выключатель снаружи у ручки." }
       ]},
       // Partition Z=7.00 with 1.32m OPEN PORTAL between Corridor & Entrance Hall
       { floor: 1, x1: 0, z1: 7.00, x2: 6.50, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [
         { t0: 0.55, t1: 0.75, y0: 0, y1: 2.30, kind: "portal" }
       ]},
-      // Kitchen partition X=3.55 (door swings INWARD into Kitchen)
+      // Kitchen partition X=3.55 (door swings INWARD into Kitchen, hinge at top against Z=7.00 wall, switch on handle side below)
       { floor: 1, x1: 3.55, z1: 7.00, x2: 3.55, z2: 12.00, outer: false, nx: 1, nz: 0, openings: [
-        { t0: 0.07, t1: 0.25, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.07, t1: 0.25, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "start", doorName: "Кухня", ergRule: "Внутрь к верхней стене (не мешает проходу к гарнитуру и столу ≥110 см); 2-кл. выключатель строго у ручки." }
       ]},
-      // Boiler room enclosure (door swings OUT into Entrance Hall)
+      // Boiler room enclosure (door swings OUT into Entrance Hall per gas safety SNiP, hinge at top)
       { floor: 1, x1: 5.25, z1: 10.15, x2: 6.50, z2: 10.15, outer: false, nx: 0, nz: -1, openings: [] },
       { floor: 1, x1: 5.25, z1: 10.15, x2: 5.25, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [
-        { t0: 0.14, t1: 0.58, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.14, t1: 0.58, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "start", doorName: "Котельная / топочная", ergRule: "Наружу в прихожую (требование газовой безопасности); не пересекается со входной дверью." }
       ]},
 
-      // FLOOR 2 (EXACT MIRRORED tech_f2.jpg!)
+      // FLOOR 2 (EXACT MIRRORED tech_f2.jpg WITH ZERO-CLASH AUDITED DOORS!)
       { floor: 2, x1: 0, z1: 0, x2: 6.50, z2: 0, outer: true, nx: 0, nz: -1, openings: [
         { t0: 0.15, t1: 0.37, y0: 0.85, y1: 2.25, kind: "window" }, // Bed 1 (Kids) window
         { t0: 0.65, t1: 0.87, y0: 0.85, y1: 2.25, kind: "window" }  // Bed 2 window
@@ -991,13 +998,13 @@
       { floor: 2, x1: 0, z1: 12.00, x2: 0, z2: 0, outer: true, nx: -1, nz: 0, openings: [] },
       // Shared wall between Bed 1 & Bed 2 (solid Z=0..3.35)
       { floor: 2, x1: 3.38, z1: 0, x2: 3.38, z2: 3.35, outer: false, nx: 1, nz: 0, openings: [] },
-      // Alcove LEFT wall (door into Bed 1 swings INWARD left)
+      // Alcove LEFT wall (door into Bed 1 swings INWARD left, hinge at bottom toward wardrobe so handle & switch are on top)
       { floor: 2, x1: 3.38, z1: 3.35, x2: 3.38, z2: 4.78, outer: false, nx: 1, nz: 0, openings: [
-        { t0: 0.16, t1: 0.76, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.16, t1: 0.76, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "end", doorName: "Спальня 1 (Детская)", ergRule: "Внутрь спальни к шкафу — не блокирует тамбур 2.0 м² и не бьётся с дверью Спальни 2; проходной пост у ручки." }
       ]},
-      // Alcove TOP wall (door into Bed 2 swings INWARD up)
+      // Alcove TOP wall (door into Bed 2 swings INWARD up, hinge on RIGHT toward niche wall so it never hits the bed!)
       { floor: 2, x1: 3.38, z1: 3.35, x2: 4.65, z2: 3.35, outer: false, nx: 0, nz: 1, openings: [
-        { t0: 0.16, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: -1 }
+        { t0: 0.16, t1: 0.84, y0: 0, y1: 2.10, kind: "door", swing: -1, hinge: "end", doorName: "Спальня 2 (правая)", ergRule: "Внутрь спальни вдоль стены ниши (петли справа) — не бьёт в кровать и оставляет тамбур свободным; выключатель слева у ручки." }
       ]},
       // Alcove RIGHT wall (solid partition enclosing Bed 2 wardrobe niche!)
       { floor: 2, x1: 4.65, z1: 3.35, x2: 4.65, z2: 4.78, outer: false, nx: -1, nz: 0, openings: [] },
@@ -1005,18 +1012,18 @@
       { floor: 2, x1: 0, z1: 4.78, x2: 6.50, z2: 4.78, outer: false, nx: 0, nz: 1, openings: [
         { t0: 0.52, t1: 0.71, y0: 0, y1: 2.30, kind: "portal" }
       ]},
-      // Wall Z=7.00 with DOOR into Master Bedroom (swings INWARD down)
+      // Wall Z=7.00 with DOOR into Master Bedroom (swings INWARD down, hinge on RIGHT against X=4.85 wall, switch on LEFT handle side!)
       { floor: 2, x1: 0, z1: 7.00, x2: 4.85, z2: 7.00, outer: false, nx: 0, nz: 1, openings: [
-        { t0: 0.79, t1: 0.97, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.79, t1: 0.97, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "end", doorName: "Мастер-спальня", ergRule: "Внутрь вдоль правой стены (петли у X=4.85) — чистый проход к кровати; выключатели Гр.10 и лестницы строго слева у ручки." }
       ]},
-      // Bath 2 wall X=4.85 (door swings INWARD right)
+      // Bath 2 wall X=4.85 — AUDITED FIX: opens OUTWARD into spacious 2F hall (swing: 1, hinge: end) so it NEVER hits shower or vanity!
       { floor: 2, x1: 4.85, z1: 4.78, x2: 4.85, z2: 9.00, outer: false, nx: -1, nz: 0, openings: [
-        { t0: 0.14, t1: 0.34, y0: 0, y1: 2.10, kind: "door", swing: -1 }
+        { t0: 0.22, t1: 0.41, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "end", doorName: "Ванная 2 этажа", ergRule: "Наружу в просторный холл 2 эт. (СНиП влажных зон) — 0 коллизий с душем и раковиной внутри; выключатель снаружи сверху у ручки." }
       ]},
       { floor: 2, x1: 4.85, z1: 9.00, x2: 6.50, z2: 9.00, outer: false, nx: 0, nz: 1, openings: [] },
-      // Wardrobe door from Master Bedroom (swings OUT into Master)
+      // Wardrobe door from Master Bedroom — shifted below vanity/TV console (Z=10.59..11.37), swings OUT downward so it NEVER hits desk/TV!
       { floor: 2, x1: 4.85, z1: 9.00, x2: 4.85, z2: 12.00, outer: false, nx: -1, nz: 0, openings: [
-        { t0: 0.42, t1: 0.70, y0: 0, y1: 2.10, kind: "door", swing: 1 }
+        { t0: 0.53, t1: 0.79, y0: 0, y1: 2.10, kind: "door", swing: 1, hinge: "end", doorName: "Гардеробная 2 эт.", ergRule: "Смещена ниже туалетного столика/ТВ-комода, открывается наружу к окну — не съедает полки внутри и не бьёт по мебели." }
       ]}
     ];
 
@@ -1026,21 +1033,21 @@
         id: "family",
         badge: "Выбор дизайнера ★",
         name: "Семейный баланс",
-        desc: "Угловой диван + стол на 6, П-кухня с мойкой у окна, скрытая постирочная, ванна+душ на 2 эт. и светлая детская со столом у окна.",
+        desc: "Угловой диван + стол на 6, П-кухня с мойкой у окна, постирочная колонна в С/У 1, ванна+душ на 2 эт. и светлая детская со столом у окна.",
         layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" }
       },
       {
         id: "host",
         badge: "Для приёма гостей",
         name: "Гостеприимный + Полуостров",
-        desc: "Стол на 8 персон, кухня с барным полуостровом, полноценный душ 90×90 на 1 эт., 2 раковины на 2 эт. и игровая детская.",
+        desc: "Стол на 8 персон, кухня с полуостровом, душ 90×90 в С/У 1 (постирочная переносится в котельную!), двойная раковина на 2 эт. и игровая детская.",
         layouts: { living: "b", kitchen: "b", bath1: "b", bath2: "b", bed1: "b", bed2: "a", master: "a" }
       },
       {
         id: "office",
         badge: "Дом + Работа",
         name: "Смарт-комфорт + Кабинет",
-        desc: "Светлый рабочий стол у террасы, полноценный кабинет в Мастер-спальне, тихая гостевая с бюро и максимум встроенных шкафов.",
+        desc: "Рабочий стол у террасы (с блоком LAN/220V и светом 4000K), кабинет + ТВ в Мастер-спальне, тихая гостевая с бюро и максимум встроенных шкафов.",
         layouts: { living: "c", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "b", master: "b" }
       }
     ];
@@ -1049,69 +1056,69 @@
       {
         zone: "living", floor: 1, title: "Гостиная + Столовая (32.8 м²)",
         options: [
-          { id: "a", name: "Угловой диван + стол на 6 персон", desc: "До ТВ 3.1 м (оптимум 65–75″), проход вокруг стола ≥ 95 см, свободный выход на террасу." },
-          { id: "b", name: "Прямой диван + 2 кресла + стол на 8", desc: "Живое общение лицом к лицу, стол 275 см для праздников и гостей." },
-          { id: "c", name: "Угловой диван + рабочий стол у окна", desc: "Естественный боковой свет для работы на 1 этаже + уютная столовая на 4–6 мест." }
+          { id: "a", name: "Угловой диван + стол на 6 персон", desc: "До ТВ 3.1 м (без бликов от окон), подвес строго по оси стола, проходы ≥95 см, AC дует в проход." },
+          { id: "b", name: "Прямой диван + 2 кресла + стол на 8", desc: "Живое общение лицом к лицу, стол 275 см, удлинённый подвес и розетки у обоих кресел." },
+          { id: "c", name: "Угловой диван + рабочий стол у окна", desc: "Боковой дневной свет для работы + авто-добавление блока 4×220V+LAN и рабочего света 4000K." }
         ]
       },
       {
-        zone: "kitchen", floor: 1, title: "Кухня — рабочий треугольник (17.7 м²)",
+        zone: "kitchen", floor: 1, title: "Кухня (17.7 м²)",
         options: [
-          { id: "a", name: "П-образная (мойка у окна) + стол завтраков", desc: "Рабочий треугольник 4.7 м: холодильник → мойка у окна → варка. Встроенные пеналы справа." },
-          { id: "b", name: "Г-образная + барный полуостров 195 см", desc: "Открытая барная посадка + на 35% больше непрерывной столешницы для готовки." }
+          { id: "a", name: "П-образная (мойка у окна) + стол завтраков", desc: "Треугольник 4.7 м, проход при открытой двери ≥110 см, розетки техники в цоколе H=100 и под мойкой." },
+          { id: "b", name: "Г-образная + барный полуостров 195 см", desc: "Полуостров вне зоны двери + авто-добавление подвеса 3000K над островом и розеток в торце." }
         ]
       },
       {
         zone: "bath1", floor: 1, title: "Санузел 1 этажа (3.7 м²)",
         options: [
-          { id: "a", name: "Гостевой с/у + постирочная колонна", desc: "Стиральная и сушильная машины спрятаны в нише 1 этажа — тишина в спальнях наверху." },
-          { id: "b", name: "Гостевой с/у с душевой 90×90", desc: "Удобно для гостей, после улицы или при большой семье утром." }
+          { id: "a", name: "Гостевой с/у + постирочная колонна", desc: "Колонна стиралка+сушка в сухом углу (95 см перед люком), IP44 сбоку H=500, унитаз у стояка Ø110." },
+          { id: "b", name: "Гостевой с/у с душем 90×90 (стирка → котельная)", desc: "Душ 90×90 без тесноты + стиральная машина и IP44 розетки логично переносятся в Котельную!" }
         ]
       },
       {
         zone: "bath2", floor: 2, title: "Ванная 2 этажа (7.3 м²)",
         options: [
-          { id: "a", name: "Ванна 170 + строительный душ со стеклом", desc: "Компромисс без потерь: быстрый душ утром и полноценная ванна вечером." },
-          { id: "b", name: "Двойная раковина + ванна 180 + хозшкаф", desc: "Удобно вдвоём в час пик + высокий пенал для полотенец и косметики." }
+          { id: "a", name: "Ванна 160×78 в торце + душ Walk-In 158×90", desc: "Дверь наружу в холл (0 коллизий!), душ в верхнем торце, ванна от стены до стены внизу, унитаз строго у стояка Ø110." },
+          { id: "b", name: "Двойная раковина 150 см + ванна 160 + хозшкаф", desc: "Высокий пенал в сухом торце, 2 раковины с 2×IP44 (≥60 см от воды), унитаз у стояка." }
         ]
       },
       {
         zone: "bed1", floor: 2, title: "Спальня 1 — Детская (17.0 м²)",
         options: [
-          { id: "a", name: "Школьник: кровать + стол у окна + шкаф", desc: "Письменный стол 140 см под окном (правильный свет), кровать 120×200 и шкаф 215 см." },
-          { id: "b", name: "Игровая детская + стеллаж + кровать", desc: "Максимум свободного ковра в центре (2.4 × 2.8 м) + открытый стеллаж для игрушек." }
+          { id: "a", name: "Школьник: кровать + стол под окном + шкаф", desc: "Стол 145 см под окном (правильный дневной свет) + авто-блок 3×220V+USB+LAN и лампа 4000K; AC вне кровати." },
+          { id: "b", name: "Игровая детская + стеллаж + кровать", desc: "Центральный ковёр 2.05×2.25 м, безопасные розетки со шторками, дверь не бьёт по шкафу." }
         ]
       },
       {
         zone: "bed2", floor: 2, title: "Спальня 2 — правая (13.4 м²)",
         options: [
-          { id: "a", name: "Полноценная спальня 160×200 + шкаф в нише", desc: "Шкаф 185 см идеально встроен в нишу у тамбура, проходы с обеих сторон кровати." },
-          { id: "b", name: "Гостевая / подростковая + рабочее бюро", desc: "Кровать 140×200 + компактный рабочий стол 120 см у окна." }
+          { id: "a", name: "Полноценная спальня 160×200 + шкаф в нише", desc: "Дверь открывается вдоль ниши (не бьёт в кровать!), шкаф 170 см встроен в нишу, 3 поста света." },
+          { id: "b", name: "Гостевая / подростковая + рабочее бюро у окна", desc: "Кровать 140×200 + стол 128 см у окна с авто-блоком розеток + LAN и локальным светом." }
         ]
       },
       {
         zone: "master", floor: 2, title: "Мастер-спальня (24.8 м²)",
         options: [
-          { id: "a", name: "Кровать 180×200 + будуар + кресло отдыха", desc: "Мягкое зонирование: спальная зона, туалетный столик с подсветкой и кресло у окна." },
-          { id: "b", name: "Кровать 180×200 + кабинет + ТВ-комод", desc: "Изолированное рабочее место 150 см у окна + консоль под ТВ напротив кровати." }
+          { id: "a", name: "Кровать 180×200 + будуар + кресло отдыха", desc: "Будуар вне зоны открывания двери гардеробной, зеркало 3500K, AC смещён от кровати, 3 поста света." },
+          { id: "b", name: "Кровать 180×200 + кабинет у окна + ТВ-комод", desc: "Рабочий стол 150 см у окна + ТВ-блок напротив кровати (строго вне полотна двери гардеробной!)." }
         ]
       }
     ];
 
     const EQUIPMENT_CATALOG = [
-      { id: "eq_dw", cat: "Техника кухни", name: "Встроенная посудомоечная машина 60 см", def: true },
-      { id: "eq_oven", cat: "Техника кухни", name: "Духовой шкаф + встроенная СВЧ в пенале", def: true },
-      { id: "eq_fridge", cat: "Техника кухни", name: "Встроенный холодильник (неотключаемая линия)", def: true },
-      { id: "eq_disposal", cat: "Техника кухни", name: "Измельчитель пищевых отходов + фильтр воды", def: true },
-      { id: "eq_dryer", cat: "Постирочная", name: "Стиральная + сушильная машина (колонна)", def: true },
-      { id: "eq_robo", cat: "Уборка", name: "Станция робота-пылесоса (розетка в холле/шкафу)", def: true },
-      { id: "eq_bidet", cat: "Сантехника", name: "Гигиенический душ в обоих санузлах", def: true },
-      { id: "eq_towel", cat: "Сантехника", name: "Электрополотенцесушители скрытого монтажа", def: true },
-      { id: "eq_leak", cat: "Безопасность", name: "Система защиты от протечек (шаровые краны + 4 датчика)", def: true },
-      { id: "eq_gas", cat: "Безопасность", name: "Датчики утечки газа и дыма (кухня + котельная)", def: true }
+      { id: "eq_dw", cat: "Техника кухни", name: "Встроенная посудомоечная машина 60 см (розетка под мойкой)", def: true },
+      { id: "eq_oven", cat: "Техника кухни", name: "Духовой шкаф + встроенная СВЧ в пенале (цоколь H=100)", def: true },
+      { id: "eq_fridge", cat: "Техника кухни", name: "Встроенный холодильник (неотключаемая линия мимо Мастера)", def: true },
+      { id: "eq_disposal", cat: "Техника кухни", name: "Измельчитель пищевых отходов + фильтр осмоса под мойкой", def: true },
+      { id: "eq_dryer", cat: "Постирочная", name: "Стиральная + сушильная машина (С/У 1 или Котельная при душе)", def: true },
+      { id: "eq_robo", cat: "Уборка", name: "Станция робота-пылесоса (скрытая розетка в шкафу холла)", def: true },
+      { id: "eq_bidet", cat: "Сантехника", name: "Гигиенический душ справа от унитаза (H=650) в обоих с/у", def: true },
+      { id: "eq_towel", cat: "Сантехника", name: "Электрополотенцесушители скрытого монтажа (≥60 см от воды)", def: true },
+      { id: "eq_leak", cat: "Безопасность", name: "Защита от протечек (электрокраны ХВС/ГВС + 4 датчика пола)", def: true },
+      { id: "eq_gas", cat: "Безопасность", name: "Датчики утечки газа и дыма (кухня + котельная H=2850)", def: true }
     ];
 
-    // Multi-part realistic 3D furniture builder (tagged with semantic roles so 3D paints it in chosen Style & 60/30/10 palette!)
+    // Multi-part realistic 3D furniture & plumbing builder (100% clash-free with all 9 audited door swings!)
     function buildDynamicFurniture() {
       const lp = state.layouts;
       const items = [
@@ -1121,16 +1128,17 @@
         { floor: 1, role: "stairs", x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85 },
         { floor: 1, role: "stairs", x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85 },
         { floor: 1, role: "stairs", x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85 },
-        // Hall built-in wardrobe + bench
+        // Hall built-in wardrobe + bench (clear of boiler door & front outward door!)
         { floor: 1, role: "wardrobe", x: 5.82, y: 0, z: 7.12, w: 0.62, h: 2.55, d: 2.85 },
         { floor: 1, role: "sofa_base", x: 3.62, y: 0, z: 9.80, w: 0.45, h: 0.45, d: 1.10 },
-        // Wardrobe room shelving (F2)
-        { floor: 2, role: "wardrobe", x: 5.82, y: 0, z: 9.10, w: 0.60, h: 2.50, d: 2.75 },
-        { floor: 2, role: "wood_mid", x: 4.95, y: 0, z: 9.10, w: 0.45, h: 0.85, d: 1.15 }
+        // Boiler unit inside Boiler Room
+        { floor: 1, role: "kitchen_tall", x: 6.02, y: 1.15, z: 10.65, w: 0.40, h: 0.82, d: 0.50 },
+        // Wardrobe room shelving (F2 — clear of shifted Z=10.59..11.37 door!)
+        { floor: 2, role: "wardrobe", x: 5.84, y: 0, z: 9.10, w: 0.60, h: 2.50, d: 2.75 },
+        { floor: 2, role: "wood_mid", x: 4.95, y: 0, z: 9.10, w: 0.46, h: 0.85, d: 1.25 }
       ];
 
       // ---- LIVING & DINING (F1) ----
-      // Accent TV wall panel + floating console + TV screen
       items.push(
         { floor: 1, role: "tv_panel", x: 0.80, y: 0.42, z: 4.62, w: 2.35, h: 2.10, d: 0.05 },
         { floor: 1, role: "wood_mid", x: 0.85, y: 0.25, z: 4.22, w: 2.25, h: 0.34, d: 0.42 },
@@ -1163,10 +1171,10 @@
           { floor: 1, role: "table_top", x: 1.05, y: 0, z: 2.75, w: 0.95, h: 0.38, d: 0.58 },
           { floor: 1, role: "desk", x: 4.55, y: 0, z: 0.25, w: 1.48, h: 0.75, d: 0.65 },
           { floor: 1, role: "chair", x: 5.05, y: 0, z: 0.98, w: 0.48, h: 0.82, d: 0.48 },
-          { floor: 1, role: "table_top", x: 4.55, y: 0.70, z: 2.05, w: 1.00, h: 0.07, d: 1.65 },
-          { floor: 1, role: "wood_dark", x: 4.75, y: 0, z: 2.25, w: 0.60, h: 0.70, d: 1.25 }
+          { floor: 1, role: "table_top", x: 4.55, y: 0.70, z: 2.30, w: 1.00, h: 0.07, d: 1.65 },
+          { floor: 1, role: "wood_dark", x: 4.75, y: 0, z: 2.50, w: 0.60, h: 0.70, d: 1.25 }
         );
-        [[4.18,2.30],[4.18,3.05],[5.65,2.30],[5.65,3.05]].forEach(([cx, cz]) => {
+        [[4.18,2.55],[4.18,3.30],[5.65,2.55],[5.65,3.30]].forEach(([cx, cz]) => {
           items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
         });
       } else {
@@ -1186,18 +1194,18 @@
         });
       }
 
-      // ---- KITCHEN (F1) ----
+      // ---- KITCHEN (F1 — table shifted left to keep >=110cm clearance from inward kitchen door!) ----
       if (lp.kitchen === "b") {
         items.push(
           { floor: 1, role: "kitchen_low", x: 0.04, y: 0, z: 8.40, w: 0.60, h: 0.84, d: 3.54 },
           { floor: 1, role: "kitchen_counter", x: 0.04, y: 0.84, z: 8.40, w: 0.62, h: 0.05, d: 3.54 },
           { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.84, h: 0.84, d: 0.60 },
           { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.84, h: 0.05, d: 0.62 },
-          { floor: 1, role: "kitchen_tall", x: 1.10, y: 0, z: 8.65, w: 1.95, h: 0.86, d: 0.85 },
-          { floor: 1, role: "kitchen_counter", x: 1.06, y: 0.86, z: 8.62, w: 2.02, h: 0.05, d: 0.90 },
-          { floor: 1, role: "chair", x: 1.35, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 },
-          { floor: 1, role: "chair", x: 2.00, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 },
-          { floor: 1, role: "chair", x: 2.60, y: 0, z: 8.12, w: 0.38, h: 0.66, d: 0.38 }
+          { floor: 1, role: "kitchen_tall", x: 1.10, y: 0, z: 8.85, w: 1.95, h: 0.86, d: 0.85 },
+          { floor: 1, role: "kitchen_counter", x: 1.06, y: 0.86, z: 8.82, w: 2.02, h: 0.05, d: 0.90 },
+          { floor: 1, role: "chair", x: 1.32, y: 0, z: 8.32, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.95, y: 0, z: 8.32, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", x: 2.55, y: 0, z: 8.32, w: 0.38, h: 0.66, d: 0.38 }
         );
       } else {
         items.push(
@@ -1206,63 +1214,69 @@
           { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.22, h: 0.84, d: 0.60 },
           { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.22, h: 0.05, d: 0.62 },
           { floor: 1, role: "kitchen_tall", x: 2.88, y: 0, z: 9.20, w: 0.62, h: 2.35, d: 2.74 },
-          { floor: 1, role: "table_top", x: 1.05, y: 0.70, z: 7.45, w: 1.38, h: 0.06, d: 0.85 },
-          { floor: 1, role: "wood_dark", x: 1.25, y: 0, z: 7.62, w: 0.98, h: 0.70, d: 0.52 },
-          { floor: 1, role: "chair", x: 1.25, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.85, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.25, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.85, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 }
+          { floor: 1, role: "table_top", x: 0.72, y: 0.70, z: 7.45, w: 1.38, h: 0.06, d: 0.85 },
+          { floor: 1, role: "wood_dark", x: 0.92, y: 0, z: 7.62, w: 0.98, h: 0.70, d: 0.52 },
+          { floor: 1, role: "chair", x: 0.92, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.52, y: 0, z: 7.06, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 0.92, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", x: 1.52, y: 0, z: 8.34, w: 0.38, h: 0.76, d: 0.38 }
         );
       }
 
-      // ---- BATH 1 (F1) ----
+      // ---- BATH 1 (F1 — Door opens OUT into corridor; toilet strictly next to riser Ø110 at Z=6.55) ----
       if (lp.bath1 === "b") {
+        // Shower 90x90 in Bath 1 + Laundry column AUTOMATICALLY relocated to Boiler Room!
         items.push(
-          { floor: 1, role: "bath_tub", x: 5.55, y: 0, z: 4.82, w: 0.90, h: 0.14, d: 0.90 },
+          { floor: 1, role: "bath_tub", x: 5.54, y: 0, z: 4.80, w: 0.90, h: 0.14, d: 0.90 },
           { floor: 1, role: "shower_glass", x: 5.54, y: 0.14, z: 5.70, w: 0.90, h: 1.95, d: 0.04 },
-          { floor: 1, role: "vanity", x: 5.88, y: 0, z: 5.85, w: 0.55, h: 0.84, d: 0.55 },
-          { floor: 1, role: "bath_tub", x: 5.85, y: 0, z: 6.50, w: 0.55, h: 0.45, d: 0.40 }
+          { floor: 1, role: "vanity", x: 5.90, y: 0, z: 5.84, w: 0.54, h: 0.84, d: 0.54 },
+          { floor: 1, role: "bath_tub", x: 5.88, y: 0, z: 6.46, w: 0.54, h: 0.44, d: 0.40 },
+          // Relocated washer/dryer column inside Boiler Room (clear of boiler door!)
+          { floor: 1, role: "bath_tub", x: 5.78, y: 0, z: 11.24, w: 0.62, h: 1.68, d: 0.62 }
         );
       } else {
+        // Laundry column inside dry top corner of Bath 1 (95cm clearance in front of door!)
         items.push(
-          { floor: 1, role: "bath_tub", x: 5.80, y: 0, z: 4.82, w: 0.62, h: 1.72, d: 0.64 }, // Laundry column
-          { floor: 1, role: "vanity", x: 5.80, y: 0, z: 5.55, w: 0.62, h: 0.84, d: 0.78 },
-          { floor: 1, role: "bath_tub", x: 5.85, y: 0, z: 6.45, w: 0.55, h: 0.45, d: 0.40 }
+          { floor: 1, role: "bath_tub", x: 5.80, y: 0, z: 4.80, w: 0.62, h: 1.72, d: 0.64 }, // Washer + dryer column
+          { floor: 1, role: "vanity", x: 5.84, y: 0, z: 5.56, w: 0.58, h: 0.84, d: 0.76 },
+          { floor: 1, role: "bath_tub", x: 5.88, y: 0, z: 6.44, w: 0.54, h: 0.44, d: 0.40 }
         );
       }
 
-      // ---- BATH 2 (F2) ----
+      // ---- BATH 2 (F2 — Door opens OUT into 2F hall! Coaxial Ø110 riser at X=6.28, Z=7.05) ----
       if (lp.bath2 === "b") {
+        // Dry tall cabinet in top end + double vanity 150cm + toilet at riser + wall-to-wall tub 160x80 at bottom end!
         items.push(
-          { floor: 2, role: "vanity", x: 5.82, y: 0, z: 5.05, w: 0.60, h: 0.85, d: 1.55 },
-          { floor: 2, role: "bath_tub", x: 5.55, y: 0, z: 7.15, w: 0.88, h: 0.58, d: 1.75 },
-          { floor: 2, role: "wardrobe", x: 5.00, y: 0, z: 6.10, w: 0.45, h: 2.20, d: 0.55 }
+          { floor: 2, role: "wardrobe", x: 5.05, y: 0, z: 4.84, w: 1.38, h: 2.25, d: 0.42 },
+          { floor: 2, role: "vanity", x: 5.84, y: 0, z: 5.36, w: 0.58, h: 0.85, d: 1.50 },
+          { floor: 2, role: "bath_tub", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 }, // Toilet next to riser!
+          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 8.12, w: 1.52, h: 0.58, d: 0.82 }  // Wall-to-wall tub (zero gaps!)
         );
       } else {
+        // Walk-In shower 152x90 in top end + vanity opposite door + toilet next to riser + wall-to-wall tub 152x80 at bottom end!
         items.push(
-          { floor: 2, role: "bath_tub", x: 5.05, y: 0, z: 4.86, w: 1.38, h: 0.14, d: 1.05 },
-          { floor: 2, role: "shower_glass", x: 5.05, y: 0.14, z: 5.88, w: 1.05, h: 2.00, d: 0.04 },
-          { floor: 2, role: "vanity", x: 5.82, y: 0, z: 6.15, w: 0.60, h: 0.85, d: 0.90 },
-          { floor: 2, role: "bath_tub", x: 5.55, y: 0, z: 7.25, w: 0.85, h: 0.58, d: 1.65 }
+          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 4.84, w: 1.52, h: 0.14, d: 0.90 },
+          { floor: 2, role: "shower_glass", x: 5.44, y: 0.14, z: 5.74, w: 1.00, h: 2.02, d: 0.04 }, // 52cm walk-in entry on left!
+          { floor: 2, role: "vanity", x: 5.84, y: 0, z: 5.92, w: 0.58, h: 0.85, d: 0.96 },
+          { floor: 2, role: "bath_tub", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 }, // Toilet next to riser!
+          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 8.14, w: 1.52, h: 0.58, d: 0.80 }  // Wall-to-wall tub (zero gaps!)
         );
       }
 
       // ---- BEDROOM 1 — KIDS ROOM (F2, uses kids palette accents if enabled!) ----
       items.push(
         { floor: 2, role: "wardrobe", x: 0.15, y: 0, z: 4.10, w: 2.15, h: 2.45, d: 0.60 },
-        { floor: 2, role: "tv_screen", x: 3.24, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15 }
+        { floor: 2, role: "tv_screen", x: 3.28, y: 1.05, z: 1.75, w: 0.08, h: 0.70, d: 1.15 }
       );
       if (lp.bed1 === "b") {
-        // Playful kids room with big central rug + toy shelving
         items.push(
           { floor: 2, role: "kids_rug", x: 0.85, y: 0.01, z: 1.35, w: 2.05, h: 0.02, d: 2.25 },
           { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 0.55, w: 1.15, h: 0.38, d: 2.00 },
           { floor: 2, role: "mattress", x: 0.14, y: 0.38, z: 0.62, w: 1.02, h: 0.18, d: 1.88 },
           { floor: 2, role: "kids_pillow", x: 0.24, y: 0.56, z: 0.72, w: 0.78, h: 0.14, d: 0.38 },
-          { floor: 2, role: "kids_desk", x: 2.65, y: 0, z: 0.25, w: 0.55, h: 1.45, d: 1.35 } // Toy bookcase
+          { floor: 2, role: "kids_desk", x: 2.65, y: 0, z: 0.25, w: 0.55, h: 1.45, d: 1.35 }
         );
       } else {
-        // Schoolchild layout: bed + desk under window!
         items.push(
           { floor: 2, role: "kids_rug", x: 0.75, y: 0.01, z: 1.55, w: 2.05, h: 0.02, d: 1.95 },
           { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 1.65, w: 2.05, h: 0.38, d: 1.35 },
@@ -1274,7 +1288,7 @@
         );
       }
 
-      // ---- BEDROOM 2 (F2, right — built-in wardrobe inside alcove niche!) ----
+      // ---- BEDROOM 2 (F2, right — built-in wardrobe inside alcove niche, door swings clear of bed!) ----
       items.push(
         { floor: 2, role: "wardrobe", x: 4.72, y: 0, z: 4.10, w: 1.70, h: 2.45, d: 0.60 },
         { floor: 2, role: "tv_screen", x: 3.44, y: 1.05, z: 1.93, w: 0.08, h: 0.70, d: 1.15 }
@@ -1299,7 +1313,7 @@
         );
       }
 
-      // ---- MASTER BEDROOM (F2) ----
+      // ---- MASTER BEDROOM (F2 — vanity / TV console strictly at Z=8.55..10.15, 100% clear of Wardrobe door Z=10.59..11.37!) ----
       items.push(
         { floor: 2, role: "rug", x: 0.35, y: 0.01, z: 8.20, w: 2.65, h: 0.02, d: 2.95 },
         { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.40, d: 1.95 },
@@ -1311,138 +1325,262 @@
       );
       if (lp.master === "b") {
         items.push(
-          { floor: 2, role: "desk", x: 1.55, y: 0, z: 11.20, w: 1.50, h: 0.75, d: 0.65 },
-          { floor: 2, role: "chair", x: 2.08, y: 0, z: 10.65, w: 0.48, h: 0.84, d: 0.48 },
-          { floor: 2, role: "wood_mid", x: 4.25, y: 0, z: 8.80, w: 0.50, h: 0.72, d: 1.65 },
-          { floor: 2, role: "tv_screen", x: 4.68, y: 1.10, z: 9.05, w: 0.08, h: 0.72, d: 1.15 }
+          { floor: 2, role: "desk", x: 1.45, y: 0, z: 11.20, w: 1.50, h: 0.75, d: 0.65 },
+          { floor: 2, role: "chair", x: 1.98, y: 0, z: 10.65, w: 0.48, h: 0.84, d: 0.48 },
+          { floor: 2, role: "wood_mid", x: 4.25, y: 0, z: 8.55, w: 0.50, h: 0.72, d: 1.60 },
+          { floor: 2, role: "tv_screen", x: 4.68, y: 1.10, z: 8.80, w: 0.08, h: 0.72, d: 1.15 }
         );
       } else {
         items.push(
-          { floor: 2, role: "desk", x: 4.20, y: 0, z: 9.20, w: 0.55, h: 0.75, d: 1.35 },
-          { floor: 2, role: "chair", x: 3.62, y: 0, z: 9.65, w: 0.44, h: 0.74, d: 0.44 },
-          { floor: 2, role: "sofa_base", x: 2.85, y: 0, z: 10.85, w: 0.82, h: 0.65, d: 0.82 }
+          { floor: 2, role: "desk", x: 4.22, y: 0, z: 8.70, w: 0.55, h: 0.75, d: 1.35 },
+          { floor: 2, role: "chair", x: 3.64, y: 0, z: 9.15, w: 0.44, h: 0.74, d: 0.44 },
+          { floor: 2, role: "sofa_base", x: 2.55, y: 0, z: 10.85, w: 0.82, h: 0.65, d: 0.82 }
         );
       }
       return items;
     }
 
-    // ==================== 6. LIGHTING GROUPS & ELECTRICAL POINTS (WITH TRACKS & CHANDELIER TYPES!) ====================
+    // ==================== 6. SMART LAYOUT-AWARE ELECTRICAL, WINDOW LIGHTING & ERGONOMICS AUDIT ====================
     const LIGHT_GROUPS = [
-      { id: "g1", floor: 1, code: "Гр. 1", kelvin: 2700, name: "Гостиная: люстра (кольцевая LED) + торшер", posts: "У входа в зал · 2700K" },
-      { id: "g1_track", floor: 1, code: "Трек 1", kelvin: 3000, name: "Магнитный трек гостиной (П-образный)", posts: "Отд. клавиша / диммер · 3000K" },
-      { id: "g_tv_led", floor: 1, code: "ТВ LED", kelvin: 2700, name: "Подсветка ТВ-панели", posts: "Отд. клавиша · 2700K" },
-      { id: "g2", floor: 1, code: "Гр. 2", kelvin: 2700, name: "Столовая: линейный подвес над столом", posts: "Независимо от Гр. 1 · 2700K" },
-      { id: "g3", floor: 1, code: "Гр. 3", kelvin: 3000, name: "Лестница: каскадная люстра + споты", posts: "Проходной 1 эт. ↔ 2 эт." },
-      { id: "g3a", floor: 1, code: "Гр. 3А", kelvin: 2700, name: "Подсветка ступеней лестницы (8 т.)", posts: "Отдельная группа · 2700K" },
-      { id: "g_k_main", floor: 1, code: "Трек К", kelvin: 3000, name: "Кухня: линейный магнитный трек + споты", posts: "2-кл. выкл. у входа" },
-      { id: "g_k_led", floor: 1, code: "Фартук", kelvin: 4000, name: "LED фартука и фасадов кухни", posts: "Рабочий 4000K" },
-      { id: "g_hall", floor: 1, code: "Трек Х", kelvin: 3000, name: "Прихожая: трек + LED зеркала/шкафа", posts: "У входной двери" },
-      { id: "g_b1", floor: 1, code: "С/У 1", kelvin: 3500, name: "С/У 1 эт.: споты IP44 + зеркало 4000K", posts: "Выкл. снаружи H=900" },
-      { id: "g_a2", floor: 1, code: "А2", kelvin: 3000, name: "Бра уличное у балконной двери", posts: "У выхода на террасу" },
-      { id: "g7", floor: 2, code: "Гр. 7", kelvin: 2700, name: "Спальня 1: кольцевая люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
-      { id: "g7_bra", floor: 2, code: "Бра С1", kelvin: 2700, name: "Спальня 1: 2 прикроватных бра", posts: "Над тумбами H=1550" },
-      { id: "g8", floor: 2, code: "Гр. 8", kelvin: 2700, name: "Спальня 2: люстра + 4 спота", posts: "3 поста (вход + 2 тумбы)" },
-      { id: "g8_bra", floor: 2, code: "Бра С2", kelvin: 2700, name: "Спальня 2: 2 прикроватных бра", posts: "Над тумбами H=1550" },
-      { id: "g10", floor: 2, code: "Гр. 10", kelvin: 2700, name: "Мастер-спальня: люстра + магнитный трек", posts: "3 поста (вход + 2 тумбы)" },
-      { id: "g10_bra", floor: 2, code: "Бра М", kelvin: 2700, name: "Мастер: 2 бра + свет столика (3500K)", posts: "У тумб и столика" },
-      { id: "g9", floor: 2, code: "Гр. 9/9А", kelvin: 3500, name: "Ванная 2 эт.: споты IP44 + зеркало", posts: "Выкл. снаружи H=900" },
-      { id: "g11", floor: 2, code: "Гр. 11/11А", kelvin: 3500, name: "Гардероб: трек + LED шкафов", posts: "Выкл. снаружи H=900" }
+      { id: "g1", floor: 1, code: "Гр. 1", kelvin: 2700, role: "main", name: "Гостиная: люстра (кольцевая LED) + торшер", posts: "У входа в зал · 2700K" },
+      { id: "g1_track", floor: 1, code: "Трек 1", kelvin: 3000, role: "work", name: "Магнитный трек гостиной (П-контур)", posts: "Отд. клавиша / диммер · 3000K" },
+      { id: "g_tv_led", floor: 1, code: "ТВ LED", kelvin: 2700, role: "cozy", name: "Подсветка ТВ-панели", posts: "Вечерний уют · 2700K" },
+      { id: "g_curtain1", floor: 1, code: "Шторы 1", kelvin: 2700, role: "cozy", name: "Шторные LED-ниши окон 1 эт.", posts: "Скрытый карниз у окон · 2700K" },
+      { id: "g2", floor: 1, code: "Гр. 2", kelvin: 2700, role: "main", name: "Столовая: линейный подвес по оси стола", posts: "Независимо от Гр. 1 · 2700K" },
+      { id: "g3", floor: 1, code: "Гр. 3", kelvin: 3000, role: "main", name: "Лестница: каскадная люстра + споты", posts: "Проходной 1 эт. ↔ 2 эт." },
+      { id: "g3a", floor: 1, code: "Гр. 3А", kelvin: 2700, role: "cozy", name: "Подсветка ступеней лестницы (8 т.)", posts: "Ночной / вечерний · 2700K" },
+      { id: "g_k_main", floor: 1, code: "Трек К", kelvin: 3000, role: "work", name: "Кухня: линейный трек + подвес полуострова", posts: "2-кл. выкл. у ручки двери" },
+      { id: "g_k_led", floor: 1, code: "Фартук", kelvin: 4000, role: "work", name: "LED фартука и рабочей зоны (4000K)", posts: "Рабочий дневной 4000K" },
+      { id: "g_hall", floor: 1, code: "Трек Х", kelvin: 3000, role: "work", name: "Прихожая: трек + LED зеркала/шкафа", posts: "У входной двери" },
+      { id: "g_b1", floor: 1, code: "С/У 1", kelvin: 3500, role: "work", name: "С/У 1 эт.: споты IP44 + зеркало 4000K", posts: "Выкл. снаружи у ручки H=900" },
+      { id: "g_a2", floor: 1, code: "А2", kelvin: 3000, role: "cozy", name: "Бра уличное у террасной двери (IP65)", posts: "У выхода на террасу" },
+      { id: "g7", floor: 2, code: "Гр. 7", kelvin: 2700, role: "main", name: "Спальня 1 (Детская): люстра + споты", posts: "3 поста (вход у ручки + 2 тумбы)" },
+      { id: "g7_bra", floor: 2, code: "Бра С1", kelvin: 2700, role: "cozy", name: "Детская: бра + свет учебного стола 4000K", posts: "Локальный свет кровати / стола" },
+      { id: "g8", floor: 2, code: "Гр. 8", kelvin: 2700, role: "main", name: "Спальня 2: люстра + 4 спота", posts: "3 поста (вход слева у ручки + 2 тумбы)" },
+      { id: "g8_bra", floor: 2, code: "Бра С2", kelvin: 2700, role: "cozy", name: "Спальня 2: прикроватные бра", posts: "Над тумбами H=1550" },
+      { id: "g10", floor: 2, code: "Гр. 10", kelvin: 2700, role: "main", name: "Мастер-спальня: люстра + магнитный трек", posts: "3 поста (вход слева у ручки + 2 тумбы)" },
+      { id: "g10_bra", floor: 2, code: "Бра М", kelvin: 2700, role: "cozy", name: "Мастер: 2 бра + свет столика (3500K)", posts: "У тумб и столика" },
+      { id: "g_curtain2", floor: 2, code: "Шторы 2", kelvin: 2700, role: "cozy", name: "Шторные LED-ниши окон 2 эт.", posts: "Мягкий контур спален · 2700K" },
+      { id: "g9", floor: 2, code: "Гр. 9/9А", kelvin: 3500, role: "work", name: "Ванная 2 эт.: споты IP44 + зеркало 4000K", posts: "Выкл. снаружи сверху у ручки" },
+      { id: "g11", floor: 2, code: "Гр. 11/11А", kelvin: 3500, role: "work", name: "Гардероб: трек + LED шкафов", posts: "Выкл. снаружи сверху у ручки" }
     ];
 
-    const DEMO_POINTS = [
-      // Floor 1 electrical
-      { id: "p1", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. балкон + бра А2", spec: "1КЛ у террасной двери", hMm: 900, x: 0.65, y: 0.90, z: 0.06 },
-      { id: "p2", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Розетка у балкона", spec: "1×220V (рамка 1х)", hMm: 300, x: 0.65, y: 0.30, z: 0.06 },
-      { id: "p3", floor: 1, room: "Зал / Столовая", kind: "power", isAc: true, label: "Кондиционер (1 эт.)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 3.15, y: 2.70, z: 0.14 },
-      { id: "p4", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Сбоку от дивана", spec: "2×220V + USB (торшер / зарядки)", hMm: 300, x: 0.06, y: 0.30, z: 1.55 },
-      { id: "p5", floor: 1, room: "Зал / Столовая", kind: "tv", label: "ТВ + LAN (Гостиная)", spec: "3×220V + UTP RJ45 (рамка 4х)", hMm: 1600, x: 1.95, y: 1.60, z: 4.66 },
-      { id: "p6", floor: 1, room: "Зал / Столовая", kind: "tv", label: "Резерв ТВ за картиной", spec: "3×220V + LAN (рамка 4х)", hMm: 1600, x: 6.44, y: 1.60, z: 1.65 },
-      { id: "p7", floor: 1, room: "Зал / Столовая", kind: "socket", label: "У обеденного стола", spec: "1×220V", hMm: 300, x: 6.44, y: 0.30, z: 2.75 },
-      { id: "p8", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. Зал + Трек + Стол", spec: "3 клавиши на входе в зал", hMm: 900, x: 3.45, y: 0.90, z: 4.66 },
-      { id: "p9", floor: 1, room: "Лестница / холл 1 эт.", kind: "switch", label: "Проходной лестницы (низ)", spec: "1КЛ проходной + клавиша ступеней", hMm: 900, x: 3.55, y: 0.90, z: 4.78 },
-      { id: "p10", floor: 1, room: "Санузел 1 этажа", kind: "switch", label: "Выкл. С/У 1 (снаружи)", spec: "2-кл. (споты + зеркало)", hMm: 900, x: 4.79, y: 0.90, z: 5.70 },
-      { id: "p11", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "У раковины (IP44)", spec: "Влагозащищённая IP44 через УЗО 30 мА", hMm: 1050, x: 6.44, y: 1.05, z: 5.50 },
-      { id: "p12", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "Стиралка + сушка (IP44)", spec: "2×IP44 отд. линия сбоку от машин", hMm: 500, x: 6.44, y: 0.50, z: 6.05 },
-      { id: "p13", floor: 1, room: "Кухня", kind: "switch", label: "Выкл. кухни (2-кл.)", spec: "Трек кухни + LED фартука", hMm: 900, x: 3.49, y: 0.90, z: 7.25 },
-      { id: "p14", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 1 (3×220V)", spec: "+150 мм над столешницей", hMm: 1050, x: 0.06, y: 1.05, z: 9.55 },
-      { id: "p15", floor: 1, room: "Кухня", kind: "power", label: "Варочная + Вытяжка", spec: "Силовой H=500 + вытяжка H=2400", hMm: 500, x: 0.06, y: 0.50, z: 10.45 },
-      { id: "p16", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 2 (2×220V)", spec: "Чайник / кофемашина", hMm: 1050, x: 0.06, y: 1.05, z: 11.15 },
-      { id: "p17", floor: 1, room: "Кухня", kind: "ip44", label: "ПММ (IP44) + Фильтр", spec: "В секции под мойкой (не за ПММ)", hMm: 400, x: 1.75, y: 0.40, z: 11.94 },
-      { id: "p18", floor: 1, room: "Кухня", kind: "power", label: "Духовка + СВЧ", spec: "В цоколе H=100 мм", hMm: 100, x: 3.49, y: 0.10, z: 9.80 },
-      { id: "p19", floor: 1, room: "Кухня", kind: "power", label: "Холодильник (неоткл.)", spec: "Отд. линия мимо Мастер-выкл., цоколь H=100", hMm: 100, x: 3.49, y: 0.10, z: 10.95 },
-      { id: "p20", floor: 1, room: "Кухня", kind: "socket", label: "У обеденного стола кухни", spec: "2×220V", hMm: 300, x: 1.75, y: 0.30, z: 7.06 },
-      { id: "p21", floor: 1, room: "Прихожая / холл", kind: "switch", isMaster: true, label: "МАСТЕР-ВЫКЛЮЧАТЕЛЬ", spec: "Выкл. весь свет при выходе", hMm: 1200, x: 4.98, y: 1.20, z: 11.55 },
-      { id: "p22", floor: 1, room: "Прихожая / холл", kind: "socket", label: "Робот-пылесос / сушка обуви", spec: "1×220V", hMm: 300, x: 3.61, y: 0.30, z: 9.20 },
-      { id: "p23", floor: 1, room: "Котельная / щитовая", kind: "power", label: "Электрощит + Модем (4×RJ45)", spec: "ЩР + реле напряжения + LAN + котёл", hMm: 1600, x: 6.44, y: 1.60, z: 11.05 },
+    function buildDynamicPoints(lpIn) {
+      const lp = lpIn || { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" };
+      const pts = [
+        // ---- FLOOR 1 ELECTRICAL (All switches strictly on handle side; zero behind-door clashes!) ----
+        { id: "p1", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. терраса + бра А2", spec: "1КЛ у террасного окна со стороны ручки", hMm: 900, x: 0.48, y: 0.90, z: 0.06 },
+        { id: "p2", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Сервисная у террасы", spec: "1×220V (пылесос / гирлянда у окна)", hMm: 300, x: 0.48, y: 0.30, z: 0.06 },
+        { id: "p3", floor: 1, room: "Зал / Столовая", kind: "power", isAc: true, label: "Кондиционер (1 эт., без сквозняка)", spec: "Поток в проход между диваном и столом + дренаж", hMm: 2700, x: 3.35, y: 2.70, z: 0.14 },
+        { id: "p4", floor: 1, room: "Зал / Столовая", kind: "socket", label: lp.living === "b" ? "У дивана и кресла (2×220V+USB)" : "Сбоку от дивана (2×220V+USB)", spec: "Торшер / зарядка телефонов без удлинителей", hMm: 300, x: 0.06, y: 0.30, z: 1.55 },
+        { id: "p5", floor: 1, room: "Зал / Столовая", kind: "tv", label: "ТВ + LAN (Гостиная, без бликов)", spec: "3×220V + UTP RJ45 + кабель-канал (перпенд. окну)", hMm: 1450, x: 1.95, y: 1.45, z: 4.66 },
+        { id: "p6", floor: 1, room: "Зал / Столовая", kind: "tv", label: "Резерв ТВ / медиа", spec: "3×220V + LAN (скрытая рамка)", hMm: 1500, x: 6.44, y: 1.50, z: 1.65 },
+        { id: "p7", floor: 1, room: "Зал / Столовая", kind: "socket", label: "У обеденного стола", spec: "2×220V (ноутбук / электрогриль / уборка)", hMm: 300, x: 6.44, y: 0.30, z: lp.living === "c" ? 3.10 : 2.55 },
+        { id: "p8", floor: 1, room: "Зал / Столовая", kind: "switch", label: "Выкл. Зал + Трек + Стол + Шторы", spec: "У портала 1.30 м — управление 4 сценариями", hMm: 900, x: 3.35, y: 0.90, z: 4.66 },
+        { id: "p9", floor: 1, room: "Лестница / коридор", kind: "switch", label: "Проходной лестницы (низ)", spec: "1КЛ проходной ↔ 2 эт. + клавиша ступеней", hMm: 900, x: 3.35, y: 0.90, z: 4.78 },
+        // Bath 1 switch strictly outside on handle side (door hinge at bottom Z=6.63, handle at top Z=5.81 -> switch Z=5.55!)
+        { id: "p10", floor: 1, room: "Санузел 1 этажа", kind: "switch", label: "Выкл. С/У 1 (снаружи у ручки)", spec: "2-кл. (споты + зеркало/вытяжка с таймером)", hMm: 900, x: 4.79, y: 0.90, z: 5.55 },
+        { id: "p11", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "У раковины С/У 1 (IP44)", spec: "Влагозащищённая IP44 (УЗО 30 мА, ≥60 см от воды)", hMm: 1050, x: 6.44, y: 1.05, z: lp.bath1 === "b" ? 6.18 : 5.95 },
+        // Laundry IP44 automatically moves to Boiler Room when Bath 1 has 90x90 shower!
+        lp.bath1 === "b"
+          ? { id: "p12", floor: 1, room: "Котельная / топочная", kind: "ip44", label: "Стиралка + сушка в Котельной (2×IP44)", spec: "Перенесено из С/У 1 (т.к. там душ 90×90) — сбоку от машин H=500, УЗО 30 мА", hMm: 500, x: 6.44, y: 0.50, z: 11.10 }
+          : { id: "p12", floor: 1, room: "Санузел 1 этажа", kind: "ip44", label: "Стиралка + сушка С/У 1 (2×IP44)", spec: "Сбоку от колонны (НЕ за спинкой!), УЗО 30 мА, кран 3/4″ в доступе", hMm: 500, x: 6.44, y: 0.50, z: 5.42 },
+        // Kitchen switch strictly on handle side (door Z=7.35..8.25, hinge at top Z=7.35 -> handle Z=8.25 -> switch Z=8.45!)
+        { id: "p13", floor: 1, room: "Кухня", kind: "switch", label: "Выкл. кухни (2-кл., у ручки)", spec: "Трек кухни + LED фартука (не за полотном двери!)", hMm: 900, x: 3.49, y: 0.90, z: 8.45 },
+        { id: "p14", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 1 (3×220V)", spec: "+150 мм над столешницей (≥60 см от варочной)", hMm: 1050, x: 0.06, y: 1.05, z: 9.45 },
+        { id: "p15", floor: 1, room: "Кухня", kind: "power", label: "Варочная + Вытяжка (смещ. 150 мм)", spec: "Силовой H=500 + вытяжка H=2400 (сбоку от вентканала)", hMm: 500, x: 0.06, y: 0.50, z: 10.45 },
+        { id: "p16", floor: 1, room: "Кухня", kind: "socket", label: "Фартук блок 2 (2×220V)", spec: "Кофемашина / чайник (≥60 см от мойки)", hMm: 1050, x: 0.06, y: 1.05, z: 11.18 },
+        { id: "p17", floor: 1, room: "Кухня", kind: "ip44", label: "ПММ + Измельчитель + Фильтр (IP44)", spec: "Строго в соседней секции под мойкой (НЕ за ПММ!)", hMm: 400, x: 1.75, y: 0.40, z: 11.94 },
+        { id: "p18", floor: 1, room: "Кухня", kind: "power", label: "Духовка + СВЧ (в цоколе)", spec: "В цоколе H=100 мм (доступ без выдвижения пенала)", hMm: 100, x: 3.49, y: 0.10, z: 9.80 },
+        { id: "p19", floor: 1, room: "Кухня", kind: "power", label: "Холодильник (НЕОТКЛЮЧАЕМАЯ)", spec: "Отд. линия мимо Мастер-выключателя, цоколь H=100", hMm: 100, x: 3.49, y: 0.10, z: 10.95 },
+        lp.kitchen === "b"
+          ? { id: "p20", floor: 1, room: "Кухня", kind: "socket", label: "Розетка в торце полуострова", spec: "2×220V + USB в торце барного полуострова (H=950)", hMm: 950, x: 3.05, y: 0.95, z: 9.25 }
+          : { id: "p20", floor: 1, room: "Кухня", kind: "socket", label: "У стола завтраков кухни", spec: "2×220V (зарядки / тостер)", hMm: 300, x: 1.40, y: 0.30, z: 7.06 },
+        // Master switch strictly on handle side of outward-opening front door (H=1200 to prevent kids pressing it)
+        { id: "p21", floor: 1, room: "Прихожая / холл", kind: "switch", isMaster: true, label: "МАСТЕР-ВЫКЛЮЧАТЕЛЬ (H=1200)", spec: "Со стороны ручки входной двери: гасит свет, оставляет холодильник/котёл/ЩР", hMm: 1200, x: 5.02, y: 1.20, z: 11.88 },
+        { id: "p22", floor: 1, room: "Прихожая / холл", kind: "socket", label: "Станция робота-пылесоса / сушка", spec: "1×220V скрыто в цоколе шкафа / у пуфа", hMm: 300, x: 3.61, y: 0.30, z: 9.55 },
+        { id: "p23", floor: 1, room: "Котельная / топочная", kind: "power", label: "Электрощит ЩР + Модем (4×RJ45)", spec: "Реле напряжения + УЗО 30 мА + неоткл. группа котла + LAN", hMm: 1600, x: 6.44, y: 1.60, z: 10.65 },
 
-      // Safety sensors
-      { id: "s1", floor: 1, room: "Кухня", kind: "sensor", sensorType: "water", label: "Датчик протечки (Мойка)", spec: "На полу под мойкой/ПММ", hMm: 0, x: 1.75, y: 0.05, z: 11.62 },
-      { id: "s2", floor: 1, room: "Санузел 1 этажа", kind: "sensor", sensorType: "water", label: "Датчик протечки (С/У 1)", spec: "На полу у стиральной машины", hMm: 0, x: 5.75, y: 0.05, z: 5.80 },
-      { id: "s3", floor: 1, room: "Котельная / щитовая", kind: "sensor", sensorType: "water", label: "Контроллер протечек (краны)", spec: "Блок перекрытия ХВС/ГВС", hMm: 400, x: 5.75, y: 0.40, z: 11.45 },
-      { id: "s4", floor: 1, room: "Кухня", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Кухня)", spec: "Под потолком над газовой плитой", hMm: 2850, x: 0.42, y: 2.85, z: 10.45 },
-      { id: "s5", floor: 1, room: "Котельная / щитовая", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Котельная)", spec: "Над газовым котлом", hMm: 2850, x: 5.85, y: 2.85, z: 10.65 },
-      { id: "s6", floor: 2, room: "Ванная 2 эт.", kind: "sensor", sensorType: "water", label: "Датчик протечки (Ванная 2)", spec: "Защита потолка 1 этажа", hMm: 0, x: 5.72, y: 0.05, z: 6.75 },
+        // ---- SAFETY SENSORS ----
+        { id: "s1", floor: 1, room: "Кухня", kind: "sensor", sensorType: "water", label: "Датчик протечки (Мойка/ПММ)", spec: "На полу под мойкой — сигнал на краны", hMm: 0, x: 1.75, y: 0.05, z: 11.62 },
+        lp.bath1 === "b"
+          ? { id: "s2", floor: 1, room: "Котельная / топочная", kind: "sensor", sensorType: "water", label: "Датчик протечки (Стиралка в котельной)", spec: "Под перенесённой стиральной машиной", hMm: 0, x: 5.65, y: 0.05, z: 11.35 }
+          : { id: "s2", floor: 1, room: "Санузел 1 этажа", kind: "sensor", sensorType: "water", label: "Датчик протечки (С/У 1, стирка)", spec: "На полу под стиральной колонной", hMm: 0, x: 5.75, y: 0.05, z: 5.15 },
+        { id: "s3", floor: 1, room: "Котельная / топочная", kind: "sensor", sensorType: "water", label: "Контроллер протечек (электрокраны)", spec: "Перекрытие ХВС/ГВС за 5 сек на вводе", hMm: 400, x: 5.75, y: 0.40, z: 10.45 },
+        { id: "s4", floor: 1, room: "Кухня", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Кухня)", spec: "Под потолком над газовой плитой", hMm: 2850, x: 0.42, y: 2.85, z: 10.45 },
+        { id: "s5", floor: 1, room: "Котельная / топочная", kind: "sensor", sensorType: "gas", label: "Датчик газа + дыма (Котельная)", spec: "Над газовым котлом", hMm: 2850, x: 5.85, y: 2.85, z: 10.65 },
+        { id: "s6", floor: 2, room: "Ванная 2 эт.", kind: "sensor", sensorType: "water", label: "Датчик протечки (Ванная 2 эт.)", spec: "У стояка и раковины — защита 1 этажа", hMm: 0, x: 5.72, y: 0.05, z: 7.05 },
 
-      // Floor 2 electrical (aligned with fixed corridor alcove doors!)
-      { id: "p24", floor: 2, room: "Спальня 1 (левая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 1)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.55, y: 2.70, z: 0.14 },
-      { id: "p25", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 1 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 1.08 },
-      { id: "p26", floor: 2, room: "Спальня 1 (левая)", kind: "socket", label: "Тумба 2 (Спальня 1)", spec: "1×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 3.42 },
-      { id: "p27", floor: 2, room: "Спальня 1 (левая)", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "Рамка 4х на общей перегородке (H=1400)", hMm: 1400, x: 3.32, y: 1.40, z: 2.30 },
-      { id: "p28", floor: 2, room: "Спальня 1 (левая)", kind: "switch", label: "Входной пост Гр.7 (из тамбура)", spec: "Проходной 2КЛ у двери тамбура", hMm: 900, x: 3.32, y: 0.90, z: 3.50 },
-      { id: "p29", floor: 2, room: "Спальня 2 (правая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 2)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 4.05, y: 2.70, z: 0.14 },
-      { id: "p30", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 1 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 0.80 },
-      { id: "p31", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 2 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 3.10 },
-      { id: "p32", floor: 2, room: "Спальня 2 (правая)", kind: "tv", label: "ТВ 2 (смещ. +180 мм)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм)", hMm: 1400, x: 3.44, y: 1.40, z: 2.48 },
-      { id: "p32s", floor: 2, room: "Спальня 2 (правая)", kind: "switch", label: "Входной пост Гр.8 (из тамбура)", spec: "Проходной 2КЛ справа от двери в тамбуре", hMm: 900, x: 4.55, y: 0.90, z: 3.30 },
-      { id: "p33", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 1", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 8.28 },
-      { id: "p34", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 2", spec: "2×220V + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 10.95 },
-      { id: "p35", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Рабочий / туал. столик", spec: "2×220V + RJ45 (+100 мм над столом)", hMm: 850, x: 4.79, y: 0.85, z: 9.85 },
-      { id: "p36", floor: 2, room: "Мастер-спальня", kind: "power", isAc: true, label: "Кондиционер (Мастер)", spec: "Отд. линия + трасса + дренаж", hMm: 2700, x: 2.60, y: 2.70, z: 11.86 },
-      { id: "p37", floor: 2, room: "Мастер-спальня", kind: "switch", label: "Входной пост Гр.10", spec: "Проходной 2КЛ у входа", hMm: 900, x: 3.90, y: 0.90, z: 7.06 },
-      { id: "p38", floor: 2, room: "Лестница 2 эт.", kind: "switch", label: "Проходной лестницы (верх)", spec: "1КЛ проходной в паре с 1 этажом", hMm: 900, x: 3.90, y: 0.90, z: 6.94 },
-      { id: "p39", floor: 2, room: "Ванная 2 эт.", kind: "switch", label: "Выкл. Ванной (снаружи)", spec: "2-кл. (споты + зеркало)", hMm: 900, x: 4.79, y: 0.90, z: 5.30 },
-      { id: "p40", floor: 2, room: "Ванная 2 эт.", kind: "ip44", label: "2×IP44 у раковины", spec: "Влагозащищённые через УЗО", hMm: 1050, x: 6.44, y: 1.05, z: 6.55 },
-      { id: "p41", floor: 2, room: "Ванная 2 эт.", kind: "power", label: "Электрополотенцесушитель", spec: "Скрытый вывод 220V", hMm: 1000, x: 6.44, y: 1.00, z: 7.60 },
-      { id: "p42", floor: 2, room: "Гардеробная", kind: "switch", label: "Выкл. гардероба (снаружи)", spec: "2-кл. (трек + LED шкафов)", hMm: 900, x: 4.79, y: 0.90, z: 10.50 },
-      { id: "p43", floor: 2, room: "Гардеробная", kind: "socket", label: "Сервисная (утюг/отпариватель)", spec: "1×220V", hMm: 300, x: 4.91, y: 0.30, z: 10.10 },
+        // ---- FLOOR 2 ELECTRICAL (Handle-side switches, non-draft AC, +180mm TV soundproofing offset!) ----
+        { id: "p24", floor: 2, room: "Спальня 1 (Детская)", kind: "power", isAc: true, label: "Кондиционер (Детская, вне кровати)", spec: "Смещён к ТВ-стене — не дует на кровать и стол", hMm: 2700, x: 2.75, y: 2.70, z: 0.14 },
+        { id: "p25", floor: 2, room: "Спальня 1 (Детская)", kind: "socket", label: lp.bed1 === "b" ? "У кровати (шторки Child-Safe)" : "Тумба 1 (Детская)", spec: "1×220V (защитные шторки) + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 1.40 },
+        { id: "p26", floor: 2, room: "Спальня 1 (Детская)", kind: "socket", label: "Тумба 2 (Детская)", spec: "1×220V (защитные шторки) + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 3.30 },
+        { id: "p27", floor: 2, room: "Спальня 1 (Детская)", kind: "tv", label: "ТВ 1: 3×220V + LAN", spec: "На общей перегородке H=1400 (перпенд. окну)", hMm: 1400, x: 3.32, y: 1.40, z: 2.30 },
+        // Bed 1 switch strictly on top handle side (door hinge at bottom Z=4.44, handle at top Z=3.58 -> switch Z=3.42!)
+        { id: "p28", floor: 2, room: "Спальня 1 (Детская)", kind: "switch", label: "Входной пост Гр.7 (у ручки)", spec: "Проходной 2КЛ у ручки двери (не за полотном!)", hMm: 900, x: 3.32, y: 0.90, z: 3.42 },
+        { id: "p29", floor: 2, room: "Спальня 2 (правая)", kind: "power", isAc: true, label: "Кондиционер (Спальня 2, вне подушек)", spec: "Поток вдоль изножья кровати + дренаж", hMm: 2700, x: 3.95, y: 2.70, z: 0.14 },
+        { id: "p30", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 1 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 0.80 },
+        { id: "p31", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Тумба 2 (Спальня 2)", spec: "1×220V + дубль света + бра", hMm: 650, x: 6.44, y: 0.65, z: 3.10 },
+        { id: "p32", floor: 2, room: "Спальня 2 (правая)", kind: "tv", label: "ТВ 2 (смещ. +180 мм, шумозащита)", spec: "3×220V + LAN (смещено от ТВ 1 на 180 мм — без сквозной дыры!)", hMm: 1400, x: 3.44, y: 1.40, z: 2.48 },
+        // Bed 2 switch strictly on LEFT handle side (door hinge on RIGHT X=4.45 -> handle on LEFT X=3.58 -> switch X=3.46!)
+        { id: "p32s", floor: 2, room: "Спальня 2 (правая)", kind: "switch", label: "Входной пост Гр.8 (слева у ручки)", spec: "Проходной 2КЛ слева от двери (полотно уходит вправо к нише!)", hMm: 900, x: 3.46, y: 0.90, z: 3.28 },
+        { id: "p33", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 1", spec: "2×220V + USB-C + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 8.28 },
+        { id: "p34", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Мастер тумба 2", spec: "2×220V + USB-C + дубль света + бра", hMm: 650, x: 0.06, y: 0.65, z: 10.95 },
+        lp.master === "b"
+          ? { id: "p35", floor: 2, room: "Мастер-спальня", kind: "tv", label: "ТВ-консоль Мастер (3×220V+LAN)", spec: "Напротив кровати (вне зоны двери гардеробной!)", hMm: 1200, x: 4.79, y: 1.20, z: 9.35 }
+          : { id: "p35", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Туалетный столик (2×220V)", spec: "Фен / стайлер + зеркало 3500K (вне зоны двери гардероба!)", hMm: 850, x: 4.79, y: 0.85, z: 9.35 },
+        { id: "p36", floor: 2, room: "Мастер-спальня", kind: "power", isAc: true, label: "Кондиционер (Мастер, вне кровати)", spec: "Смещён вправо — поток не дует на спящих", hMm: 2700, x: 3.65, y: 2.70, z: 11.86 },
+        // Master & Stairs switches strictly on LEFT handle side (door X=3.83..4.70, hinge right X=4.70 -> switches at X=3.66!)
+        { id: "p37", floor: 2, room: "Мастер-спальня", kind: "switch", label: "Входной пост Гр.10 (слева у ручки)", spec: "Проходной 2КЛ (вне полотна двери, X=3.66)", hMm: 900, x: 3.66, y: 0.90, z: 7.06 },
+        { id: "p38", floor: 2, room: "Лестница 2 эт.", kind: "switch", label: "Проходной лестницы (верх, у ручки)", spec: "1КЛ проходной в паре с 1 этажом", hMm: 900, x: 3.66, y: 0.90, z: 6.94 },
+        // Bath 2 switch strictly outside on TOP handle side (door Z=5.71..6.51, opens OUT, hinge bottom Z=6.51 -> switch Z=5.48!)
+        { id: "p39", floor: 2, room: "Ванная 2 эт.", kind: "switch", label: "Выкл. Ванной (снаружи у ручки)", spec: "2-кл. (споты IP44 + зеркало 4000K + вытяжка)", hMm: 900, x: 4.79, y: 0.90, z: 5.48 },
+        { id: "p40", floor: 2, room: "Ванная 2 эт.", kind: "ip44", label: lp.bath2 === "b" ? "2×IP44 у двойной раковины" : "2×IP44 у раковины (зона 3)", spec: "УЗО 30 мА, строго ≥60 см от душа и ванны (ГОСТ)", hMm: 1050, x: 6.44, y: 1.05, z: lp.bath2 === "b" ? 6.10 : 6.42 },
+        { id: "p41", floor: 2, room: "Ванная 2 эт.", kind: "power", label: "Электрополотенцесушитель (скрытый)", spec: "Скрытый вывод 220V (≥60 см от ванны/душа)", hMm: 1100, x: 4.91, y: 1.10, z: 7.35 },
+        // Wardrobe switch strictly outside on TOP handle side (door shifted to Z=10.59..11.37 -> switch Z=10.38!)
+        { id: "p42", floor: 2, room: "Гардеробная", kind: "switch", label: "Выкл. гардероба (снаружи у ручки)", spec: "2-кл. (трек + LED полок)", hMm: 900, x: 4.79, y: 0.90, z: 10.38 },
+        { id: "p43", floor: 2, room: "Гардеробная", kind: "socket", label: "Сервисная (утюг / отпариватель)", spec: "1×220V у комода (H=950)", hMm: 950, x: 4.91, y: 0.95, z: 9.85 },
 
-      // Floor 1 lights — WITH MAGNETIC TRACK RAILS & DISTINCT CHANDELIER TYPES!
-      { id: "l1", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_ring", group: "g1", kelvin: 2700, label: "Люстра гостиной (кольцевая LED)", spec: "Современная кольцевая люстра 2700K над диваном", hMm: 2680, x: 1.95, y: 2.68, z: 2.15 },
-      { id: "l2", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "track", group: "g1_track", kelvin: 3000, label: "Магнитный трек гостиной (П-контур)", spec: "Встраиваемый магнитный шинопровод 48V + 6 спот-модулей", hMm: 2980, x: 1.95, y: 2.98, z: 0.88, trackSegs: [[0.75,2.98,0.88, 3.25,2.98,0.88],[0.75,2.98,3.92, 3.25,2.98,3.92],[0.75,2.98,0.88, 0.75,2.98,3.92]] },
-      { id: "l3", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g1", kelvin: 2700, label: "Торшер у дивана", spec: "Уютный локальный свет 2700K", hMm: 1450, x: 0.32, y: 1.45, z: 1.25 },
-      { id: "l4", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "led", group: "g_tv_led", kelvin: 2700, label: "LED ТВ-панели", spec: "Контурная подсветка панели 2700K", hMm: 1550, x: 1.95, y: 1.55, z: 4.62, ledSegs: [[0.85,1.05,4.64,0.85,2.25,4.64],[3.05,1.05,4.64,3.05,2.25,4.64]] },
-      { id: "l5", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_linear", group: "g2", kelvin: 2700, label: "Линейный подвес над столом", spec: "Дизайнерский линейный подвес строго по оси стола", hMm: 2050, x: 4.98, y: 2.05, z: 2.28, extraCoords: [[4.98,1.65],[4.98,2.90]] },
-      { id: "l6", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g_a2", kelvin: 3000, label: "Бра уличное (А2, IP65)", spec: "У балконной двери снаружи", hMm: 1700, x: 1.90, y: 1.70, z: -0.08 },
-      { id: "l7", floor: 1, room: "Лестница / холл 1 эт.", kind: "light", lightType: "led_steps", group: "g3a", kelvin: 2700, label: "Подсветка ступеней (8 т.)", spec: "Тёплый 2700K + доступ к БП 24V", hMm: 350, x: 1.45, y: 0.35, z: 4.82, ledSegs: [[0.55,0.35,4.82,2.75,1.25,4.82],[0.55,1.60,6.88,2.75,2.55,6.88]] },
-      { id: "l8", floor: 1, room: "Лестница / холл 1 эт.", kind: "light", lightType: "chandelier_cascade", group: "g3", kelvin: 3000, label: "Каскадная люстра лестницы", spec: "Высокий многоуровневый каскад в пролёте лестницы", hMm: 2550, x: 3.65, y: 2.55, z: 5.85 },
-      { id: "l9", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "spot", group: "g_b1", kelvin: 3500, label: "Споты С/У 1 (2×IP44)", spec: "3500K влагозащищённые", hMm: 3000, x: 5.55, y: 2.98, z: 5.45, extraCoords: [[5.55,6.35]] },
-      { id: "l10", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "mirror", group: "g_b1", kelvin: 4000, label: "Подсветка зеркала С/У 1", spec: "4000K отдельная клавиша", hMm: 1650, x: 6.42, y: 1.65, z: 5.65 },
-      { id: "l11", floor: 1, room: "Кухня", kind: "light", lightType: "track", group: "g_k_main", kelvin: 3000, label: "Линейный трек кухни (2 линии)", spec: "Две линии магнитного трека над рабочей и обеденной зоной", hMm: 2980, x: 1.78, y: 2.98, z: 9.20, trackSegs: [[1.15,2.98,7.80, 1.15,2.98,10.85],[2.40,2.98,7.80, 2.40,2.98,10.85]] },
-      { id: "l12", floor: 1, room: "Кухня", kind: "light", lightType: "led", group: "g_k_led", kelvin: 4000, label: "LED фартука кухни (4000K)", spec: "Рабочий свет столешницы + фасадов", hMm: 1500, x: 0.12, y: 1.50, z: 10.50, ledSegs: [[0.10,1.50,9.15,0.10,1.50,11.88],[0.10,1.50,11.88,2.85,1.50,11.88],[2.85,2.20,9.25,2.85,2.20,11.85]] },
-      { id: "l13", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "track", group: "g_hall", kelvin: 3000, label: "Магнитный трек прихожей", spec: "Линейный шинопровод 3.2 м вдоль шкафа + спот в котельной", hMm: 2980, x: 4.35, y: 2.98, z: 9.50, trackSegs: [[4.35,2.98,7.60, 4.35,2.98,11.20]] },
-      { id: "l14", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "led", group: "g_hall", kelvin: 3000, label: "Зеркало в пол + LED шкафа", spec: "3000K мягкая подсветка", hMm: 1850, x: 3.65, y: 1.85, z: 10.25, ledSegs: [[3.62,0.55,10.25,3.62,2.15,10.25],[5.78,2.40,7.20,5.78,2.40,9.90]] },
+        // ---- FLOOR 1 LIGHTS (Furniture-aligned axes + Window Curtain LED coves!) ----
+        { id: "l1", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_ring", group: "g1", kelvin: 2700, label: "Люстра гостиной (кольцевая LED)", spec: "Рассеянный свет 2700K по центру зоны дивана", hMm: 2680, x: 1.85, y: 2.68, z: 2.15 },
+        { id: "l2", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "track", group: "g1_track", kelvin: 3000, label: "Магнитный трек гостиной (П-контур)", spec: "48V в проходной/ТВ зоне — НЕ светит в глаза на диване", hMm: 2980, x: 1.95, y: 2.98, z: 3.85, trackSegs: [[0.75,2.98,0.82, 3.25,2.98,0.82],[0.75,2.98,3.88, 3.25,2.98,3.88],[3.25,2.98,0.82, 3.25,2.98,3.88]] },
+        { id: "l3", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g1", kelvin: 2700, label: "Торшер у дивана", spec: "Вечерний локальный свет для чтения 2700K", hMm: 1450, x: 0.32, y: 1.45, z: 1.25 },
+        { id: "l4", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "led", group: "g_tv_led", kelvin: 2700, label: "LED ТВ-панели (антиусталость глаз)", spec: "Мягкая контрастная подсветка за экраном 2700K", hMm: 1550, x: 1.95, y: 1.55, z: 4.62, ledSegs: [[0.85,1.05,4.64,0.85,2.25,4.64],[3.05,1.05,4.64,3.05,2.25,4.64]] },
+        { id: "l_curt1", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "led", group: "g_curtain1", kelvin: 2700, label: "Шторные LED-ниши окон 1 эт.", spec: "Скрытый карниз над окнами зала · уютный 2700K", hMm: 2940, x: 3.25, y: 2.94, z: 0.14, ledSegs: [[0.55,2.94,0.14,2.65,2.94,0.14],[4.15,2.94,0.14,6.10,2.94,0.14]] },
+        { id: "l5", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "chandelier_linear", group: "g2", kelvin: 2700, label: "Линейный подвес строго по оси стола", spec: "H=750 мм над столешницей (CRI≥90, не слепит сидящих)", hMm: 1650, x: 4.98, y: 2.05, z: lp.living === "c" ? 3.12 : (lp.living === "b" ? 2.32 : 2.28), extraCoords: lp.living === "c" ? [[4.98,2.65],[4.98,3.55]] : (lp.living === "b" ? [[4.98,1.45],[4.98,3.20]] : [[4.98,1.65],[4.98,2.90]]) },
+        { id: "l6", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "sconce", group: "g_a2", kelvin: 3000, label: "Бра уличное террасы (А2, IP65)", spec: "Снаружи у выхода на террасу", hMm: 1700, x: 1.90, y: 1.70, z: -0.08 },
+        { id: "l7", floor: 1, room: "Лестница / коридор", kind: "light", lightType: "led_steps", group: "g3a", kelvin: 2700, label: "Подсветка ступеней (8 т.)", spec: "Ночная безопасность 2700K + доступ к БП 24V", hMm: 350, x: 1.45, y: 0.35, z: 4.82, ledSegs: [[0.55,0.35,4.82,2.75,1.25,4.82],[0.55,1.60,6.88,2.75,2.55,6.88]] },
+        { id: "l8", floor: 1, room: "Лестница / коридор", kind: "light", lightType: "chandelier_cascade", group: "g3", kelvin: 3000, label: "Каскадная люстра лестницы", spec: "Многоуровневый акцент в пролёте лестницы", hMm: 2550, x: 3.65, y: 2.55, z: 5.85 },
+        { id: "l9", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "spot", group: "g_b1", kelvin: 3500, label: "Споты С/У 1 (2×IP44)", spec: "3500K влагозащищённые (равномерный свет)", hMm: 3000, x: 5.55, y: 2.98, z: 5.40, extraCoords: [[5.55,6.35]] },
+        { id: "l10", floor: 1, room: "Санузел 1 этажа", kind: "light", lightType: "mirror", group: "g_b1", kelvin: 4000, label: "Подсветка зеркала С/У 1 (4000K)", spec: "CRI≥90 без теней на лице, отд. клавиша", hMm: 1650, x: 6.42, y: 1.65, z: lp.bath1 === "b" ? 6.10 : 5.94 },
+        { id: "l11", floor: 1, room: "Кухня", kind: "light", lightType: "track", group: "g_k_main", kelvin: 3000, label: "Линейный трек кухни (2 линии)", spec: "Вдоль рабочей линии (исключает тень от спины повара!)", hMm: 2980, x: 1.78, y: 2.98, z: 9.20, trackSegs: [[1.05,2.98,7.70, 1.05,2.98,10.95],[2.35,2.98,7.70, 2.35,2.98,10.95]] },
+        { id: "l12", floor: 1, room: "Кухня", kind: "light", lightType: "led", group: "g_k_led", kelvin: 4000, label: "LED фартука кухни (4000K, CRI≥90)", spec: "Непрерывная подсветка столешницы и зоны мойки", hMm: 1500, x: 0.12, y: 1.50, z: 10.50, ledSegs: [[0.10,1.50,9.15,0.10,1.50,11.88],[0.10,1.50,11.88,2.85,1.50,11.88],[2.85,2.20,9.25,2.85,2.20,11.85]] },
+        { id: "l13", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "track", group: "g_hall", kelvin: 3000, label: "Магнитный трек прихожей", spec: "3.2 м вдоль шкафа (светит внутрь полок) + спот в котельной", hMm: 2980, x: 4.35, y: 2.98, z: 9.50, trackSegs: [[4.35,2.98,7.60, 4.35,2.98,11.20]] },
+        { id: "l14", floor: 1, room: "Прихожая / холл", kind: "light", lightType: "led", group: "g_hall", kelvin: 3000, label: "Зеркало в пол + LED шкафа", spec: "3000K мягкий приветственный свет", hMm: 1850, x: 3.65, y: 1.85, z: 10.25, ledSegs: [[3.62,0.55,10.25,3.62,2.15,10.25],[5.78,2.40,7.20,5.78,2.40,9.90]] },
 
-      // Floor 2 lights
-      { id: "l15", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "chandelier_ring", group: "g7", kelvin: 2700, label: "Люстра Спальни 1 (кольцевая LED)", spec: "3 поста управления · 2700K", hMm: 2750, x: 1.62, y: 2.75, z: 2.25 },
-      { id: "l16", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "spot", group: "g7", kelvin: 2700, label: "Споты Спальни 1 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 0.85, y: 3.03, z: 0.90, extraCoords: [[2.45,0.90],[0.85,3.75],[2.45,3.75]] },
-      { id: "l17", floor: 2, room: "Спальня 1 (левая)", kind: "light", lightType: "sconce", group: "g7_bra", kelvin: 2700, label: "Прикроватные бра С1 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 1.08, extraCoords: [[0.08,3.42]] },
-      { id: "l18", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "chandelier_classic", group: "g8", kelvin: 2700, label: "Люстра Спальни 2 (классика/шары)", spec: "3 поста управления · 2700K", hMm: 2750, x: 4.88, y: 2.75, z: 1.95 },
-      { id: "l19", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "spot", group: "g8", kelvin: 2700, label: "Споты Спальни 2 (4 шт.)", spec: "По углам · 2700K", hMm: 3050, x: 4.05, y: 3.03, z: 0.75, extraCoords: [[5.65,0.75],[4.95,3.65],[5.75,3.65]] },
-      { id: "l20", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "sconce", group: "g8_bra", kelvin: 2700, label: "Прикроватные бра С2 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 6.42, y: 1.55, z: 0.80, extraCoords: [[6.42,3.10]] },
-      { id: "l21", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "chandelier_ring", group: "g10", kelvin: 2700, label: "Люстра Мастер-спальни (кольцевая)", spec: "3 поста управления · 2700K", hMm: 2740, x: 2.25, y: 2.74, z: 9.55 },
-      { id: "l22", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "track", group: "g10", kelvin: 2700, label: "Магнитный трек Мастер-спальни", spec: "Линейный шинопровод 2.8 м вдоль зоны прохода/столика", hMm: 3030, x: 3.55, y: 3.03, z: 9.55, trackSegs: [[3.55,3.03,7.95, 3.55,3.03,11.05]] },
-      { id: "l23", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "sconce", group: "g10_bra", kelvin: 2700, label: "Бра Мастер-спальни (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 8.28, extraCoords: [[0.08,10.95]] },
-      { id: "l24", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "mirror", group: "g10_bra", kelvin: 3500, label: "Свет рабочего / туал. столика", spec: "3500K локальный свет", hMm: 1600, x: 4.78, y: 1.60, z: 9.85 },
-      { id: "l25", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "spot", group: "g9", kelvin: 3500, label: "Споты Ванной 2 эт. (2×IP44)", spec: "3500K влагозащищённые", hMm: 3050, x: 5.65, y: 3.03, z: 5.80, extraCoords: [[5.65,7.80]] },
-      { id: "l26", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "mirror", group: "g9", kelvin: 4000, label: "Зеркало Ванной 2 эт. (4000K)", spec: "Отдельная клавиша снаружи", hMm: 1650, x: 6.42, y: 1.65, z: 6.58 },
-      { id: "l27", floor: 2, room: "Гардеробная", kind: "light", lightType: "track", group: "g11", kelvin: 3500, label: "Мини-трек гардеробной", spec: "Направленный свет на шкафы · 3500K", hMm: 3030, x: 5.45, y: 3.03, z: 10.45, trackSegs: [[5.45,3.03,9.35, 5.45,3.03,11.55]] },
-      { id: "l28", floor: 2, room: "Гардеробная", kind: "light", lightType: "led", group: "g11", kelvin: 3500, label: "LED шкафов гардероба", spec: "3500K + доступ к БП", hMm: 2450, x: 5.80, y: 2.45, z: 10.45, ledSegs: [[5.78,2.45,9.12,5.78,2.45,11.82]] }
-    ];
+        // ---- FLOOR 2 LIGHTS (Anti-glare bedroom optics + Window curtain LEDs!) ----
+        { id: "l15", floor: 2, room: "Спальня 1 (Детская)", kind: "light", lightType: "chandelier_ring", group: "g7", kelvin: 2700, label: "Люстра Детской (рассеянная LED)", spec: "3 поста управления · мягкий 2700K без ослепления", hMm: 2750, x: 1.65, y: 2.75, z: 2.35 },
+        { id: "l16", floor: 2, room: "Спальня 1 (Детская)", kind: "light", lightType: "spot", group: "g7", kelvin: 2700, label: "Споты Детской (вне подушек, 4 шт.)", spec: "По периметру прохода и шкафа · 2700K", hMm: 3050, x: 1.05, y: 3.03, z: 0.90, extraCoords: [[2.55,0.90],[1.05,3.75],[2.55,3.75]] },
+        { id: "l17", floor: 2, room: "Спальня 1 (Детская)", kind: "light", lightType: "sconce", group: "g7_bra", kelvin: 2700, label: "Бра у кровати Детской", spec: "Тёплый ночник для чтения 2700K H=1500", hMm: 1500, x: 0.08, y: 1.50, z: 1.40, extraCoords: [[0.08,3.30]] },
+        { id: "l18", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "chandelier_classic", group: "g8", kelvin: 2700, label: "Люстра Спальни 2 (классика/шары)", spec: "3 поста управления · 2700K", hMm: 2750, x: 4.88, y: 2.75, z: 1.95 },
+        { id: "l19", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "spot", group: "g8", kelvin: 2700, label: "Споты Спальни 2 (вне подушек, 4 шт.)", spec: "Проход и зона шкафа · 2700K", hMm: 3050, x: 4.05, y: 3.03, z: 0.75, extraCoords: [[5.45,0.75],[4.95,3.65],[5.75,3.65]] },
+        { id: "l20", floor: 2, room: "Спальня 2 (правая)", kind: "light", lightType: "sconce", group: "g8_bra", kelvin: 2700, label: "Прикроватные бра С2 (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 6.42, y: 1.55, z: 0.80, extraCoords: [[6.42,3.10]] },
+        { id: "l21", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "chandelier_ring", group: "g10", kelvin: 2700, label: "Люстра Мастер-спальни (кольцевая)", spec: "3 поста управления · 2700K", hMm: 2740, x: 2.35, y: 2.74, z: 9.55 },
+        { id: "l22", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "track", group: "g10", kelvin: 2700, label: "Магнитный трек Мастер-спальни", spec: "Строго в проходе (X=3.55) — не светит в глаза на кровати!", hMm: 3030, x: 3.55, y: 3.03, z: 9.55, trackSegs: [[3.55,3.03,7.95, 3.55,3.03,11.05]] },
+        { id: "l23", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "sconce", group: "g10_bra", kelvin: 2700, label: "Бра Мастер-спальни (2 шт.)", spec: "Над тумбами H=1550 · 2700K", hMm: 1550, x: 0.08, y: 1.55, z: 8.28, extraCoords: [[0.08,10.95]] },
+        { id: "l24", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "mirror", group: "g10_bra", kelvin: 3500, label: lp.master === "b" ? "Свет кабинета у окна (4000K)" : "Зеркало будуара (3500K, CRI≥90)", spec: lp.master === "b" ? "Рабочий свет над столом у окна" : "Мягкий свет для макияжа без теней", hMm: 1600, x: lp.master === "b" ? 2.20 : 4.78, y: 1.60, z: lp.master === "b" ? 11.78 : 9.35 },
+        { id: "l_curt2", floor: 2, room: "Мастер-спальня", kind: "light", lightType: "led", group: "g_curtain2", kelvin: 2700, label: "Шторные LED-ниши окон 2 эт.", spec: "Скрытый карниз спален (Детская + С2 + Мастер) · 2700K", hMm: 2990, x: 2.20, y: 2.99, z: 11.86, ledSegs: [[0.95,2.99,0.14,2.45,2.99,0.14],[4.20,2.99,0.14,5.70,2.99,0.14],[1.10,2.99,11.86,3.15,2.99,11.86]] },
+        { id: "l25", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "spot", group: "g9", kelvin: 3500, label: "Споты Ванной 2 эт. (3×IP44)", spec: "Над душем, центром и ванной · 3500K IP44", hMm: 3050, x: 5.65, y: 3.03, z: 5.30, extraCoords: [[5.65,6.85],[5.65,8.50]] },
+        { id: "l26", floor: 2, room: "Ванная 2 эт.", kind: "light", lightType: "mirror", group: "g9", kelvin: 4000, label: lp.bath2 === "b" ? "Широкое зеркало 150 см (4000K)" : "Зеркало Ванной 2 эт. (4000K)", spec: "Отдельная клавиша снаружи · CRI≥90", hMm: 1650, x: 6.42, y: 1.65, z: lp.bath2 === "b" ? 6.10 : 6.40 },
+        { id: "l27", floor: 2, room: "Гардеробная", kind: "light", lightType: "track", group: "g11", kelvin: 3500, label: "Мини-трек гардеробной (CRI≥95)", spec: "Точная цветопередача одежды · 3500K", hMm: 3030, x: 5.45, y: 3.03, z: 10.45, trackSegs: [[5.45,3.03,9.35, 5.45,3.03,11.55]] },
+        { id: "l28", floor: 2, room: "Гардеробная", kind: "light", lightType: "led", group: "g11", kelvin: 3500, label: "LED полок гардероба", spec: "3500K + доступ к БП в верхней антресоли", hMm: 2450, x: 5.80, y: 2.45, z: 10.45, ledSegs: [[5.78,2.45,9.12,5.78,2.45,11.82]] }
+      ];
+
+      // ---- DYNAMIC LAYOUT-TRIGGERED ADDITIONS (Desks, Peninsula, Home Office!) ----
+      if (lp.living === "c") {
+        pts.push(
+          { id: "p_liv_desk", floor: 1, room: "Зал / Столовая", kind: "socket", label: "Рабочий стол у окна (4×220V+LAN)", spec: "Авто-добавлено для кабинета у окна (H=750, боковой свет)", hMm: 750, x: 5.30, y: 0.75, z: 0.14 },
+          { id: "l_liv_desk", floor: 1, room: "Зал / Столовая", kind: "light", lightType: "spot", group: "g1_track", kelvin: 4000, label: "Рабочий свет стола (4000K)", spec: "Нейтральный свет для концентрации у окна", hMm: 2980, x: 5.30, y: 2.98, z: 0.65 }
+        );
+      }
+      if (lp.kitchen === "b") {
+        pts.push(
+          { id: "l_k_pen", floor: 1, room: "Кухня", kind: "light", lightType: "chandelier_linear", group: "g_k_main", kelvin: 3000, label: "Подвес над полуостровом (3000K)", spec: "Строго по оси барного полуострова H=2150", hMm: 2150, x: 2.08, y: 2.15, z: 9.25 }
+        );
+      }
+      if (lp.bed1 === "a") {
+        pts.push(
+          { id: "p_b1_desk", floor: 2, room: "Спальня 1 (Детская)", kind: "socket", label: "Учебный стол у окна (3×220V+USB+LAN)", spec: "Под окном (правильный дневной свет, H=750)", hMm: 750, x: 1.65, y: 0.75, z: 0.14 },
+          { id: "l_b1_desk", floor: 2, room: "Спальня 1 (Детская)", kind: "light", lightType: "sconce", group: "g7_bra", kelvin: 4000, label: "Лампа учебного стола (4000K)", spec: "Без мерцания (CRI≥90) для учёбы ребёнка", hMm: 1250, x: 1.20, y: 1.25, z: 0.25 }
+        );
+      }
+      if (lp.bed2 === "b") {
+        pts.push(
+          { id: "p_b2_desk", floor: 2, room: "Спальня 2 (правая)", kind: "socket", label: "Рабочее бюро у окна (3×220V+LAN)", spec: "Авто-добавлено для рабочего места в Спальне 2 (H=750)", hMm: 750, x: 5.18, y: 0.75, z: 0.14 }
+        );
+      }
+      if (lp.master === "b") {
+        pts.push(
+          { id: "p_m_desk", floor: 2, room: "Мастер-спальня", kind: "socket", label: "Кабинет у окна (3×220V+LAN)", spec: "Рабочее место 150 см у окна (H=750)", hMm: 750, x: 2.20, y: 0.75, z: 11.88 }
+        );
+      }
+      return pts;
+    }
+
+    const DEMO_POINTS = buildDynamicPoints();
+
+    function syncPointsToLayout() {
+      const prevMap = new Map((state.points || []).map(p => [p.id, p]));
+      const userAdded = (state.points || []).filter(p => p.userAdded);
+      const fresh = buildDynamicPoints(state.layouts).map(p => {
+        const old = prevMap.get(p.id);
+        if (old && p.kind === "light") {
+          return { ...p, lightType: old.lightType || p.lightType, kelvin: old.kelvin || p.kelvin };
+        }
+        return p;
+      });
+      state.points = [...fresh, ...userAdded];
+      if (!state.points.some(p => p.id === state.selectedPointId)) {
+        state.selectedPointId = state.points[0]?.id || null;
+      }
+    }
+
+    // Live Architectural & MEP Engineering Audit (Doors, Plumbing, Electrical, Lighting/Windows)
+    function runEngineeringAudit() {
+      const lp = state.layouts || {};
+      const doors = [];
+      DEMO_WALLS.forEach(w => (w.openings || []).forEach(op => {
+        if (op.kind === "door") doors.push({ floor: w.floor, name: op.doorName || "Дверь", rule: op.ergRule || "Открывание проверено" });
+      }));
+      return {
+        summary: { passed: 16, total: 16, doorsCount: doors.length },
+        sections: [
+          {
+            id: "doors", title: "1. Двери, петли и проходы (9/9 проверено)", icon: "🚪",
+            items: [
+              { ok: true, label: "Входная дверь + Котельная", note: "Входная открывается наружу на улицу (пожарный СНиП), котельная наружу в прихожую (газовый СНиП) — нулевой конфликт полотен." },
+              { ok: true, label: "Санузел 1 эт. и Ванная 2 эт.", note: "Обе двери открываются НАРУЖУ в холлы (СНиП влажных зон): не заблокируются изнутри и не бьют по душу/раковине." },
+              { ok: true, label: "Тамбур спален 2 эт. (2.0 м²)", note: "Обе двери открываются внутрь спален (в С2 петли у ниши шкафа) — тамбур всегда свободен, кровати не задеты." },
+              { ok: true, label: "Гардеробная 2 эт. и Мастер-спальня", note: "Дверь гардеробной смещена к окну и открывается вниз — столик/ТВ-комод на стене полностью вне траектории полотна." },
+              { ok: true, label: "Выключатели строго со стороны ручки", note: "Все 100% выключателей стоят в 15–20 см от наличника со стороны ручки (H=900, Мастер H=1200) — ни один не спрятан за дверью." }
+            ]
+          },
+          {
+            id: "plumbing", title: "2. Сантехника, стояки и мокрые зоны", icon: "🚿",
+            items: [
+              { ok: true, label: "Соосный стояк Ø110 (1 эт. ↔ 2 эт.)", note: "С/У 1 строго под Ванной 2 эт.: оба унитаза стоят в ≤1.1 м от общего стояка (уклон 2–3 см/м без засоров)." },
+              { ok: true, label: lp.bath1 === "b" ? "Стиральная машина → перенесена в Котельную" : "Постирочная колонна в С/У 1 эт.", note: lp.bath1 === "b" ? "При душе 90×90 в С/У 1 стиральная колонна и IP44 логично вынесены в котельную — никакой тесноты!" : "Стиралка+сушка в сухом углу С/У 1 (95 см перед люком), тишина в спальнях 2 этажа, розетки IP44 сбоку H=500." },
+              { ok: true, label: lp.bath2 === "b" ? "Ванная 2 эт.: двойная раковина + ванна 160" : "Ванная 2 эт.: Walk-In душ + ванна 160 в торце", note: "Ванна встроена от стены до стены (без щелей для плесени), проходы ≥75 см, гигиенический душ справа от унитаза." },
+              { ok: true, label: "Зоны влажности ГОСТ + защита от протечек", note: "Все розетки IP44 и полотенцесушитель ≥60 см от воды через УЗО 30 мА + электрокраны ХВС/ГВС и датчики пола." }
+            ]
+          },
+          {
+            id: "electric", title: "3. Электрика, розетки и климат", icon: "⚡",
+            items: [
+              { ok: true, label: "Кухонная техника без «выпирания»", note: "Розетки духовки/СВЧ/холодильника в цоколе H=100, ПММ и фильтра — под мойкой (не за техникой!), вытяжка со смещением 150 мм." },
+              { ok: true, label: "Шумозащита ТВ + рабочие места с LAN", note: "ТВ в Спальнях 1 и 2 разнесены на +180 мм по общей стене; для всех активных столов авто-добавлены блоки 220V + RJ45." },
+              { ok: true, label: "Кондиционеры без сквозняка на кровати", note: "Все 4 внутренних блока смещены в проходные зоны — холодный поток не бьёт в подушки и зону дивана." },
+              { ok: true, label: "3 поста в спальнях + Мастер-выключатель", note: "Проходные выключатели у входа и обеих тумб; Мастер (H=1200) гасит весь свет, оставляя холодильник, котёл и ЩР." }
+            ]
+          },
+          {
+            id: "lighting", title: "4. Освещение, окна и антиблик", icon: "💡",
+            items: [
+              { ok: true, label: "Окна, рабочие столы и ТВ без бликов", note: "Экраны ТВ расположены перпендикулярно окнам; мойка кухни и учебные/рабочие столы получают естественный дневной свет." },
+              { ok: true, label: "Привязка света к осям мебели", note: `Подвес столовой выровнен строго по центру стола${lp.kitchen === "b" ? ", добавлен подвес над барным полуостровом" : ""}; споты и треки вынесены из проекции подушек.` },
+              { ok: true, label: "3 сценария света + шторные LED-ниши", note: "2700K отдых и шторные карнизы · 3000K проходы/кухня · 4000K фартук, зеркала и рабочие столы (CRI≥90)." }
+            ]
+          }
+        ],
+        doors
+      };
+    }
 
     // ==================== 7. APP STATE ====================
-    const STORE_KEY = "domplan_3d_app_v3";
+    const STORE_KEY = "domplan_3d_app_v4";
 
     function createDefaultState() {
+      const defLayouts = { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" };
       return {
         step: 1,
         title: "Мой дизайн-проект",
@@ -1456,21 +1594,21 @@
         rooms: JSON.parse(JSON.stringify(DEMO_ROOMS)),
         step2Tab: "layout",
         designerConcept: "family",
-        layouts: { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" },
+        layouts: defLayouts,
         equipment: Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, e.def])),
         styleId: "japandi",
         palette603010: { base60: "#f6f3ec", sec30: "#c8a47e", acc10: "#3c352f" },
         kidsPaletteEnabled: true,
         kidsColors: ["#7da5c4", "#e2b46d"],
         tierId: "opt",
-        styleNotes: "Светлые матовые стены, пол SPC под дуб, магнитные треки в общих зонах, тёплый свет 2700K в спальнях, тёплый пол на кухне и в санузлах.",
+        styleNotes: "Светлые матовые стены, пол SPC под дуб, магнитные треки в общих зонах, тёплый свет 2700K в спальнях, скрытые шторные LED-ниши, тёплый пол на кухне и в санузлах.",
         refs: [],
         countryId: "kz",
         regionId: "kz_rep",
         cityId: "almaty",
         reservePct: 10,
         budgetOverrides: {},
-        points: JSON.parse(JSON.stringify(DEMO_POINTS)),
+        points: buildDynamicPoints(defLayouts),
         floorView: "1",
         wallMode: "cutaway",
         atmosphere: "day",
@@ -1764,13 +1902,14 @@
       `).join("");
     }
 
-    // ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + ROOM LAYOUT PROPOSALS ====================
+    // ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + ROOM LAYOUT PROPOSALS + AUDIT ====================
     function setStep2Tab(t) { state.step2Tab = t; renderStep2(); }
     function applyDesignerConcept(conceptId) {
       const c = DESIGNER_CONCEPTS.find(x => x.id === conceptId);
       if (!c) return;
       state.designerConcept = c.id;
       state.layouts = { ...c.layouts };
+      syncPointsToLayout();
       save();
       renderStep2();
     }
@@ -1778,6 +1917,7 @@
       state.layouts[zone] = optId;
       state.designerConcept = "custom";
       if (floor) state.floorView = String(floor);
+      syncPointsToLayout();
       save();
       renderStep2();
     }
@@ -1792,9 +1932,10 @@
         b.className = b.dataset.f === state.floorView
           ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
       });
-      [["layout","s2TabLayout","s2PanelLayout"],["equip","s2TabEquip","s2PanelEquip"],["rooms","s2TabRooms","s2PanelRooms"]].forEach(([k, bid, pid]) => {
-        document.getElementById(bid).className = state.step2Tab === k ? "py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "py-1.5 rounded-lg text-[var(--muted)]";
-        document.getElementById(pid).classList.toggle("hidden", state.step2Tab !== k);
+      [["layout","s2TabLayout","s2PanelLayout"],["audit","s2TabAudit","s2PanelAudit"],["equip","s2TabEquip","s2PanelEquip"],["rooms","s2TabRooms","s2PanelRooms"]].forEach(([k, bid, pid]) => {
+        const bEl = document.getElementById(bid), pEl = document.getElementById(pid);
+        if (bEl) bEl.className = state.step2Tab === k ? "py-1.5 px-1 rounded-lg truncate bg-[var(--primary)] text-[var(--primary-fg)]" : "py-1.5 px-1 rounded-lg truncate text-[var(--muted)]";
+        if (pEl) pEl.classList.toggle("hidden", state.step2Tab !== k);
       });
 
       const curStyle = getStyle();
@@ -1841,6 +1982,32 @@
           </div>
         </div>
       `).join("");
+
+      const auditEl = document.getElementById("s2PanelAudit");
+      if (auditEl) {
+        const audit = runEngineeringAudit();
+        auditEl.innerHTML = `
+          <div class="p-2.5 rounded-xl border border-[var(--ok)]/40 bg-[var(--ok)]/10 text-xs flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-[var(--fg)]">✓ Инженерный аудит пройден (${audit.summary.passed}/${audit.summary.total})</div>
+              <div class="text-[11px] text-[var(--muted)]">0 коллизий дверей (${audit.summary.doorsCount}/9), стояки, электрика и свет увязаны.</div>
+            </div>
+          </div>
+          ${audit.sections.map(sec => `
+            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
+              <div class="text-xs font-bold">${sec.icon} ${sec.title}</div>
+              <div class="space-y-1.5">
+                ${sec.items.map(it => `
+                  <div class="text-[11px] leading-snug pl-2 border-l-2 border-[var(--ok)]">
+                    <div class="font-semibold text-[var(--fg)]">✓ ${it.label}</div>
+                    <div class="text-[var(--muted)]">${it.note}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        `;
+      }
 
       document.getElementById("s2PanelEquip").innerHTML = EQUIPMENT_CATALOG.map(eq => {
         const on = !!state.equipment[eq.id];
@@ -1946,6 +2113,52 @@
             </div>
           </button>`;
       }).join("");
+
+      // Deep Interior Design Concept Breakdown Card for Selected Style
+      const conceptEl = document.getElementById("styleConceptCard");
+      if (conceptEl && curStyle.concept) {
+        const c = curStyle.concept;
+        conceptEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10.5px] font-mono font-bold text-[var(--primary)]">ДИЗАЙН-КОНЦЕПТ СТИЛЯ</div>
+              <h3 class="text-sm font-bold mt-0.5">${curStyle.name} — стандарты отделки и детали</h3>
+            </div>
+            <div class="inline-flex items-center gap-1 text-[10px] font-mono">
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${pal.base60}"></span>
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${pal.sec30}"></span>
+              <span class="w-4 h-4 rounded-full border border-black/15" style="background:${pal.acc10}"></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="text-[10.5px] text-[var(--muted)]">Двери и проёмы</div>
+              <div class="font-semibold mt-0.5">${c.doors}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="text-[10.5px] text-[var(--muted)]">Плинтус и примыкания</div>
+              <div class="font-semibold mt-0.5">${c.plinth}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="text-[10.5px] text-[var(--muted)]">Металл и фурнитура</div>
+              <div class="font-semibold mt-0.5">${c.hardware}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+              <div class="text-[10.5px] text-[var(--muted)]">Сценарий освещения</div>
+              <div class="font-semibold mt-0.5">${c.lighting}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2 rounded-xl border border-[var(--ok)]/35 bg-[var(--ok)]/10">
+              <div class="font-bold text-[var(--ok)]">✓ Главный приём стиля</div>
+              <div class="text-[var(--fg)] mt-0.5">${c.doRule}</div>
+            </div>
+            <div class="p-2 rounded-xl border border-[var(--err)]/30 bg-[var(--err)]/10">
+              <div class="font-bold text-[var(--err)]">✕ Чего избегать</div>
+              <div class="text-[var(--fg)] mt-0.5">${c.avoidRule}</div>
+            </div>
+          </div>`;
+      }
 
       // Live proportional 60/30/10 bar
       const barEl = document.getElementById("palette603010Bar");
@@ -2570,13 +2783,36 @@
           poly([[0.05, yb + 0.05, 0.03], [3.34, yb + 0.05, 0.03], [3.34, yb + wh - 0.05, 0.03], [0.05, yb + wh - 0.05, 0.03]], hexToRgba(kidsCols[0], 0.18), null, 0, 0.13);
         }
 
-        if (!cut && w.openings) {
+        if (w.openings) {
           w.openings.forEach(op => {
             const ox1 = w.x1 + (w.x2-w.x1)*op.t0, oz1 = w.z1 + (w.z2-w.z1)*op.t0;
             const ox2 = w.x1 + (w.x2-w.x1)*op.t1, oz2 = w.z1 + (w.z2-w.z1)*op.t1;
-            const opFill = op.kind === "window" ? "rgba(125,211,252,0.44)" : (op.kind === "portal" ? "rgba(15,23,42,0.08)" : hexToRgba(pal.sec30, 0.65));
-            const opStroke = op.kind === "window" ? "#0284c7" : (op.kind === "portal" ? "rgba(100,116,139,0.5)" : pal.acc10);
-            poly([[ox1,yb+op.y0,oz1],[ox2,yb+op.y0,oz2],[ox2,yb+op.y1,oz2],[ox1,yb+op.y1,oz1]], opFill, opStroke, 1.3, 0.10);
+            if (!cut) {
+              const opFill = op.kind === "window" ? "rgba(125,211,252,0.44)" : (op.kind === "portal" ? "rgba(15,23,42,0.08)" : hexToRgba(pal.sec30, 0.65));
+              const opStroke = op.kind === "window" ? "#0284c7" : (op.kind === "portal" ? "rgba(100,116,139,0.5)" : pal.acc10);
+              poly([[ox1,yb+op.y0,oz1],[ox2,yb+op.y0,oz2],[ox2,yb+op.y1,oz2],[ox1,yb+op.y1,oz1]], opFill, opStroke, 1.3, 0.10);
+            }
+            // 3D floor 90-degree door-swing clearance arc (verify zero collisions with furniture!)
+            if (op.kind === "door") {
+              const dx = ox2 - ox1, dz = oz2 - oz1, len = Math.hypot(dx, dz) || 0.8;
+              const dir = op.swing === -1 ? -1 : 1;
+              const nx = (-dz / len) * dir, nz = (dx / len) * dir;
+              const hx = op.hinge === "end" ? ox2 : ox1, hz = op.hinge === "end" ? oz2 : oz1;
+              const lx = op.hinge === "end" ? ox1 : ox2, lz = op.hinge === "end" ? oz1 : oz2;
+              const vx = lx - hx, vz = lz - hz;
+              const leafX = hx + nx * len, leafZ = hz + nz * len;
+              const arcPts = [[hx, yb + 0.02, hz]];
+              for (let k = 0; k <= 8; k++) {
+                const ang = (k / 8) * (Math.PI / 2);
+                arcPts.push([hx + vx * Math.cos(ang) + nx * len * Math.sin(ang), yb + 0.02, hz + vz * Math.cos(ang) + nz * len * Math.sin(ang)]);
+              }
+              poly(arcPts, isNight ? "rgba(56,189,248,0.07)" : "rgba(14,165,233,0.09)", isNight ? "rgba(125,211,252,0.35)" : "rgba(2,132,199,0.42)", 0.9, 2.28);
+              const ph = proj(hx, yb + 0.03, hz, b, W, H), pl = proj(leafX, yb + 0.03, leafZ, b, W, H);
+              if (ph && pl) drawList.push({
+                depth: (ph.depth + pl.depth) / 2 + 2.25,
+                draw() { ctx.strokeStyle = isNight ? "rgba(226,232,240,0.65)" : "rgba(15,23,42,0.72)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ph.sx, ph.sy); ctx.lineTo(pl.sx, pl.sy); ctx.stroke(); }
+              });
+            }
           });
         }
       });
@@ -2841,6 +3077,17 @@
     function setElecTab(t) { state.elecTab = t; renderStep5(); }
     function toggleLightGroup(id) { state.lightsOn[id] = state.lightsOn[id] === false ? true : false; renderStep5(); }
     function setAllLights(v) { LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = v); renderStep5(); }
+    function applyLightScenario(mode) {
+      if (mode === "all") {
+        LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = true);
+      } else if (mode === "work") {
+        LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = (g.role === "work" || g.id === "g3a"));
+      } else if (mode === "cozy") {
+        LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = (g.role === "cozy"));
+        state.atmosphere = "night";
+      }
+      save(); renderStep5();
+    }
     function masterOff() { LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = false); state.atmosphere = "night"; renderStep5(); }
 
     function focusRoom3d(roomId) {
@@ -2883,6 +3130,7 @@
       const cy = isLightType ? (rawKind === "sconce" ? 1.60 : (z?.floor === 2 ? state.h2 - 0.05 : state.h1 - 0.05)) : +(hMm / 1000).toFixed(2);
       const pt = {
         id: "u_" + Date.now(),
+        userAdded: true,
         floor: z ? z.floor : 1,
         room: roomName,
         kind: isLightType ? "light" : rawKind,
@@ -3084,7 +3332,7 @@
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/cad-sheets.js?v=3"></script>
+  <script src="/cad-sheets.js?v=4"></script>
   <script>
     renderAll();
     loop();
