@@ -45,28 +45,32 @@
     .mirror-x { transform: scaleX(-1); }
     canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
-    /* Print mode: bulletproof single-page A3 landscape per RP sheet with vivid SVGs & images */
-    @page { size: A3 landscape; margin: 7mm; }
+    /* Print mode: strict single-page A3 landscape per RP sheet — zero hanging elements or page overflows */
+    @page { size: A3 landscape; margin: 6mm; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-      .no-print { display: none !important; }
+      .no-print, .print-hide { display: none !important; }
       .print-col { display: table-cell !important; }
-      .print-hide { display: none !important; }
-      html, body { background: #ffffff !important; color: #111827 !important; overflow: visible !important; width: 100% !important; }
+      .print-inline { display: inline !important; }
+      html, body { background: #ffffff !important; color: #111827 !important; overflow: visible !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
       main { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #step-6 { display: block !important; margin: 0 !important; padding: 0 !important; }
       .print-only-album { display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+      .print-only-album > * + * { margin-top: 0 !important; }
       .rp-sheet {
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
+        gap: 2.5mm !important;
         box-shadow: none !important;
         border-radius: 0 !important;
-        margin: 0 0 0 0 !important;
-        padding: 5mm !important;
-        min-height: 0 !important;
-        height: auto !important;
-        overflow: visible !important;
+        margin: 0 !important;
+        padding: 4mm 4.5mm !important;
+        width: 100% !important;
+        height: 279mm !important;
+        max-height: 279mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
         break-after: page !important;
@@ -74,11 +78,26 @@
       }
       .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
       .print-break { page-break-before: auto !important; break-before: auto !important; }
-      .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm !important; align-items: start !important; }
-      .rp-print-split { display: grid !important; grid-template-columns: 58% 40% !important; gap: 2% !important; align-items: start !important; }
-      .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
-      .rp-svg-box svg { width: 100% !important; max-height: 175mm !important; height: auto !important; display: block !important; }
+      .rp-sheet-head { padding-bottom: 1.5mm !important; }
+      .rp-sheet-head h2 { font-size: 12px !important; line-height: 1.2 !important; }
+      .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; }
+      .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3mm !important; align-items: start !important; }
+      .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2mm !important; align-items: stretch !important; }
+      .rp-print-split { display: grid !important; grid-template-columns: 49% 49.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-split-wide { display: grid !important; grid-template-columns: 62% 36.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-split-r1 { display: grid !important; grid-template-columns: 42% 56.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1mm 2.5mm !important; }
+      .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; padding: 1.5mm !important; }
+      .rp-svg-box svg { width: 100% !important; max-height: 154mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
+      .rp-svg-single svg { max-height: 196mm !important; }
+      .rp-style-preview svg { max-height: 44mm !important; }
       .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
+      .rp-compact-table { font-size: 8.2px !important; line-height: 1.15 !important; }
+      .rp-compact-table th, .rp-compact-table td { padding: 1.5px 3px !important; }
+      .rp-dense-table { font-size: 7.7px !important; line-height: 1.12 !important; }
+      .rp-dense-table th, .rp-dense-table td { padding: 1px 2.5px !important; }
+      .rp-stamp { flex-shrink: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
+      .rp-stamp > div { padding: 1.5mm 2mm !important; }
       .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
       img { display: block !important; max-width: 100% !important; }
       .print-avoid { break-inside: avoid !important; page-break-inside: avoid !important; }
@@ -289,14 +308,18 @@
       <!-- 3 Full-House Designer Proposals -->
       <div id="designerConceptsBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
 
+      <!-- Quick Room Camera Bar (frees up a dedicated Редактор tab!) -->
+      <div id="archCamBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- 3D Architecture Viewport -->
         <div class="lg:col-span-7 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-1 rounded-lg border font-semibold transition"></button>
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />
-                <span>Мебель и сантехника</span>
+                <span>Мебель</span>
               </label>
               <span id="archDesignBadge" class="text-[11px] font-medium text-[var(--primary)]"></span>
             </div>
@@ -308,22 +331,26 @@
             </div>
           </div>
           <div id="archCanvasHost" class="relative w-full h-[380px] sm:h-[550px] bg-[var(--surface)]"></div>
+          <div class="px-3 py-1.5 border-t border-[var(--border)] text-[11px] text-[var(--muted)] flex flex-wrap items-center justify-between gap-1">
+            <span>Кликните по мебели/ТВ в 3D, чтобы выбрать · включите <strong>«🖐 Двигать»</strong> и тяните прямо по полу</span>
+            <button onclick="setStep2Tab('editor')" class="text-[var(--primary)] font-semibold hover:underline">+ Добавить мебель / ТВ</button>
+          </div>
         </div>
 
-        <!-- Right: Designer Proposals per Room + Live Engineering Audit + Appliances & Plumbing + Room Focus -->
+        <!-- Right: Designer Proposals + Interactive Furniture/TV Editor + Live Audit + Appliances -->
         <div class="lg:col-span-5 min-w-0 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[11px] font-semibold">
               <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 px-1 rounded-lg truncate">Комнаты</button>
+              <button id="s2TabEditor" onclick="setStep2Tab('editor')" class="py-1.5 px-1 rounded-lg truncate">Редактор</button>
               <button id="s2TabAudit" onclick="setStep2Tab('audit')" class="py-1.5 px-1 rounded-lg truncate">Аудит ✓</button>
               <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 px-1 rounded-lg truncate">Техника</button>
-              <button id="s2TabRooms" onclick="setStep2Tab('rooms')" class="py-1.5 px-1 rounded-lg truncate">Камера</button>
             </div>
 
-            <div id="s2PanelLayout" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelAudit" class="hidden space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelEquip" class="hidden space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelRooms" class="hidden space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelLayout" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelEditor" class="hidden space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelAudit" class="hidden space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelEquip" class="hidden space-y-2 max-h-[450px] overflow-y-auto pr-1"></div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -560,6 +587,7 @@
         <div class="lg:col-span-8 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sockets', this.checked)" class="accent-[var(--primary)]" />Розетки/ТВ/AC</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('switches', this.checked)" class="accent-[var(--primary)]" />Выкл.</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки</label>
@@ -613,41 +641,64 @@
             </div>
 
             <div id="ePanelAdd" class="hidden space-y-2.5 text-xs">
-              <div class="font-semibold">Добавить точку, трек или люстру в 3D</div>
+              <div class="font-semibold">Добавить розетку, ТВ, свет или трек в 3D</div>
               <div>
                 <label class="text-[var(--muted)] block mb-1">Комната</label>
                 <select id="addPtRoom" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]"></select>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div class="min-w-0">
-                  <label class="text-[var(--muted)] block mb-1">Тип элемента</label>
-                  <select id="addPtKind" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
-                    <option value="socket">Розетка 220V</option>
-                    <option value="ip44">Розетка IP44</option>
-                    <option value="tv">Блок ТВ + LAN</option>
-                    <option value="switch">Выключатель</option>
-                    <option value="power">Силовой / Кондиционер</option>
-                    <option value="track">Магнитный трек</option>
-                    <option value="chandelier_ring">Люстра кольцевая LED</option>
-                    <option value="chandelier_cascade">Люстра каскадная</option>
-                    <option value="chandelier_classic">Люстра классическая</option>
-                    <option value="chandelier_linear">Линейный подвес</option>
-                    <option value="sconce">Настенное бра</option>
-                    <option value="sensor">Датчик протечки / газа</option>
-                  </select>
-                </div>
-                <div class="min-w-0">
-                  <label class="text-[var(--muted)] block mb-1">Высота H (мм)</label>
-                  <input id="addPtHeight" type="number" value="300" min="0" max="3050" step="50" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
-                </div>
-              </div>
               <div>
-                <label class="text-[var(--muted)] block mb-1">Название / Назначение</label>
-                <input id="addPtLabel" type="text" placeholder="Например: Магнитный трек над островом" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]" />
+                <div class="text-[11px] text-[var(--muted)] mb-1">Быстрое добавление в 1 клик:</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="quickAddElec('socket','Розетка 220V (2×)',300)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">⚡ + Розетка 220V</button>
+                  <button onclick="quickAddElec('tv','Блок ТВ + LAN + HDMI',1450)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">📺 + ТВ + LAN</button>
+                  <button onclick="quickAddElec('switch','Выключатель (1-2 кл.)',900)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">🔘 + Выключатель</button>
+                  <button onclick="quickAddElec('chandelier_ring','Люстра кольцевая LED',2700)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">💡 + Люстра LED</button>
+                  <button onclick="quickAddElec('track','Магнитный трек 48V',2960)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">━ + Магн. трек</button>
+                  <button onclick="quickAddElec('spot','Точечный спот',2980)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">● + Точечный спот</button>
+                  <button onclick="quickAddElec('sconce','Настенное бра',1600)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">🕯 + Бра на стену</button>
+                  <button onclick="quickAddElec('ac','Кондиционер (сплит)',2700)" class="px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] text-left font-medium">❄ + Кондиционер</button>
+                </div>
               </div>
-              <button onclick="addCustomElecPoint()" class="w-full py-2 rounded-xl font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">
-                + Добавить в 3D и проект
-              </button>
+              <div class="pt-2 border-t border-[var(--border)] space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="min-w-0">
+                    <label class="text-[var(--muted)] block mb-1">Или выберите тип</label>
+                    <select id="addPtKind" onchange="syncAddPtDefaultHeight()" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
+                      <option value="socket">Розетка 220V</option>
+                      <option value="socket_usb">Розетка 220V + USB-C</option>
+                      <option value="ip44">Розетка IP44 (влажная)</option>
+                      <option value="tv">Блок ТВ + LAN + HDMI</option>
+                      <option value="switch">Выключатель</option>
+                      <option value="switch_pass">Проходной выключатель</option>
+                      <option value="ac">Кондиционер (AC)</option>
+                      <option value="power">Силовой вывод (380/220V)</option>
+                      <option value="track">Магнитный трек 48V</option>
+                      <option value="chandelier_ring">Люстра кольцевая LED</option>
+                      <option value="chandelier_linear">Линейный подвес</option>
+                      <option value="chandelier_cascade">Люстра каскадная</option>
+                      <option value="chandelier_classic">Люстра классическая</option>
+                      <option value="spot">Точечный спот</option>
+                      <option value="pendant">Подвесной светильник</option>
+                      <option value="sconce">Настенное бра</option>
+                      <option value="mirror">Подсветка зеркала</option>
+                      <option value="led">LED-лента / ниша</option>
+                      <option value="sensor_water">Датчик протечки воды</option>
+                      <option value="sensor_gas">Датчик газа / дыма</option>
+                    </select>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="text-[var(--muted)] block mb-1">Высота H (мм)</label>
+                    <input id="addPtHeight" type="number" value="300" min="0" max="3050" step="50" class="w-full px-2 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-mono" />
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[var(--muted)] block mb-1">Название / Назначение</label>
+                  <input id="addPtLabel" type="text" placeholder="Например: Розетка под робот-пылесос" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]" />
+                </div>
+                <button onclick="addCustomElecPoint()" class="w-full py-2 rounded-xl font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">
+                  + Добавить в 3D и в чертежи РП
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1118,231 +1169,306 @@
       { id: "eq_gas", cat: "Безопасность", name: "Датчики утечки газа и дыма (кухня + котельная H=2850)", def: true }
     ];
 
+    const FURN_ROLE_LABELS = {
+      tv_screen: "Телевизор", tv_panel: "ТВ-панель", sofa_base: "Диван / Кресло", sofa_back: "Спинка дивана",
+      pillow: "Подушка", table_top: "Стол", wood_dark: "Опора стола", wood_mid: "Тумба / Комод",
+      chair: "Стул", desk: "Рабочий стол", kids_desk: "Учебный стол", bed_frame: "Кровать",
+      mattress: "Матрас", bed_pillow: "Подушка", kids_pillow: "Подушка", wardrobe: "Шкаф",
+      kitchen_low: "Кухня (низ)", kitchen_counter: "Столешница", kitchen_tall: "Пенал / Техника",
+      vanity: "Раковина с тумбой", bath_tub: "Сантехника / Ванна", shower_glass: "Душ (стекло)",
+      rug: "Ковёр", kids_rug: "Детский ковёр", stairs: "Лестница"
+    };
+
+    const FURNITURE_CATALOG = [
+      { id: "tv_65", cat: "ТВ и медиа", icon: "📺", name: "Телевизор 65″ (на стену)", parts: [
+        { role: "tv_screen", label: "Телевизор 65″", dx: 0, y: 1.12, dz: 0, w: 0.08, h: 0.84, d: 1.44 }
+      ]},
+      { id: "tv_zone", cat: "ТВ и медиа", icon: "🎬", name: "ТВ-зона (65″ + тумба)", parts: [
+        { role: "wood_mid", label: "ТВ-зона 65″ + тумба", dx: 0, y: 0.22, dz: 0, w: 0.42, h: 0.36, d: 1.80 },
+        { role: "tv_screen", label: "ТВ-зона 65″ + тумба", dx: 0.04, y: 1.10, dz: 0.18, w: 0.06, h: 0.84, d: 1.44 }
+      ]},
+      { id: "sofa_3", cat: "Гостиная", icon: "🛋", name: "Диван 3-местный (2.2 м)", parts: [
+        { role: "sofa_base", label: "Диван 3-местный", dx: 0, y: 0, dz: 0, w: 0.94, h: 0.42, d: 2.20 },
+        { role: "sofa_back", label: "Диван 3-местный", dx: 0.70, y: 0.42, dz: 0, w: 0.24, h: 0.38, d: 2.20 },
+        { role: "pillow", label: "Диван 3-местный", dx: 0.52, y: 0.44, dz: 0.20, w: 0.16, h: 0.26, d: 0.42 },
+        { role: "pillow", label: "Диван 3-местный", dx: 0.52, y: 0.44, dz: 1.56, w: 0.16, h: 0.26, d: 0.42 }
+      ]},
+      { id: "armchair", cat: "Гостиная", icon: "🪑", name: "Кресло мягкое (80×80)", parts: [
+        { role: "sofa_base", label: "Кресло мягкое", dx: 0, y: 0, dz: 0, w: 0.82, h: 0.62, d: 0.82 }
+      ]},
+      { id: "coffee_tbl", cat: "Гостиная", icon: "☕", name: "Журнальный столик", parts: [
+        { role: "table_top", label: "Журнальный столик", dx: 0, y: 0, dz: 0, w: 0.75, h: 0.38, d: 1.00 }
+      ]},
+      { id: "dining_tbl", cat: "Столовая", icon: "🍽", name: "Обеденный стол (1.8×0.95)", parts: [
+        { role: "table_top", label: "Обеденный стол", dx: 0, y: 0.70, dz: 0, w: 0.95, h: 0.07, d: 1.80 },
+        { role: "wood_dark", label: "Обеденный стол", dx: 0.18, y: 0, dz: 0.22, w: 0.58, h: 0.70, d: 1.36 }
+      ]},
+      { id: "chair_1", cat: "Столовая", icon: "🪑", name: "Стул обеденный / рабочий", parts: [
+        { role: "chair", label: "Стул", dx: 0, y: 0, dz: 0, w: 0.44, h: 0.80, d: 0.44 }
+      ]},
+      { id: "bed_double", cat: "Спальня", icon: "🛏", name: "Кровать 2-сп. (180×200)", parts: [
+        { role: "bed_frame", label: "Кровать 180×200", dx: 0, y: 0, dz: 0, w: 2.10, h: 0.38, d: 1.85 },
+        { role: "mattress", label: "Кровать 180×200", dx: 0.08, y: 0.38, dz: 0.07, w: 1.94, h: 0.20, d: 1.71 },
+        { role: "bed_pillow", label: "Кровать 180×200", dx: 0.14, y: 0.58, dz: 0.20, w: 0.40, h: 0.14, d: 0.65 },
+        { role: "bed_pillow", label: "Кровать 180×200", dx: 0.14, y: 0.58, dz: 0.98, w: 0.40, h: 0.14, d: 0.65 }
+      ]},
+      { id: "bed_single", cat: "Спальня", icon: "🛌", name: "Кровать детская (120×200)", parts: [
+        { role: "bed_frame", label: "Кровать 120×200", dx: 0, y: 0, dz: 0, w: 2.02, h: 0.38, d: 1.24 },
+        { role: "mattress", label: "Кровать 120×200", dx: 0.06, y: 0.38, dz: 0.06, w: 1.90, h: 0.18, d: 1.12 },
+        { role: "kids_pillow", label: "Кровать 120×200", dx: 0.12, y: 0.56, dz: 0.16, w: 0.40, h: 0.14, d: 0.88 }
+      ]},
+      { id: "desk_work", cat: "Кабинет", icon: "💻", name: "Письменный стол (1.4 м)", parts: [
+        { role: "desk", label: "Письменный стол", dx: 0, y: 0, dz: 0, w: 1.40, h: 0.75, d: 0.65 }
+      ]},
+      { id: "wardrobe_big", cat: "Хранение", icon: "🚪", name: "Шкаф-купе (1.8×0.6 м)", parts: [
+        { role: "wardrobe", label: "Шкаф-купе", dx: 0, y: 0, dz: 0, w: 1.80, h: 2.45, d: 0.60 }
+      ]},
+      { id: "dresser", cat: "Хранение", icon: "🗄", name: "Комод / Тумба (1.2 м)", parts: [
+        { role: "wood_mid", label: "Комод / Тумба", dx: 0, y: 0, dz: 0, w: 0.48, h: 0.78, d: 1.20 }
+      ]},
+      { id: "bathtub", cat: "Сантехника", icon: "🛁", name: "Ванна (170×75 см)", parts: [
+        { role: "bath_tub", label: "Ванна 170×75", dx: 0, y: 0, dz: 0, w: 1.70, h: 0.58, d: 0.75 }
+      ]},
+      { id: "shower90", cat: "Сантехника", icon: "🚿", name: "Душевая 90×90 (стекло)", parts: [
+        { role: "bath_tub", label: "Душевая 90×90", dx: 0, y: 0, dz: 0, w: 0.90, h: 0.14, d: 0.90 },
+        { role: "shower_glass", label: "Душевая 90×90", dx: 0, y: 0.14, dz: 0.90, w: 0.90, h: 1.98, d: 0.04 }
+      ]},
+      { id: "vanity_sink", cat: "Сантехника", icon: "🚰", name: "Раковина с тумбой (80 см)", parts: [
+        { role: "vanity", label: "Раковина с тумбой", dx: 0, y: 0, dz: 0, w: 0.55, h: 0.85, d: 0.80 }
+      ]},
+      { id: "washer", cat: "Техника", icon: "🫧", name: "Стиральная / Сушка (60×60)", parts: [
+        { role: "bath_tub", label: "Стиральная машина", dx: 0, y: 0, dz: 0, w: 0.60, h: 0.85, d: 0.60 }
+      ]},
+      { id: "fridge", cat: "Техника", icon: "🧊", name: "Холодильник (65×65×200)", parts: [
+        { role: "kitchen_tall", label: "Холодильник", dx: 0, y: 0, dz: 0, w: 0.65, h: 2.00, d: 0.65 }
+      ]},
+      { id: "rug_std", cat: "Декор", icon: "🧶", name: "Ковёр (2.4×1.8 м)", parts: [
+        { role: "rug", label: "Ковёр", dx: 0, y: 0.01, dz: 0, w: 2.40, h: 0.02, d: 1.80 }
+      ]}
+    ];
+
     // Multi-part realistic 3D furniture & plumbing builder — 100% HUMAN COMFORT & ZERO DOOR/TV/CHAIR CLASHES!
-    function buildDynamicFurniture() {
-      const lp = state.layouts;
+    function buildDynamicFurniture(lpIn) {
+      const lp = lpIn || (typeof state !== "undefined" && state.layouts) || { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" };
       const items = [
-        // Stairs (F1)
-        { floor: 1, role: "stairs", x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85 },
-        { floor: 1, role: "stairs", x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85 },
-        { floor: 1, role: "stairs", x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85 },
-        { floor: 1, role: "stairs", x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85 },
-        { floor: 1, role: "stairs", x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85 },
+        // Stairs (F1 — structural)
+        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85 },
+        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85 },
+        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85 },
+        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85 },
+        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85 },
         // Hall built-in wardrobe + bench OPPOSITE closet (completely clear of boiler door Z=10.41..11.22!)
-        { floor: 1, role: "wardrobe", x: 5.82, y: 0, z: 7.12, w: 0.62, h: 2.55, d: 2.85 },
-        { floor: 1, role: "sofa_base", x: 3.62, y: 0, z: 8.75, w: 0.45, h: 0.45, d: 1.15 },
+        { floor: 1, role: "wardrobe", label: "Шкаф прихожей", x: 5.82, y: 0, z: 7.12, w: 0.62, h: 2.55, d: 2.85 },
+        { floor: 1, role: "sofa_base", label: "Банкетка прихожей", x: 3.62, y: 0, z: 8.75, w: 0.45, h: 0.45, d: 1.15 },
         // Boiler unit inside Boiler Room
-        { floor: 1, role: "kitchen_tall", x: 6.02, y: 1.15, z: 10.65, w: 0.40, h: 0.82, d: 0.50 },
+        { floor: 1, role: "kitchen_tall", label: "Газовый котёл", x: 6.02, y: 1.15, z: 10.65, w: 0.40, h: 0.82, d: 0.50 },
         // Wardrobe room full shelving (F2 — sliding pocket door takes 0 cm inside!)
-        { floor: 2, role: "wardrobe", x: 5.84, y: 0, z: 9.10, w: 0.60, h: 2.50, d: 2.75 },
-        { floor: 2, role: "wood_mid", x: 4.95, y: 0, z: 9.10, w: 0.46, h: 0.85, d: 1.25 }
+        { floor: 2, role: "wardrobe", label: "Стеллаж гардеробной", x: 5.84, y: 0, z: 9.10, w: 0.60, h: 2.50, d: 2.75 },
+        { floor: 2, role: "wood_mid", label: "Комод гардеробной", x: 4.95, y: 0, z: 9.10, w: 0.46, h: 0.85, d: 1.25 }
       ];
 
       // ---- LIVING & DINING (F1 — TV ON SOLID LEFT WALL = 0 GLARE + 1.45m WIDE OPEN TERRACE CORRIDOR!) ----
       items.push(
-        { floor: 1, role: "tv_panel", x: 0.04, y: 0.42, z: 1.40, w: 0.05, h: 2.10, d: 2.20 },
-        { floor: 1, role: "wood_mid", x: 0.06, y: 0.25, z: 1.50, w: 0.40, h: 0.34, d: 2.00 },
-        { floor: 1, role: "tv_screen", x: 0.09, y: 1.12, z: 1.80, w: 0.06, h: 0.84, d: 1.40 }
+        { floor: 1, role: "tv_panel", label: "ТВ-зона гостиной 65″", groupId: "grp_liv_tv", x: 0.04, y: 0.42, z: 1.40, w: 0.05, h: 2.10, d: 2.20 },
+        { floor: 1, role: "wood_mid", label: "ТВ-зона гостиной 65″", groupId: "grp_liv_tv", x: 0.06, y: 0.25, z: 1.50, w: 0.40, h: 0.34, d: 2.00 },
+        { floor: 1, role: "tv_screen", label: "ТВ-зона гостиной 65″", groupId: "grp_liv_tv", x: 0.09, y: 1.12, z: 1.80, w: 0.06, h: 0.84, d: 1.40 }
       );
       if (lp.living === "b") {
-        // Guests: 3-seat sofa facing TV + 2 lounge chairs along bottom wall facing terrace + 8-seat dining table!
         items.push(
-          { floor: 1, role: "rug", x: 0.65, y: 0.01, z: 1.40, w: 2.85, h: 0.02, d: 2.95 },
-          { floor: 1, role: "sofa_base", x: 2.55, y: 0, z: 1.48, w: 0.94, h: 0.42, d: 2.28 },
-          { floor: 1, role: "sofa_back", x: 3.25, y: 0.42, z: 1.48, w: 0.24, h: 0.38, d: 2.28 },
-          { floor: 1, role: "pillow", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.42 },
-          { floor: 1, role: "pillow", x: 3.06, y: 0.44, z: 3.16, w: 0.16, h: 0.26, d: 0.42 },
-          { floor: 1, role: "sofa_base", x: 0.65, y: 0, z: 3.76, w: 0.80, h: 0.58, d: 0.80 },
-          { floor: 1, role: "sofa_base", x: 1.65, y: 0, z: 3.76, w: 0.80, h: 0.58, d: 0.80 },
-          { floor: 1, role: "table_top", x: 1.25, y: 0, z: 2.05, w: 0.80, h: 0.38, d: 1.00 },
-          { floor: 1, role: "table_top", x: 4.55, y: 0.70, z: 0.95, w: 1.05, h: 0.07, d: 2.65 },
-          { floor: 1, role: "wood_dark", x: 4.75, y: 0, z: 1.25, w: 0.65, h: 0.70, d: 2.05 }
+          { floor: 1, role: "rug", label: "Ковёр гостиной", x: 0.65, y: 0.01, z: 1.40, w: 2.85, h: 0.02, d: 2.95 },
+          { floor: 1, role: "sofa_base", label: "Диван гостиной", groupId: "grp_liv_sofa", x: 2.55, y: 0, z: 1.48, w: 0.94, h: 0.42, d: 2.28 },
+          { floor: 1, role: "sofa_back", label: "Диван гостиной", groupId: "grp_liv_sofa", x: 3.25, y: 0.42, z: 1.48, w: 0.24, h: 0.38, d: 2.28 },
+          { floor: 1, role: "pillow", label: "Диван гостиной", groupId: "grp_liv_sofa", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.42 },
+          { floor: 1, role: "pillow", label: "Диван гостиной", groupId: "grp_liv_sofa", x: 3.06, y: 0.44, z: 3.16, w: 0.16, h: 0.26, d: 0.42 },
+          { floor: 1, role: "sofa_base", label: "Кресло 1", x: 0.65, y: 0, z: 3.76, w: 0.80, h: 0.58, d: 0.80 },
+          { floor: 1, role: "sofa_base", label: "Кресло 2", x: 1.65, y: 0, z: 3.76, w: 0.80, h: 0.58, d: 0.80 },
+          { floor: 1, role: "table_top", label: "Журнальный столик", x: 1.25, y: 0, z: 2.05, w: 0.80, h: 0.38, d: 1.00 },
+          { floor: 1, role: "table_top", label: "Обеденный стол (8 персон)", groupId: "grp_liv_dining", x: 4.55, y: 0.70, z: 0.95, w: 1.05, h: 0.07, d: 2.65 },
+          { floor: 1, role: "wood_dark", label: "Обеденный стол (8 персон)", groupId: "grp_liv_dining", x: 4.75, y: 0, z: 1.25, w: 0.65, h: 0.70, d: 2.05 }
         );
-        [[4.10,1.18],[4.10,1.84],[4.10,2.50],[4.10,3.16],[5.65,1.18],[5.65,1.84],[5.65,2.50],[5.65,3.16]].forEach(([cx, cz]) => {
-          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        [[4.10,1.18],[4.10,1.84],[4.10,2.50],[4.10,3.16],[5.65,1.18],[5.65,1.84],[5.65,2.50],[5.65,3.16]].forEach(([cx, cz], ci) => {
+          items.push({ floor: 1, role: "chair", label: `Стул столовой ${ci+1}`, x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
         });
       } else if (lp.living === "c") {
-        // Home Office by bright right window + L-sofa facing TV/terrace + 4-seat dining table
         items.push(
-          { floor: 1, role: "rug", x: 0.68, y: 0.01, z: 1.40, w: 2.78, h: 0.02, d: 2.95 },
-          { floor: 1, role: "sofa_base", x: 2.55, y: 0, z: 1.48, w: 0.94, h: 0.42, d: 2.25 },
-          { floor: 1, role: "sofa_back", x: 3.25, y: 0.42, z: 1.48, w: 0.24, h: 0.38, d: 2.25 },
-          { floor: 1, role: "sofa_base", x: 1.35, y: 0, z: 3.70, w: 2.14, h: 0.42, d: 0.92 },
-          { floor: 1, role: "sofa_back", x: 1.35, y: 0.42, z: 4.38, w: 2.14, h: 0.38, d: 0.24 },
-          { floor: 1, role: "pillow", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.42 },
-          { floor: 1, role: "pillow", x: 1.55, y: 0.44, z: 4.20, w: 0.42, h: 0.26, d: 0.16 },
-          { floor: 1, role: "table_top", x: 1.30, y: 0, z: 2.10, w: 0.76, h: 0.38, d: 0.95 },
-          { floor: 1, role: "desk", x: 4.60, y: 0, z: 0.18, w: 1.45, h: 0.75, d: 0.64 },
-          { floor: 1, role: "chair", x: 5.08, y: 0, z: 0.88, w: 0.46, h: 0.82, d: 0.46 },
-          { floor: 1, role: "table_top", x: 4.65, y: 0.70, z: 2.15, w: 1.00, h: 0.07, d: 1.50 },
-          { floor: 1, role: "wood_dark", x: 4.85, y: 0, z: 2.35, w: 0.60, h: 0.70, d: 1.10 }
+          { floor: 1, role: "rug", label: "Ковёр гостиной", x: 0.68, y: 0.01, z: 1.40, w: 2.78, h: 0.02, d: 2.95 },
+          { floor: 1, role: "sofa_base", label: "Угловой диван", groupId: "grp_liv_sofa", x: 2.55, y: 0, z: 1.48, w: 0.94, h: 0.42, d: 2.25 },
+          { floor: 1, role: "sofa_back", label: "Угловой диван", groupId: "grp_liv_sofa", x: 3.25, y: 0.42, z: 1.48, w: 0.24, h: 0.38, d: 2.25 },
+          { floor: 1, role: "sofa_base", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.35, y: 0, z: 3.70, w: 2.14, h: 0.42, d: 0.92 },
+          { floor: 1, role: "sofa_back", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.35, y: 0.42, z: 4.38, w: 2.14, h: 0.38, d: 0.24 },
+          { floor: 1, role: "pillow", label: "Угловой диван", groupId: "grp_liv_sofa", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.42 },
+          { floor: 1, role: "pillow", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.55, y: 0.44, z: 4.20, w: 0.42, h: 0.26, d: 0.16 },
+          { floor: 1, role: "table_top", label: "Журнальный столик", x: 1.30, y: 0, z: 2.10, w: 0.76, h: 0.38, d: 0.95 },
+          { floor: 1, role: "desk", label: "Рабочий стол у окна", x: 4.60, y: 0, z: 0.18, w: 1.45, h: 0.75, d: 0.64 },
+          { floor: 1, role: "chair", label: "Кресло кабинета", x: 5.08, y: 0, z: 0.88, w: 0.46, h: 0.82, d: 0.46 },
+          { floor: 1, role: "table_top", label: "Обеденный стол (4 персоны)", groupId: "grp_liv_dining", x: 4.65, y: 0.70, z: 2.15, w: 1.00, h: 0.07, d: 1.50 },
+          { floor: 1, role: "wood_dark", label: "Обеденный стол (4 персоны)", groupId: "grp_liv_dining", x: 4.85, y: 0, z: 2.35, w: 0.60, h: 0.70, d: 1.10 }
         );
-        [[4.20,2.35],[4.20,3.08],[5.70,2.35],[5.70,3.08]].forEach(([cx, cz]) => {
-          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        [[4.20,2.35],[4.20,3.08],[5.70,2.35],[5.70,3.08]].forEach(([cx, cz], ci) => {
+          items.push({ floor: 1, role: "chair", label: `Стул столовой ${ci+1}`, x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
         });
       } else {
-        // Family Balance: L-sofa (faces TV on left & terrace garden ahead!) + bright 6-seat dining table!
         items.push(
-          { floor: 1, role: "rug", x: 0.68, y: 0.01, z: 1.38, w: 2.78, h: 0.02, d: 3.00 },
-          { floor: 1, role: "sofa_base", x: 2.55, y: 0, z: 1.46, w: 0.94, h: 0.42, d: 2.26 },
-          { floor: 1, role: "sofa_back", x: 3.25, y: 0.42, z: 1.46, w: 0.24, h: 0.38, d: 2.26 },
-          { floor: 1, role: "sofa_base", x: 1.25, y: 0, z: 3.70, w: 2.24, h: 0.42, d: 0.92 },
-          { floor: 1, role: "sofa_back", x: 1.25, y: 0.42, z: 4.38, w: 2.24, h: 0.38, d: 0.24 },
-          { floor: 1, role: "pillow", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.44 },
-          { floor: 1, role: "pillow", x: 1.48, y: 0.44, z: 4.20, w: 0.44, h: 0.26, d: 0.16 },
-          { floor: 1, role: "table_top", x: 1.25, y: 0, z: 2.05, w: 0.80, h: 0.38, d: 1.00 },
-          { floor: 1, role: "table_top", x: 4.65, y: 0.70, z: 1.25, w: 1.00, h: 0.07, d: 2.00 },
-          { floor: 1, role: "wood_dark", x: 4.85, y: 0, z: 1.50, w: 0.60, h: 0.70, d: 1.50 }
+          { floor: 1, role: "rug", label: "Ковёр гостиной", x: 0.68, y: 0.01, z: 1.38, w: 2.78, h: 0.02, d: 3.00 },
+          { floor: 1, role: "sofa_base", label: "Угловой диван", groupId: "grp_liv_sofa", x: 2.55, y: 0, z: 1.46, w: 0.94, h: 0.42, d: 2.26 },
+          { floor: 1, role: "sofa_back", label: "Угловой диван", groupId: "grp_liv_sofa", x: 3.25, y: 0.42, z: 1.46, w: 0.24, h: 0.38, d: 2.26 },
+          { floor: 1, role: "sofa_base", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.25, y: 0, z: 3.70, w: 2.24, h: 0.42, d: 0.92 },
+          { floor: 1, role: "sofa_back", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.25, y: 0.42, z: 4.38, w: 2.24, h: 0.38, d: 0.24 },
+          { floor: 1, role: "pillow", label: "Угловой диван", groupId: "grp_liv_sofa", x: 3.06, y: 0.44, z: 1.66, w: 0.16, h: 0.26, d: 0.44 },
+          { floor: 1, role: "pillow", label: "Угловой диван", groupId: "grp_liv_sofa", x: 1.48, y: 0.44, z: 4.20, w: 0.44, h: 0.26, d: 0.16 },
+          { floor: 1, role: "table_top", label: "Журнальный столик", x: 1.25, y: 0, z: 2.05, w: 0.80, h: 0.38, d: 1.00 },
+          { floor: 1, role: "table_top", label: "Обеденный стол (6 персон)", groupId: "grp_liv_dining", x: 4.65, y: 0.70, z: 1.25, w: 1.00, h: 0.07, d: 2.00 },
+          { floor: 1, role: "wood_dark", label: "Обеденный стол (6 персон)", groupId: "grp_liv_dining", x: 4.85, y: 0, z: 1.50, w: 0.60, h: 0.70, d: 1.50 }
         );
-        [[4.20,1.40],[4.20,2.04],[4.20,2.68],[5.70,1.40],[5.70,2.04],[5.70,2.68]].forEach(([cx, cz]) => {
-          items.push({ floor: 1, role: "chair", x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
+        [[4.20,1.40],[4.20,2.04],[4.20,2.68],[5.70,1.40],[5.70,2.04],[5.70,2.68]].forEach(([cx, cz], ci) => {
+          items.push({ floor: 1, role: "chair", label: `Стул столовой ${ci+1}`, x: cx, y: 0, z: cz, w: 0.42, h: 0.78, d: 0.42 });
         });
       }
 
       // ---- KITCHEN (F1 — 85cm behind top chairs, 90cm to cabinetry, 75cm clear of open door!) ----
       if (lp.kitchen === "b") {
         items.push(
-          { floor: 1, role: "kitchen_low", x: 0.04, y: 0, z: 8.60, w: 0.60, h: 0.84, d: 3.34 },
-          { floor: 1, role: "kitchen_counter", x: 0.04, y: 0.84, z: 8.60, w: 0.62, h: 0.05, d: 3.34 },
-          { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.84, h: 0.84, d: 0.60 },
-          { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.84, h: 0.05, d: 0.62 },
-          { floor: 1, role: "kitchen_tall", x: 1.05, y: 0, z: 9.05, w: 1.95, h: 0.86, d: 0.85 },
-          { floor: 1, role: "kitchen_counter", x: 1.02, y: 0.86, z: 9.02, w: 2.02, h: 0.05, d: 0.90 },
-          { floor: 1, role: "chair", x: 1.25, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.88, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 },
-          { floor: 1, role: "chair", x: 2.50, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 }
+          { floor: 1, role: "kitchen_low", label: "Кухня (левое крыло)", groupId: "grp_k_left", x: 0.04, y: 0, z: 8.60, w: 0.60, h: 0.84, d: 3.34 },
+          { floor: 1, role: "kitchen_counter", label: "Кухня (левое крыло)", groupId: "grp_k_left", x: 0.04, y: 0.84, z: 8.60, w: 0.62, h: 0.05, d: 3.34 },
+          { floor: 1, role: "kitchen_low", label: "Кухня (мойка у окна)", groupId: "grp_k_bot", x: 0.66, y: 0, z: 11.34, w: 2.84, h: 0.84, d: 0.60 },
+          { floor: 1, role: "kitchen_counter", label: "Кухня (мойка у окна)", groupId: "grp_k_bot", x: 0.66, y: 0.84, z: 11.32, w: 2.84, h: 0.05, d: 0.62 },
+          { floor: 1, role: "kitchen_tall", label: "Барный полуостров", groupId: "grp_k_pen", x: 1.05, y: 0, z: 9.05, w: 1.95, h: 0.86, d: 0.85 },
+          { floor: 1, role: "kitchen_counter", label: "Барный полуостров", groupId: "grp_k_pen", x: 1.02, y: 0.86, z: 9.02, w: 2.02, h: 0.05, d: 0.90 },
+          { floor: 1, role: "chair", label: "Барный стул 1", x: 1.25, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", label: "Барный стул 2", x: 1.88, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 },
+          { floor: 1, role: "chair", label: "Барный стул 3", x: 2.50, y: 0, z: 8.52, w: 0.38, h: 0.66, d: 0.38 }
         );
       } else {
         items.push(
-          { floor: 1, role: "kitchen_low", x: 0.04, y: 0, z: 9.55, w: 0.60, h: 0.84, d: 2.39 },
-          { floor: 1, role: "kitchen_counter", x: 0.04, y: 0.84, z: 9.55, w: 0.62, h: 0.05, d: 2.39 },
-          { floor: 1, role: "kitchen_low", x: 0.66, y: 0, z: 11.34, w: 2.22, h: 0.84, d: 0.60 },
-          { floor: 1, role: "kitchen_counter", x: 0.66, y: 0.84, z: 11.32, w: 2.22, h: 0.05, d: 0.62 },
-          { floor: 1, role: "kitchen_tall", x: 2.88, y: 0, z: 9.55, w: 0.62, h: 2.35, d: 2.39 },
-          // Breakfast table: 85cm from top wall Z=7.00, 90cm from kitchen Z=9.55, 75cm from open door X=2.65!
-          { floor: 1, role: "table_top", x: 0.55, y: 0.70, z: 7.85, w: 1.35, h: 0.06, d: 0.80 },
-          { floor: 1, role: "wood_dark", x: 0.75, y: 0, z: 8.00, w: 0.95, h: 0.70, d: 0.50 },
-          { floor: 1, role: "chair", x: 0.72, y: 0, z: 7.38, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.32, y: 0, z: 7.38, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 0.72, y: 0, z: 8.70, w: 0.38, h: 0.76, d: 0.38 },
-          { floor: 1, role: "chair", x: 1.32, y: 0, z: 8.70, w: 0.38, h: 0.76, d: 0.38 }
+          { floor: 1, role: "kitchen_low", label: "Кухня (левое крыло)", groupId: "grp_k_left", x: 0.04, y: 0, z: 9.55, w: 0.60, h: 0.84, d: 2.39 },
+          { floor: 1, role: "kitchen_counter", label: "Кухня (левое крыло)", groupId: "grp_k_left", x: 0.04, y: 0.84, z: 9.55, w: 0.62, h: 0.05, d: 2.39 },
+          { floor: 1, role: "kitchen_low", label: "Кухня (мойка у окна)", groupId: "grp_k_bot", x: 0.66, y: 0, z: 11.34, w: 2.22, h: 0.84, d: 0.60 },
+          { floor: 1, role: "kitchen_counter", label: "Кухня (мойка у окна)", groupId: "grp_k_bot", x: 0.66, y: 0.84, z: 11.32, w: 2.22, h: 0.05, d: 0.62 },
+          { floor: 1, role: "kitchen_tall", label: "Пенал + Холодильник", x: 2.88, y: 0, z: 9.55, w: 0.62, h: 2.35, d: 2.39 },
+          { floor: 1, role: "table_top", label: "Стол завтраков", groupId: "grp_k_table", x: 0.55, y: 0.70, z: 7.85, w: 1.35, h: 0.06, d: 0.80 },
+          { floor: 1, role: "wood_dark", label: "Стол завтраков", groupId: "grp_k_table", x: 0.75, y: 0, z: 8.00, w: 0.95, h: 0.70, d: 0.50 },
+          { floor: 1, role: "chair", label: "Стул кухни 1", x: 0.72, y: 0, z: 7.38, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", label: "Стул кухни 2", x: 1.32, y: 0, z: 7.38, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", label: "Стул кухни 3", x: 0.72, y: 0, z: 8.70, w: 0.38, h: 0.76, d: 0.38 },
+          { floor: 1, role: "chair", label: "Стул кухни 4", x: 1.32, y: 0, z: 8.70, w: 0.38, h: 0.76, d: 0.38 }
         );
       }
 
-      // ---- BATH 1 (F1 — Door opens OUT at Z=5.45..6.25 -> direct sightline to Vanity+Mirror, toilet tucked by riser!) ----
+      // ---- BATH 1 (F1) ----
       if (lp.bath1 === "b") {
         items.push(
-          { floor: 1, role: "bath_tub", x: 5.54, y: 0, z: 4.78, w: 0.90, h: 0.14, d: 0.90 },
-          { floor: 1, role: "shower_glass", x: 5.54, y: 0.14, z: 5.68, w: 0.90, h: 1.95, d: 0.04 },
-          { floor: 1, role: "vanity", x: 5.90, y: 0, z: 5.82, w: 0.54, h: 0.84, d: 0.54 },
-          { floor: 1, role: "bath_tub", x: 5.88, y: 0, z: 6.46, w: 0.54, h: 0.44, d: 0.40 },
-          // Relocated washer/dryer column inside Boiler Room (clear of boiler door!)
-          { floor: 1, role: "bath_tub", x: 5.78, y: 0, z: 11.24, w: 0.62, h: 1.68, d: 0.62 }
+          { floor: 1, role: "bath_tub", label: "Душевая 90×90 (С/У 1)", groupId: "grp_b1_sh", x: 5.54, y: 0, z: 4.78, w: 0.90, h: 0.14, d: 0.90 },
+          { floor: 1, role: "shower_glass", label: "Душевая 90×90 (С/У 1)", groupId: "grp_b1_sh", x: 5.54, y: 0.14, z: 5.68, w: 0.90, h: 1.95, d: 0.04 },
+          { floor: 1, role: "vanity", label: "Раковина С/У 1", x: 5.90, y: 0, z: 5.82, w: 0.54, h: 0.84, d: 0.54 },
+          { floor: 1, role: "bath_tub", label: "Унитаз С/У 1", x: 5.88, y: 0, z: 6.46, w: 0.54, h: 0.44, d: 0.40 },
+          { floor: 1, role: "bath_tub", label: "Стиралка + сушка (котельная)", x: 5.78, y: 0, z: 11.24, w: 0.62, h: 1.68, d: 0.62 }
         );
       } else {
         items.push(
-          { floor: 1, role: "bath_tub", x: 5.80, y: 0, z: 4.78, w: 0.62, h: 1.72, d: 0.64 }, // Laundry column
-          { floor: 1, role: "vanity", x: 5.84, y: 0, z: 5.54, w: 0.58, h: 0.84, d: 0.76 },   // Direct sightline from door!
-          { floor: 1, role: "bath_tub", x: 5.88, y: 0, z: 6.44, w: 0.54, h: 0.44, d: 0.40 }  // Toilet next to riser Ø110
+          { floor: 1, role: "bath_tub", label: "Постирочная колонна", x: 5.80, y: 0, z: 4.78, w: 0.62, h: 1.72, d: 0.64 },
+          { floor: 1, role: "vanity", label: "Раковина с тумбой С/У 1", x: 5.84, y: 0, z: 5.54, w: 0.58, h: 0.84, d: 0.76 },
+          { floor: 1, role: "bath_tub", label: "Унитаз С/У 1", x: 5.88, y: 0, z: 6.44, w: 0.54, h: 0.44, d: 0.40 }
         );
       }
 
-      // ---- BATH 2 (F2 — Door opens OUT into 2F hall; 62cm Walk-In shower entry; vanity opposite door; wall-to-wall tub!) ----
+      // ---- BATH 2 (F2) ----
       if (lp.bath2 === "b") {
         items.push(
-          { floor: 2, role: "wardrobe", x: 5.05, y: 0, z: 4.84, w: 1.38, h: 2.25, d: 0.42 },
-          { floor: 2, role: "vanity", x: 5.84, y: 0, z: 5.36, w: 0.58, h: 0.85, d: 1.50 },
-          { floor: 2, role: "bath_tub", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 },
-          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 8.12, w: 1.52, h: 0.58, d: 0.82 }
+          { floor: 2, role: "wardrobe", label: "Хозшкаф ванной", x: 5.05, y: 0, z: 4.84, w: 1.38, h: 2.25, d: 0.42 },
+          { floor: 2, role: "vanity", label: "Двойная раковина 150 см", x: 5.84, y: 0, z: 5.36, w: 0.58, h: 0.85, d: 1.50 },
+          { floor: 2, role: "bath_tub", label: "Унитаз Ванной 2", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 },
+          { floor: 2, role: "bath_tub", label: "Ванна 160×80", x: 4.92, y: 0, z: 8.12, w: 1.52, h: 0.58, d: 0.82 }
         );
       } else {
         items.push(
-          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 4.84, w: 1.52, h: 0.14, d: 0.90 },
-          { floor: 2, role: "shower_glass", x: 5.54, y: 0.14, z: 5.74, w: 0.90, h: 2.02, d: 0.04 }, // Comfortable 62cm Walk-In entry!
-          { floor: 2, role: "vanity", x: 5.84, y: 0, z: 5.92, w: 0.58, h: 0.85, d: 0.96 },
-          { floor: 2, role: "bath_tub", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 },
-          { floor: 2, role: "bath_tub", x: 4.92, y: 0, z: 8.14, w: 1.52, h: 0.58, d: 0.80 }
+          { floor: 2, role: "bath_tub", label: "Душ Walk-In (Ванная 2)", groupId: "grp_b2_sh", x: 4.92, y: 0, z: 4.84, w: 1.52, h: 0.14, d: 0.90 },
+          { floor: 2, role: "shower_glass", label: "Душ Walk-In (Ванная 2)", groupId: "grp_b2_sh", x: 5.54, y: 0.14, z: 5.74, w: 0.90, h: 2.02, d: 0.04 },
+          { floor: 2, role: "vanity", label: "Раковина с тумбой 96 см", x: 5.84, y: 0, z: 5.92, w: 0.58, h: 0.85, d: 0.96 },
+          { floor: 2, role: "bath_tub", label: "Унитаз Ванной 2", x: 5.88, y: 0, z: 7.12, w: 0.54, h: 0.44, d: 0.42 },
+          { floor: 2, role: "bath_tub", label: "Ванна 160×80", x: 4.92, y: 0, z: 8.14, w: 1.52, h: 0.58, d: 0.80 }
         );
       }
 
-      // ---- BEDROOM 1 — KIDS ROOM (F2 — 1.04m behind desk chair, 42cm clear from sliding wardrobe to door, TV 63cm from door!) ----
+      // ---- BEDROOM 1 — KIDS ROOM (F2) ----
       items.push(
-        { floor: 2, role: "wardrobe", x: 0.08, y: 0, z: 4.14, w: 2.02, h: 2.45, d: 0.58 }, // Sliding coupe wardrobe
-        { floor: 2, role: "tv_screen", x: 3.28, y: 1.05, z: 1.85, w: 0.08, h: 0.70, d: 1.10 }
+        { floor: 2, role: "wardrobe", label: "Шкаф-купе Детской", x: 0.08, y: 0, z: 4.14, w: 2.02, h: 2.45, d: 0.58 },
+        { floor: 2, role: "tv_screen", label: "ТВ Детской 43″", x: 3.28, y: 1.05, z: 1.85, w: 0.08, h: 0.70, d: 1.10 }
       );
       if (lp.bed1 === "b") {
         items.push(
-          { floor: 2, role: "kids_rug", x: 0.85, y: 0.01, z: 1.35, w: 2.05, h: 0.02, d: 2.25 },
-          { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 0.55, w: 1.15, h: 0.38, d: 2.00 },
-          { floor: 2, role: "mattress", x: 0.14, y: 0.38, z: 0.62, w: 1.02, h: 0.18, d: 1.88 },
-          { floor: 2, role: "kids_pillow", x: 0.24, y: 0.56, z: 0.72, w: 0.78, h: 0.14, d: 0.38 },
-          { floor: 2, role: "kids_desk", x: 2.68, y: 0, z: 0.20, w: 0.55, h: 1.45, d: 1.35 }
+          { floor: 2, role: "kids_rug", label: "Ковёр детской", x: 0.85, y: 0.01, z: 1.35, w: 2.05, h: 0.02, d: 2.25 },
+          { floor: 2, role: "bed_frame", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 0.55, w: 1.15, h: 0.38, d: 2.00 },
+          { floor: 2, role: "mattress", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.14, y: 0.38, z: 0.62, w: 1.02, h: 0.18, d: 1.88 },
+          { floor: 2, role: "kids_pillow", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.24, y: 0.56, z: 0.72, w: 0.78, h: 0.14, d: 0.38 },
+          { floor: 2, role: "kids_desk", label: "Стеллаж для игрушек", x: 2.68, y: 0, z: 0.20, w: 0.55, h: 1.45, d: 1.35 }
         );
       } else {
         items.push(
-          { floor: 2, role: "kids_rug", x: 0.75, y: 0.01, z: 1.65, w: 2.05, h: 0.02, d: 1.95 },
-          { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 1.80, w: 2.05, h: 0.38, d: 1.30 },
-          { floor: 2, role: "mattress", x: 0.14, y: 0.38, z: 1.86, w: 1.92, h: 0.18, d: 1.18 },
-          { floor: 2, role: "kids_pillow", x: 0.20, y: 0.56, z: 1.98, w: 0.42, h: 0.14, d: 0.90 },
-          { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.46 },
-          { floor: 2, role: "kids_desk", x: 0.95, y: 0, z: 0.14, w: 1.45, h: 0.74, d: 0.62 },
-          { floor: 2, role: "chair", x: 1.45, y: 0, z: 0.84, w: 0.46, h: 0.82, d: 0.46 }
+          { floor: 2, role: "kids_rug", label: "Ковёр детской", x: 0.75, y: 0.01, z: 1.65, w: 2.05, h: 0.02, d: 1.95 },
+          { floor: 2, role: "bed_frame", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 1.80, w: 2.05, h: 0.38, d: 1.30 },
+          { floor: 2, role: "mattress", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.14, y: 0.38, z: 1.86, w: 1.92, h: 0.18, d: 1.18 },
+          { floor: 2, role: "kids_pillow", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.20, y: 0.56, z: 1.98, w: 0.42, h: 0.14, d: 0.90 },
+          { floor: 2, role: "wood_mid", label: "Тумба детской", x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.46 },
+          { floor: 2, role: "kids_desk", label: "Учебный стол у окна", x: 0.95, y: 0, z: 0.14, w: 1.45, h: 0.74, d: 0.62 },
+          { floor: 2, role: "chair", label: "Стул учебный", x: 1.45, y: 0, z: 0.84, w: 0.46, h: 0.82, d: 0.46 }
         );
       }
 
-      // ---- BEDROOM 2 (F2 — FIXED! Door rests flat against left wall Z=2.48..3.35; TV at Z=0.98..2.12 = 36cm CLEAR ABOVE DOOR!) ----
+      // ---- BEDROOM 2 (F2) ----
       items.push(
-        { floor: 2, role: "wardrobe", x: 4.72, y: 0, z: 4.14, w: 1.70, h: 2.45, d: 0.58 },
-        { floor: 2, role: "tv_screen", x: 3.44, y: 1.05, z: 0.98, w: 0.08, h: 0.70, d: 1.14 }
+        { floor: 2, role: "wardrobe", label: "Шкаф Спальни 2", x: 4.72, y: 0, z: 4.14, w: 1.70, h: 2.45, d: 0.58 },
+        { floor: 2, role: "tv_screen", label: "ТВ Спальни 2 (50″)", x: 3.44, y: 1.05, z: 0.98, w: 0.08, h: 0.70, d: 1.14 }
       );
       if (lp.bed2 === "b") {
-        // Teen / Guest room: Desk in top-left by window (chair clear of bed!), bed shifted below desk, door rests on left wall!
         items.push(
-          { floor: 2, role: "desk", x: 3.46, y: 0, z: 0.14, w: 1.22, h: 0.74, d: 0.56 },
-          { floor: 2, role: "chair", x: 3.84, y: 0, z: 0.76, w: 0.44, h: 0.80, d: 0.44 },
-          { floor: 2, role: "bed_frame", x: 4.50, y: 0, z: 1.20, w: 1.92, h: 0.38, d: 1.42 },
-          { floor: 2, role: "mattress", x: 4.56, y: 0.38, z: 1.26, w: 1.80, h: 0.18, d: 1.30 },
-          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 1.40, w: 0.38, h: 0.14, d: 1.00 },
-          { floor: 2, role: "wood_mid", x: 5.94, y: 0, z: 2.70, w: 0.48, h: 0.52, d: 0.46 }
+          { floor: 2, role: "desk", label: "Рабочее бюро у окна", x: 3.46, y: 0, z: 0.14, w: 1.22, h: 0.74, d: 0.56 },
+          { floor: 2, role: "chair", label: "Стул Спальни 2", x: 3.84, y: 0, z: 0.76, w: 0.44, h: 0.80, d: 0.44 },
+          { floor: 2, role: "bed_frame", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.50, y: 0, z: 1.20, w: 1.92, h: 0.38, d: 1.42 },
+          { floor: 2, role: "mattress", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.56, y: 0.38, z: 1.26, w: 1.80, h: 0.18, d: 1.30 },
+          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.40, w: 0.38, h: 0.14, d: 1.00 },
+          { floor: 2, role: "wood_mid", label: "Тумба Спальни 2", x: 5.94, y: 0, z: 2.70, w: 0.48, h: 0.52, d: 0.46 }
         );
       } else {
-        // Full comfort bedroom: Bed centered at Z=1.55 opposite TV (Z=0.98..2.12), 84cm wide walkway past open door!
         items.push(
-          { floor: 2, role: "rug", x: 4.12, y: 0.01, z: 0.55, w: 2.25, h: 0.02, d: 2.15 },
-          { floor: 2, role: "bed_frame", x: 4.42, y: 0, z: 0.72, w: 2.00, h: 0.38, d: 1.65 },
-          { floor: 2, role: "mattress", x: 4.48, y: 0.38, z: 0.78, w: 1.88, h: 0.18, d: 1.53 },
-          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 0.92, w: 0.38, h: 0.14, d: 0.58 },
-          { floor: 2, role: "bed_pillow", x: 5.95, y: 0.56, z: 1.62, w: 0.38, h: 0.14, d: 0.58 },
-          { floor: 2, role: "wood_mid", x: 5.94, y: 0, z: 0.16, w: 0.48, h: 0.52, d: 0.48 },
-          { floor: 2, role: "wood_mid", x: 5.94, y: 0, z: 2.45, w: 0.48, h: 0.52, d: 0.48 }
+          { floor: 2, role: "rug", label: "Ковёр Спальни 2", x: 4.12, y: 0.01, z: 0.55, w: 2.25, h: 0.02, d: 2.15 },
+          { floor: 2, role: "bed_frame", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.42, y: 0, z: 0.72, w: 2.00, h: 0.38, d: 1.65 },
+          { floor: 2, role: "mattress", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.48, y: 0.38, z: 0.78, w: 1.88, h: 0.18, d: 1.53 },
+          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 0.92, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.62, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "wood_mid", label: "Тумба левая Сп.2", x: 5.94, y: 0, z: 0.16, w: 0.48, h: 0.52, d: 0.48 },
+          { floor: 2, role: "wood_mid", label: "Тумба правая Сп.2", x: 5.94, y: 0, z: 2.45, w: 0.48, h: 0.52, d: 0.48 }
         );
       }
 
-      // ---- MASTER BEDROOM (F2 — Sliding pocket door to Wardrobe = ZERO clash with vanity, TV or window path!) ----
+      // ---- MASTER BEDROOM (F2) ----
       items.push(
-        { floor: 2, role: "rug", x: 0.35, y: 0.01, z: 8.20, w: 2.65, h: 0.02, d: 2.95 },
-        { floor: 2, role: "bed_frame", x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.40, d: 1.95 },
-        { floor: 2, role: "mattress", x: 0.16, y: 0.40, z: 8.73, w: 1.98, h: 0.20, d: 1.80 },
-        { floor: 2, role: "bed_pillow", x: 0.22, y: 0.60, z: 8.88, w: 0.42, h: 0.15, d: 0.68 },
-        { floor: 2, role: "bed_pillow", x: 0.22, y: 0.60, z: 9.72, w: 0.42, h: 0.15, d: 0.68 },
-        { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52 },
-        { floor: 2, role: "wood_mid", x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52 }
+        { floor: 2, role: "rug", label: "Ковёр Мастер-спальни", x: 0.35, y: 0.01, z: 8.20, w: 2.65, h: 0.02, d: 2.95 },
+        { floor: 2, role: "bed_frame", label: "Кровать Мастер 180×200", groupId: "grp_m_bed", x: 0.08, y: 0, z: 8.65, w: 2.15, h: 0.40, d: 1.95 },
+        { floor: 2, role: "mattress", label: "Кровать Мастер 180×200", groupId: "grp_m_bed", x: 0.16, y: 0.40, z: 8.73, w: 1.98, h: 0.20, d: 1.80 },
+        { floor: 2, role: "bed_pillow", label: "Кровать Мастер 180×200", groupId: "grp_m_bed", x: 0.22, y: 0.60, z: 8.88, w: 0.42, h: 0.15, d: 0.68 },
+        { floor: 2, role: "bed_pillow", label: "Кровать Мастер 180×200", groupId: "grp_m_bed", x: 0.22, y: 0.60, z: 9.72, w: 0.42, h: 0.15, d: 0.68 },
+        { floor: 2, role: "wood_mid", label: "Тумба левая Мастер", x: 0.08, y: 0, z: 8.02, w: 0.50, h: 0.54, d: 0.52 },
+        { floor: 2, role: "wood_mid", label: "Тумба правая Мастер", x: 0.08, y: 0, z: 10.70, w: 0.50, h: 0.54, d: 0.52 }
       );
       if (lp.master === "b") {
         items.push(
-          { floor: 2, role: "desk", x: 1.45, y: 0, z: 11.20, w: 1.50, h: 0.75, d: 0.65 },
-          { floor: 2, role: "chair", x: 1.98, y: 0, z: 10.65, w: 0.48, h: 0.84, d: 0.48 },
-          { floor: 2, role: "wood_mid", x: 4.25, y: 0, z: 8.65, w: 0.50, h: 0.72, d: 1.60 },
-          { floor: 2, role: "tv_screen", x: 4.68, y: 1.10, z: 8.90, w: 0.08, h: 0.72, d: 1.15 }
+          { floor: 2, role: "desk", label: "Кабинетный стол у окна", x: 1.45, y: 0, z: 11.20, w: 1.50, h: 0.75, d: 0.65 },
+          { floor: 2, role: "chair", label: "Кресло кабинета", x: 1.98, y: 0, z: 10.65, w: 0.48, h: 0.84, d: 0.48 },
+          { floor: 2, role: "wood_mid", label: "ТВ-комод Мастер", groupId: "grp_m_tv", x: 4.25, y: 0, z: 8.65, w: 0.50, h: 0.72, d: 1.60 },
+          { floor: 2, role: "tv_screen", label: "ТВ-комод Мастер", groupId: "grp_m_tv", x: 4.68, y: 1.10, z: 8.90, w: 0.08, h: 0.72, d: 1.15 }
         );
       } else {
         items.push(
-          { floor: 2, role: "desk", x: 4.22, y: 0, z: 8.75, w: 0.55, h: 0.75, d: 1.35 },
-          { floor: 2, role: "chair", x: 3.64, y: 0, z: 9.20, w: 0.44, h: 0.74, d: 0.44 },
-          { floor: 2, role: "sofa_base", x: 2.55, y: 0, z: 10.85, w: 0.82, h: 0.65, d: 0.82 }
+          { floor: 2, role: "desk", label: "Будуарный столик", x: 4.22, y: 0, z: 8.75, w: 0.55, h: 0.75, d: 1.35 },
+          { floor: 2, role: "chair", label: "Пуф будуара", x: 3.64, y: 0, z: 9.20, w: 0.44, h: 0.74, d: 0.44 },
+          { floor: 2, role: "sofa_base", label: "Кресло отдыха", x: 2.55, y: 0, z: 10.85, w: 0.82, h: 0.65, d: 0.82 }
         );
       }
-      return items;
+      return items.map((it, idx) => ({
+        id: it.id || `f_${idx}`,
+        label: it.label || FURN_ROLE_LABELS[it.role] || "Мебель",
+        ...it
+      }));
     }
 
     // ==================== 6. SMART LAYOUT-AWARE ELECTRICAL, WINDOW LIGHTING & ERGONOMICS AUDIT ====================
@@ -1576,10 +1702,11 @@
     }
 
     // ==================== 7. APP STATE ====================
-    const STORE_KEY = "domplan_3d_app_v5";
+    const STORE_KEY = "domplan_3d_app_v6";
 
     function createDefaultState() {
       const defLayouts = { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" };
+      const defFurn = buildDynamicFurniture(defLayouts);
       return {
         step: 1,
         title: "Мой дизайн-проект",
@@ -1594,6 +1721,10 @@
         step2Tab: "layout",
         designerConcept: "family",
         layouts: defLayouts,
+        furniture: defFurn,
+        selectedFurnId: defFurn.find(f => f.role === "tv_screen")?.id || null,
+        addFurnRoom: "Зал / Столовая",
+        dragObjectMode: false,
         equipment: Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, e.def])),
         styleId: "japandi",
         palette603010: { base60: "#f6f3ec", sec30: "#c8a47e", acc10: "#3c352f" },
@@ -1625,6 +1756,10 @@
         if (raw) {
           const parsed = { ...createDefaultState(), ...JSON.parse(raw) };
           if (parsed.title === "Жилой дом (2 этажа)") parsed.title = "Мой дизайн-проект";
+          if (!Array.isArray(parsed.furniture) || (!parsed.furniture.length && parsed.isDemoLayout)) {
+            parsed.furniture = buildDynamicFurniture(parsed.layouts);
+          }
+          if (parsed.step2Tab === "rooms") parsed.step2Tab = "editor";
           return parsed;
         }
       } catch (e) {}
@@ -1749,6 +1884,8 @@
         { id: "r4", floor: 1, name: "Прихожая", type: "hall", w: 2.5, d: 3.2, area: 8.0 }
       ];
       state.points = [];
+      state.furniture = [];
+      state.selectedFurnId = null;
       save();
       renderAll();
     }
@@ -1901,13 +2038,23 @@
       `).join("");
     }
 
-    // ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + ROOM LAYOUT PROPOSALS + AUDIT ====================
+    // ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + INTERACTIVE 3D FURNITURE/TV EDITOR ====================
     function setStep2Tab(t) { state.step2Tab = t; renderStep2(); }
+
+    function syncFurnitureToLayout(keepUserAdded = true) {
+      const userItems = keepUserAdded ? (state.furniture || []).filter(f => f.userAdded) : [];
+      state.furniture = [...buildDynamicFurniture(state.layouts), ...userItems];
+      if (!state.furniture.some(f => f.id === state.selectedFurnId)) {
+        state.selectedFurnId = state.furniture.find(f => !f.locked && f.floor === (state.floorView === "2" ? 2 : 1))?.id || null;
+      }
+    }
+
     function applyDesignerConcept(conceptId) {
       const c = DESIGNER_CONCEPTS.find(x => x.id === conceptId);
       if (!c) return;
       state.designerConcept = c.id;
       state.layouts = { ...c.layouts };
+      syncFurnitureToLayout(true);
       syncPointsToLayout();
       save();
       renderStep2();
@@ -1916,6 +2063,7 @@
       state.layouts[zone] = optId;
       state.designerConcept = "custom";
       if (floor) state.floorView = String(floor);
+      syncFurnitureToLayout(true);
       syncPointsToLayout();
       save();
       renderStep2();
@@ -1926,23 +2074,238 @@
       renderStep2();
     }
 
+    function syncDragModeButtons() {
+      document.querySelectorAll(".drag-mode-btn").forEach(btn => {
+        if (state.dragObjectMode) {
+          btn.textContent = "🖐 Двигать: ВКЛ";
+          btn.className = "drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition bg-[#0284c7] text-white border-[#0284c7] shadow-sm";
+        } else {
+          btn.textContent = "🔄 Камера (🖐 Двигать)";
+          btn.className = "drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition bg-[var(--surface)] border-[var(--border)] hover:border-[var(--primary)]";
+        }
+      });
+    }
+    function toggleDragObjectMode(forceVal) {
+      state.dragObjectMode = typeof forceVal === "boolean" ? forceVal : !state.dragObjectMode;
+      save();
+      syncDragModeButtons();
+    }
+
+    function findRoomAtPoint(floor, x, z) {
+      const geo = getSceneGeometry();
+      const hit = geo.zones.find(r => r.floor === floor && x >= r.x - 0.1 && x <= r.x + r.sx + 0.1 && z >= r.z - 0.1 && z <= r.z + r.sz + 0.1);
+      return hit ? hit.name : (geo.zones.find(r => r.floor === floor)?.name || "Комната");
+    }
+
+    function getFurnGroupMembers(id) {
+      const target = (state.furniture || []).find(f => f.id === id);
+      if (!target) return [];
+      if (target.groupId) return state.furniture.filter(f => f.groupId === target.groupId);
+      return [target];
+    }
+
+    function getFurnGroupBounds(members) {
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      members.forEach(m => {
+        x0 = Math.min(x0, m.x); z0 = Math.min(z0, m.z);
+        x1 = Math.max(x1, m.x + m.w); z1 = Math.max(z1, m.z + m.d);
+        y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y + m.h);
+      });
+      return { x: +x0.toFixed(2), z: +z0.toFixed(2), y: +y0.toFixed(2), w: +(x1 - x0).toFixed(2), d: +(z1 - z0).toFixed(2), h: +(y1 - y0).toFixed(2), cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
+    }
+
+    function selectFurniture(id, focusCam) {
+      state.selectedFurnId = id;
+      const f = (state.furniture || []).find(it => it.id === id);
+      if (f) {
+        if (state.floorView !== "both" && String(f.floor) !== state.floorView) state.floorView = String(f.floor);
+        if (focusCam) {
+          camTarget.tx = f.x + f.w / 2; camTarget.tz = f.z + f.d / 2; camTarget.ty = 1.0;
+          camTarget.dist = Math.min(camTarget.dist, 8.5);
+        }
+      }
+      state.step2Tab = "editor";
+      save();
+      renderStep2();
+    }
+
+    function moveFurnitureBy(id, dx, dz, skipRender) {
+      const members = getFurnGroupMembers(id);
+      if (!members.length || members[0].locked) return;
+      const bnd = getFurnGroupBounds(members);
+      const minX = 0.04, maxX = 6.46, minZ = 0.04, maxZ = 11.96;
+      const clampedDx = Math.max(minX - bnd.x, Math.min(maxX - (bnd.x + bnd.w), dx));
+      const clampedDz = Math.max(minZ - bnd.z, Math.min(maxZ - (bnd.z + bnd.d), dz));
+      members.forEach(m => {
+        m.x = +(m.x + clampedDx).toFixed(2);
+        m.z = +(m.z + clampedDz).toFixed(2);
+      });
+      if (!skipRender) { save(); renderStep2(); }
+    }
+
+    function setFurnitureProp(id, prop, val) {
+      const members = getFurnGroupMembers(id);
+      if (!members.length) return;
+      if (prop === "label") {
+        members.forEach(m => m.label = String(val || "").trim() || m.label);
+      } else if (prop === "x" || prop === "z") {
+        const bnd = getFurnGroupBounds(members);
+        const nv = parseFloat(val);
+        if (!Number.isFinite(nv)) return;
+        moveFurnitureBy(id, prop === "x" ? nv - bnd.x : 0, prop === "z" ? nv - bnd.z : 0, true);
+      } else if (prop === "y") {
+        const bnd = getFurnGroupBounds(members);
+        const nv = Math.max(0, Math.min(2.6, parseFloat(val) || 0));
+        const dy = nv - bnd.y;
+        members.forEach(m => m.y = +Math.max(0, m.y + dy).toFixed(2));
+      } else if (prop === "w" || prop === "d" || prop === "h") {
+        const bnd = getFurnGroupBounds(members);
+        const nv = Math.max(0.04, Math.min(5.0, parseFloat(val) || 0.2));
+        if (members.length === 1) {
+          members[0][prop] = +nv.toFixed(2);
+        } else {
+          const ratio = nv / Math.max(0.05, bnd[prop]);
+          members.forEach(m => {
+            if (prop === "w") { m.x = +(bnd.x + (m.x - bnd.x) * ratio).toFixed(2); m.w = +Math.max(0.04, m.w * ratio).toFixed(2); }
+            if (prop === "d") { m.z = +(bnd.z + (m.z - bnd.z) * ratio).toFixed(2); m.d = +Math.max(0.04, m.d * ratio).toFixed(2); }
+            if (prop === "h") { m.y = +(bnd.y + (m.y - bnd.y) * ratio).toFixed(2); m.h = +Math.max(0.02, m.h * ratio).toFixed(2); }
+          });
+        }
+      }
+      save(); renderStep2();
+    }
+
+    function rotateFurniture90(id) {
+      const members = getFurnGroupMembers(id);
+      if (!members.length || members[0].locked) return;
+      const bnd = getFurnGroupBounds(members);
+      const cx = bnd.cx, cz = bnd.cz;
+      members.forEach(m => {
+        const mcx = m.x + m.w / 2, mcz = m.z + m.d / 2;
+        const relX = mcx - cx, relZ = mcz - cz;
+        const newMcx = cx - relZ, newMcz = cz + relX;
+        const nw = m.d, nd = m.w;
+        m.w = +nw.toFixed(2);
+        m.d = +nd.toFixed(2);
+        m.x = +(newMcx - nw / 2).toFixed(2);
+        m.z = +(newMcz - nd / 2).toFixed(2);
+      });
+      // Clamp back inside house bounds after rotation
+      moveFurnitureBy(id, 0, 0, true);
+      save(); renderStep2();
+    }
+
+    function duplicateFurniture(id) {
+      const members = getFurnGroupMembers(id);
+      if (!members.length || members[0].locked) return;
+      const stamp = Date.now();
+      const newGroup = members.length > 1 ? `ugrp_${stamp}` : undefined;
+      const clones = members.map((m, i) => ({
+        ...m,
+        id: `uf_${stamp}_${i}`,
+        groupId: newGroup,
+        userAdded: true,
+        x: +Math.min(6.46 - m.w, m.x + 0.35).toFixed(2),
+        z: +Math.min(11.96 - m.d, m.z + 0.35).toFixed(2)
+      }));
+      state.furniture.push(...clones);
+      state.selectedFurnId = clones[0].id;
+      save(); renderStep2();
+    }
+
+    function deleteFurniture(id) {
+      const target = (state.furniture || []).find(f => f.id === id);
+      if (!target || target.locked) return;
+      if (target.groupId) state.furniture = state.furniture.filter(f => f.groupId !== target.groupId);
+      else state.furniture = state.furniture.filter(f => f.id !== id);
+      state.selectedFurnId = state.furniture.find(f => !f.locked && isFlVis(f.floor))?.id || null;
+      save(); renderStep2();
+    }
+
+    function addFurnitureFromCatalog(catId) {
+      const item = FURNITURE_CATALOG.find(c => c.id === catId);
+      if (!item) return;
+      const roomSel = document.getElementById("addFurnRoomSel");
+      const roomName = roomSel ? roomSel.value : (state.addFurnRoom || state.rooms[0]?.name);
+      state.addFurnRoom = roomName;
+      const geo = getSceneGeometry();
+      const z = geo.zones.find(r => r.name === roomName) || geo.zones[0];
+      const floor = z ? z.floor : 1;
+      const cx = z ? z.x + z.sx / 2 : 2.5;
+      const cz = z ? z.z + z.sz / 2 : 2.5;
+      let maxW = 0, maxD = 0;
+      item.parts.forEach(p => { maxW = Math.max(maxW, p.dx + p.w); maxD = Math.max(maxD, p.dz + p.d); });
+      const baseX = Math.max(0.06, Math.min(6.44 - maxW, cx - maxW / 2));
+      const baseZ = Math.max(0.06, Math.min(11.94 - maxD, cz - maxD / 2));
+      const stamp = Date.now();
+      const gid = item.parts.length > 1 ? `ugrp_${stamp}` : undefined;
+      const created = item.parts.map((p, i) => ({
+        id: `uf_${stamp}_${i}`,
+        groupId: gid,
+        userAdded: true,
+        floor,
+        role: p.role,
+        label: p.label,
+        x: +(baseX + p.dx).toFixed(2),
+        y: p.y,
+        z: +(baseZ + p.dz).toFixed(2),
+        w: p.w, h: p.h, d: p.d
+      }));
+      if (!Array.isArray(state.furniture)) state.furniture = buildDynamicFurniture(state.layouts);
+      state.furniture.push(...created);
+      state.selectedFurnId = created[0].id;
+      state.floorView = String(floor);
+      state.dragObjectMode = true;
+      camTarget.tx = baseX + maxW / 2; camTarget.tz = baseZ + maxD / 2; camTarget.ty = 1.0;
+      camTarget.dist = Math.min(camTarget.dist, 9.0);
+      save(); renderStep2();
+    }
+
+    function resetFurnitureToPreset() {
+      syncFurnitureToLayout(false);
+      save(); renderStep2();
+    }
+
+    function getUniqueEditableFurnitureList() {
+      const seen = new Set();
+      const out = [];
+      (state.furniture || []).forEach(f => {
+        if (f.locked || !isFlVis(f.floor)) return;
+        const key = f.groupId || f.id;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(f);
+      });
+      return out;
+    }
+
     function renderStep2() {
       document.querySelectorAll(".f3d-btn").forEach(b => {
         b.className = b.dataset.f === state.floorView
           ? "f3d-btn px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "f3d-btn px-2.5 py-1 rounded-lg text-[var(--muted)]";
       });
-      [["layout","s2TabLayout","s2PanelLayout"],["audit","s2TabAudit","s2PanelAudit"],["equip","s2TabEquip","s2PanelEquip"],["rooms","s2TabRooms","s2PanelRooms"]].forEach(([k, bid, pid]) => {
+      syncDragModeButtons();
+
+      [["layout","s2TabLayout","s2PanelLayout"],["editor","s2TabEditor","s2PanelEditor"],["audit","s2TabAudit","s2PanelAudit"],["equip","s2TabEquip","s2PanelEquip"]].forEach(([k, bid, pid]) => {
         const bEl = document.getElementById(bid), pEl = document.getElementById(pid);
         if (bEl) bEl.className = state.step2Tab === k ? "py-1.5 px-1 rounded-lg truncate bg-[var(--primary)] text-[var(--primary-fg)]" : "py-1.5 px-1 rounded-lg truncate text-[var(--muted)]";
         if (pEl) pEl.classList.toggle("hidden", state.step2Tab !== k);
       });
+
+      const visRooms = state.rooms.filter(r => isFlVis(r.floor));
+      const archCamBar = document.getElementById("archCamBar");
+      if (archCamBar) {
+        archCamBar.innerHTML =
+          `<button onclick="resetCam()" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">Весь вид</button>` +
+          visRooms.map(r => `<button onclick="focusRoom3d('${r.id}')" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">${r.name}</button>`).join("");
+      }
 
       const curStyle = getStyle();
       const pal = getPalette603010();
       const curConcept = DESIGNER_CONCEPTS.find(c => c.id === state.designerConcept);
       const archBadge = document.getElementById("archDesignBadge");
       if (archBadge) {
-        archBadge.innerHTML = `<span class="inline-flex flex-wrap items-center gap-1">${curConcept ? `<span>Концепция: <strong>${curConcept.name}</strong> ·</span>` : ''} <span>Стиль: <strong>${curStyle.name.split(" /")[0]}</strong></span> <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.base60}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.sec30}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.acc10}"></span></span>`;
+        archBadge.innerHTML = `<span class="inline-flex flex-wrap items-center gap-1">${curConcept ? `<span><strong>${curConcept.name}</strong> ·</span>` : ''} <span>${curStyle.name.split(" /")[0]}</span> <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.base60}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.sec30}"></span><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${pal.acc10}"></span></span>`;
       }
 
       const conceptsBar = document.getElementById("designerConceptsBar");
@@ -1982,6 +2345,83 @@
         </div>
       `).join("");
 
+      // ---- INTERACTIVE FURNITURE / TV / PLUMBING EDITOR PANEL ----
+      const edEl = document.getElementById("s2PanelEditor");
+      if (edEl) {
+        const selMembers = getFurnGroupMembers(state.selectedFurnId);
+        const sel = selMembers[0];
+        const bnd = sel ? getFurnGroupBounds(selMembers) : null;
+        const selRoom = sel ? findRoomAtPoint(sel.floor, bnd.cx, bnd.cz) : "";
+        const listItems = getUniqueEditableFurnitureList();
+        const defRoomName = state.rooms.some(r => r.name === state.addFurnRoom) ? state.addFurnRoom : (state.rooms[0]?.name || "");
+
+        edEl.innerHTML = `
+          ${sel ? `
+            <div class="p-2.5 rounded-xl bg-[var(--surface)] border-2 border-[#0284c7]/60 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10.5px] font-semibold text-[#0284c7]">ВЫБРАНО В 3D · ${sel.floor} эт. · ${selRoom}</div>
+                  <input type="text" value="${sel.label}" onchange="setFurnitureProp('${sel.id}','label',this.value)" class="mt-0.5 w-full px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold text-xs" />
+                </div>
+                <button onclick="deleteFurniture('${sel.id}')" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--err)]/40 text-[var(--err)] font-semibold hover:bg-[var(--err)]/10">Удалить</button>
+              </div>
+
+              <!-- 4-Way Nudge + Rotate 90 + Duplicate -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="moveFurnitureBy('${sel.id}', -0.15, 0)" title="Влево 15 см" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">←</button>
+                  <button onclick="moveFurnitureBy('${sel.id}', 0, -0.15)" title="Вверх 15 см" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">↑</button>
+                  <button onclick="moveFurnitureBy('${sel.id}', 0, 0.15)" title="Вниз 15 см" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">↓</button>
+                  <button onclick="moveFurnitureBy('${sel.id}', 0.15, 0)" title="Вправо 15 см" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">→</button>
+                </div>
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="rotateFurniture90('${sel.id}')" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">↻ Повернуть 90°</button>
+                  <button onclick="duplicateFurniture('${sel.id}')" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">Копия</button>
+                </div>
+              </div>
+
+              <!-- Coordinates & Dimensions -->
+              <div class="grid grid-cols-5 gap-1 text-[10.5px]">
+                <label class="min-w-0"><span class="text-[var(--muted)] block">X (м)</span><input type="number" step="0.05" value="${bnd.x}" onchange="setFurnitureProp('${sel.id}','x',this.value)" class="w-full px-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">Z (м)</span><input type="number" step="0.05" value="${bnd.z}" onchange="setFurnitureProp('${sel.id}','z',this.value)" class="w-full px-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">Ш (м)</span><input type="number" step="0.05" value="${bnd.w}" onchange="setFurnitureProp('${sel.id}','w',this.value)" class="w-full px-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">Г (м)</span><input type="number" step="0.05" value="${bnd.d}" onchange="setFurnitureProp('${sel.id}','d',this.value)" class="w-full px-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">В (м)</span><input type="number" step="0.05" value="${bnd.h}" onchange="setFurnitureProp('${sel.id}','h',this.value)" class="w-full px-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+              </div>
+            </div>
+          ` : `<div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--muted)]">Кликните по любому предмету в 3D (диван, кровать, ТВ, стол) или добавьте новый ниже.</div>`}
+
+          <!-- Add New Furniture / TV / Plumbing Catalog -->
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold">+ Добавить мебель, ТВ, сантехнику</div>
+              <button onclick="resetFurnitureToPreset()" class="text-[10.5px] text-[var(--muted)] hover:text-[var(--primary)] underline">Сбросить</button>
+            </div>
+            <select id="addFurnRoomSel" onchange="state.addFurnRoom=this.value" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+              ${state.rooms.map(r => `<option value="${r.name}" ${r.name===defRoomName?'selected':''}>Добавить в: ${r.floor} эт. · ${r.name}</option>`).join("")}
+            </select>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${FURNITURE_CATALOG.map(c => `
+                <button onclick="addFurnitureFromCatalog('${c.id}')" class="text-left px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-[11px] font-medium truncate" title="${c.name}">
+                  ${c.icon} ${c.name}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Quick Select List of Objects on Current Floor -->
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5 text-xs">
+            <div class="font-bold text-[11px] text-[var(--muted)]">Объекты на экране (${listItems.length}) — кликните для выбора:</div>
+            <div class="flex flex-wrap gap-1">
+              ${listItems.map(it => {
+                const isAct = sel && ((sel.groupId && sel.groupId === it.groupId) || sel.id === it.id);
+                return `<button onclick="selectFurniture('${it.id}', true)" class="px-2 py-0.5 rounded-lg border text-[10.5px] transition ${isAct ? 'bg-[#0284c7] text-white border-[#0284c7] font-semibold' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">${it.label}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
       const auditEl = document.getElementById("s2PanelAudit");
       if (auditEl) {
         const audit = runEngineeringAudit();
@@ -2020,17 +2460,6 @@
           </label>
         `;
       }).join("");
-
-      const visRooms = state.rooms.filter(r => isFlVis(r.floor));
-      document.getElementById("s2PanelRooms").innerHTML = visRooms.map(r => `
-        <button onclick="focusRoom3d('${r.id}')" class="w-full text-left p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] transition flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate">${r.name}</div>
-            <div class="text-[11px] text-[var(--muted)]">${r.floor} эт. · ${r.w} × ${r.d} м · стены ~${computeRoomWallNet(r)} м²</div>
-          </div>
-          <span class="shrink-0 text-xs font-mono font-bold">${r.area} м²</span>
-        </button>
-      `).join("");
     }
 
     // ==================== STEP 3: 10 VISUAL STYLE SAMPLES + 60/30/10 COLOR RULE + KIDS PALETTE ====================
@@ -2457,14 +2886,17 @@
       renderBudgetTotals();
     }
 
-    // ==================== 3D ENGINE (TRACK RAILS + DIFFERENT CHANDELIERS + FIXED 2F ALCOVE!) ====================
+    // ==================== 3D ENGINE (TRACK RAILS + DIFFERENT CHANDELIERS + DIRECT 3D DRAGGING!) ====================
     const FLOOR2_OFFSET = 3.40;
     const cam = { tx: 3.25, ty: 1.2, tz: 6.0, yaw: -0.62, pitch: 0.72, dist: 15.2 };
     const camTarget = { ...cam };
     const canvas = document.getElementById("scene3d");
     const ctx = canvas.getContext("2d");
     let hitTargets = [];
+    let furnHitTargets = [];
     let hoveredId = null;
+    let hoveredFurnId = null;
+    let lastCamBasis = null, lastViewW = 1, lastViewH = 1;
 
     function getSceneGeometry() {
       if (state.isDemoLayout) {
@@ -2472,9 +2904,11 @@
           ...r, mat: (r.type === "kitchen" || r.type === "bath" || r.type === "tech") ? "tile" : "wood"
         }));
         const walls = DEMO_WALLS.map(w => ({ ...w, h: w.floor === 1 ? state.h1 : state.h2 }));
-        return { zones, walls, furniture: buildDynamicFurniture() };
+        if (!Array.isArray(state.furniture)) state.furniture = buildDynamicFurniture(state.layouts);
+        return { zones, walls, furniture: state.furniture };
       }
-      const zones = [], walls = [], furniture = [];
+      const zones = [], walls = [];
+      const furniture = Array.isArray(state.furniture) ? state.furniture : [];
       [1, 2].forEach(fl => {
         const flRooms = state.rooms.filter(r => r.floor === fl);
         const h = fl === 1 ? state.h1 : state.h2;
@@ -2540,6 +2974,21 @@
       return { sx: W*0.5 + (cx/cz)*fov, sy: H*0.5 - (cy/cz)*fov, depth: cz, scale: fov/cz };
     }
 
+    function screenToFloorWorld(mx, my, planeY) {
+      const b = lastCamBasis || getCamBasis();
+      const W = lastViewW || 1, H = lastViewH || 1;
+      const fov = Math.min(W, H) * 1.15;
+      const nx = (mx - W * 0.5) / fov;
+      const ny = -(my - H * 0.5) / fov;
+      const rx = b.fx + nx * b.rx + ny * b.ux;
+      const ry = b.fy + nx * b.ry + ny * b.uy;
+      const rz = b.fz + nx * b.rz + ny * b.uz;
+      if (Math.abs(ry) < 0.015) return null;
+      const t = (planeY - b.ey) / ry;
+      if (t <= 0.1 || t > 120) return null;
+      return { x: b.ex + t * rx, z: b.ez + t * rz };
+    }
+
     function resize3d() {
       const host = canvas.parentElement;
       if (!host || !host.clientWidth) return;
@@ -2569,7 +3018,9 @@
       ctx.fillRect(0, 0, W, H);
 
       const b = getCamBasis(), geo = getSceneGeometry(), drawList = [];
+      lastCamBasis = b; lastViewW = W; lastViewH = H;
       hitTargets = [];
+      furnHitTargets = [];
 
       function poly(pts, fill, stroke, lw = 1, bias = 0) {
         const p2 = []; let ds = 0;
@@ -2713,21 +3164,49 @@
         });
       }
 
-      // 3. Multi-Part Realistic Furniture (tinted dynamically from Style + 60/30/10 + Kids Palette!)
+      // 3. Multi-Part Realistic Furniture (tinted dynamically from Style + 60/30/10 + Kids Palette + Interactive Selection!)
       if (state.showFurn) {
+        const selF = !showElec ? (state.furniture || []).find(it => it.id === state.selectedFurnId) : null;
+        const hovF = !showElec ? (state.furniture || []).find(it => it.id === hoveredFurnId) : null;
+        const selG = selF && selF.groupId ? selF.groupId : null;
+        const hovG = hovF && hovF.groupId ? hovF.groupId : null;
+
         geo.furniture.forEach(f => {
           if (!isFlVis(f.floor)) return;
           const yb = flYBase(f.floor);
           const x0=f.x, x1=f.x+f.w, y0=yb+f.y, y1=yb+f.y+f.h, z0=f.z, z1=f.z+f.d;
+          const isSelF = !showElec && !f.locked && (f.id === state.selectedFurnId || (selG && f.groupId === selG));
+          const isHovF = !showElec && !f.locked && (f.id === hoveredFurnId || (hovG && f.groupId === hovG));
+
+          // Record 2D hit-box for clicking/dragging furniture in Step 2
+          if (!showElec && !f.locked) {
+            let minSx = Infinity, minSy = Infinity, maxSx = -Infinity, maxSy = -Infinity, avgD = 0, cnt = 0;
+            const corners = [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]];
+            for (const c of corners) {
+              const p2 = proj(c[0], c[1], c[2], b, W, H);
+              if (p2) {
+                if (p2.sx < minSx) minSx = p2.sx; if (p2.sx > maxSx) maxSx = p2.sx;
+                if (p2.sy < minSy) minSy = p2.sy; if (p2.sy > maxSy) maxSy = p2.sy;
+                avgD += p2.depth; cnt++;
+              }
+            }
+            if (cnt >= 4) {
+              furnHitTargets.push({
+                id: f.id, minX: minSx - 3, maxX: maxSx + 3, minY: minSy - 3, maxY: maxSy + 3,
+                depth: avgD / cnt + (f.role === "rug" || f.role === "kids_rug" ? 2.5 : 0),
+                isRug: f.role === "rug" || f.role === "kids_rug"
+              });
+            }
+          }
 
           if (f.role === "shower_glass") {
             const gf = isNight ? "rgba(125,211,252,0.18)" : "rgba(186,230,253,0.42)";
-            poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], gf, "#0284c7", 1.1, 0.25);
+            poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], gf, isSelF ? "#0284c7" : "#0284c7", isSelF ? 2.4 : 1.1, 0.25);
             return;
           }
           if (f.role === "rug" || f.role === "kids_rug") {
             const rc = roleColor(f.role);
-            poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], isNight ? hexToRgba(rc, 0.42) : rc, isNight ? "rgba(255,255,255,0.12)" : hexToRgba(pal.acc10, 0.35), 1, 2.32);
+            poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], isNight ? hexToRgba(rc, 0.42) : rc, isSelF ? "#0284c7" : (isHovF ? "#38bdf8" : (isNight ? "rgba(255,255,255,0.12)" : hexToRgba(pal.acc10, 0.35))), isSelF ? 2.4 : 1, 2.32);
             return;
           }
 
@@ -2735,12 +3214,14 @@
           const top = isNight ? hexToRgba(baseHex, 0.42) : baseHex;
           const s1 = isNight ? hexToRgba(baseHex, 0.32) : shadeHex(baseHex, -18);
           const s2 = isNight ? hexToRgba(baseHex, 0.26) : shadeHex(baseHex, -30);
-          const st = isNight ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.22)";
-          poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], top, st, 0.85, 0.30);
-          poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s1, st, 0.75, 0.32);
-          poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], s1, st, 0.75, 0.32);
-          poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s2, st, 0.75, 0.32);
-          poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]], s2, st, 0.75, 0.32);
+          const st = isSelF ? "#0284c7" : (isHovF ? "#38bdf8" : (isNight ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.22)"));
+          const lwTop = isSelF ? 2.2 : (isHovF ? 1.5 : 0.85);
+          const lwSide = isSelF ? 1.8 : (isHovF ? 1.3 : 0.75);
+          poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], top, st, lwTop, 0.30);
+          poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s1, st, lwSide, 0.32);
+          poly([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], s1, st, lwSide, 0.32);
+          poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s2, st, lwSide, 0.32);
+          poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]], s2, st, lwSide, 0.32);
 
           // Decorative wooden vertical slats on TV panel for Japandi / Mid-Century (auto-detects X or Z wall!)
           if (f.role === "tv_panel" && curStyle.vibe === "slats" && !isNight) {
@@ -2763,6 +3244,32 @@
             }
           }
         });
+
+        // Floating badge above currently selected furniture assembly on Step 2
+        if (selF && isFlVis(selF.floor)) {
+          const members = getFurnGroupMembers(selF.id);
+          const bnd = getFurnGroupBounds(members);
+          const pr = proj(bnd.cx, flYBase(selF.floor) + bnd.y + bnd.h + 0.18, bnd.cz, b, W, H);
+          if (pr) {
+            drawList.push({
+              depth: pr.depth - 0.6,
+              draw() {
+                ctx.save();
+                ctx.font = "700 11px system-ui, sans-serif";
+                const lbl = `${selF.label} · ${bnd.w}×${bnd.d}м${state.dragObjectMode ? ' (тяните 🖐)' : ''}`;
+                const tw = Math.min(W - 16, ctx.measureText(lbl).width + 14);
+                const bx = Math.max(6, Math.min(pr.sx - tw / 2, W - tw - 6));
+                const by = Math.max(8, Math.min(pr.sy - 24, H - 30));
+                ctx.fillStyle = "rgba(15,23,42,0.92)";
+                ctx.beginPath(); ctx.roundRect(bx, by, tw, 22, 6); ctx.fill();
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.4; ctx.stroke();
+                ctx.fillStyle = "#f8fafc"; ctx.textAlign = "left";
+                ctx.fillText(lbl, bx + 7, by + 15);
+                ctx.restore();
+              }
+            });
+          }
+        }
       }
 
       // 4. Walls (painted with 60% Base color + realistic windows, wooden doors & open portals!)
@@ -3034,16 +3541,97 @@
       ctx.restore();
     }
 
-    // Pointer controls
-    let dragMode = null, dragSt = { x: 0, y: 0, moved: false };
+    // Pointer controls (Camera orbit/pan + Direct 3D Dragging for Furniture on Step 2 and Electrical/Lights on Step 5!)
+    let dragMode = null, dragSt = { x: 0, y: 0, moved: false, targetId: null, planeY: 0, lastW: null };
+
+    function pickPointHit(mx, my) {
+      let best = null;
+      for (const h of hitTargets) {
+        if (Math.hypot(mx - h.sx, my - h.sy) <= h.r + 3 && (!best || h.depth < best.depth)) best = h;
+      }
+      return best;
+    }
+
+    function pickFurnitureHit(mx, my) {
+      let best = null;
+      for (const h of furnHitTargets) {
+        if (mx >= h.minX && mx <= h.maxX && my >= h.minY && my <= h.maxY) {
+          if (!best || (!h.isRug && best.isRug) || (h.isRug === best.isRug && h.depth < best.depth)) best = h;
+        }
+      }
+      return best;
+    }
+
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     canvas.addEventListener("pointerdown", e => {
       canvas.setPointerCapture(e.pointerId);
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      const wantObjDrag = (state.dragObjectMode || e.altKey) && e.button === 0 && !e.shiftKey;
+
+      if (wantObjDrag && state.step === 2) {
+        const hit = pickFurnitureHit(mx, my);
+        if (hit) {
+          const f = (state.furniture || []).find(it => it.id === hit.id);
+          if (f && !f.locked) {
+            state.selectedFurnId = f.id;
+            const planeY = flYBase(f.floor) + Math.max(0.02, f.y);
+            const wPos = screenToFloorWorld(mx, my, planeY);
+            dragMode = "dragFurn";
+            dragSt = { x: e.clientX, y: e.clientY, moved: false, targetId: f.id, planeY, lastW: wPos };
+            canvas.style.cursor = "grabbing";
+            return;
+          }
+        }
+      } else if (wantObjDrag && state.step === 5) {
+        const hit = pickPointHit(mx, my);
+        if (hit) {
+          const p = state.points.find(it => it.id === hit.id);
+          if (p) {
+            state.selectedPointId = p.id;
+            const planeY = flYBase(p.floor) + p.y;
+            const wPos = screenToFloorWorld(mx, my, planeY);
+            dragMode = "dragPoint";
+            dragSt = { x: e.clientX, y: e.clientY, moved: false, targetId: p.id, planeY, lastW: wPos };
+            canvas.style.cursor = "grabbing";
+            return;
+          }
+        }
+      }
+
       dragMode = (e.button === 2 || e.shiftKey) ? "pan" : "orbit";
-      dragSt = { x: e.clientX, y: e.clientY, moved: false };
+      dragSt = { x: e.clientX, y: e.clientY, moved: false, targetId: null, planeY: 0, lastW: null };
     });
+
     canvas.addEventListener("pointermove", e => {
       const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (dragMode === "dragFurn" && dragSt.targetId) {
+        const wNow = screenToFloorWorld(mx, my, dragSt.planeY);
+        if (wNow && dragSt.lastW) {
+          const rawDx = wNow.x - dragSt.lastW.x, rawDz = wNow.z - dragSt.lastW.z;
+          const snapDx = Math.round(rawDx / 0.05) * 0.05;
+          const snapDz = Math.round(rawDz / 0.05) * 0.05;
+          if (Math.abs(snapDx) >= 0.04 || Math.abs(snapDz) >= 0.04) {
+            dragSt.moved = true;
+            moveFurnitureBy(dragSt.targetId, snapDx, snapDz, true);
+            dragSt.lastW = { x: dragSt.lastW.x + snapDx, z: dragSt.lastW.z + snapDz };
+          }
+        }
+        return;
+      }
+      if (dragMode === "dragPoint" && dragSt.targetId) {
+        const wNow = screenToFloorWorld(mx, my, dragSt.planeY);
+        if (wNow && dragSt.lastW) {
+          const rawDx = wNow.x - dragSt.lastW.x, rawDz = wNow.z - dragSt.lastW.z;
+          const snapDx = Math.round(rawDx / 0.05) * 0.05;
+          const snapDz = Math.round(rawDz / 0.05) * 0.05;
+          if (Math.abs(snapDx) >= 0.04 || Math.abs(snapDz) >= 0.04) {
+            dragSt.moved = true;
+            moveElecPointBy(dragSt.targetId, snapDx, snapDz, true);
+            dragSt.lastW = { x: dragSt.lastW.x + snapDx, z: dragSt.lastW.z + snapDz };
+          }
+        }
+        return;
+      }
       if (dragMode) {
         const dx = e.clientX - dragSt.x, dy = e.clientY - dragSt.y;
         if (Math.hypot(dx, dy) > 4) dragSt.moved = true;
@@ -3059,20 +3647,39 @@
         return;
       }
       if (state.step === 5) {
-        let best = null;
-        for (const h of hitTargets) { if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h; }
+        const best = pickPointHit(mx, my);
         hoveredId = best ? best.id : null;
-        canvas.style.cursor = hoveredId ? "pointer" : "grab";
+        canvas.style.cursor = hoveredId ? (state.dragObjectMode ? "move" : "pointer") : "grab";
+      } else if (state.step === 2) {
+        const best = pickFurnitureHit(mx, my);
+        hoveredFurnId = best ? best.id : null;
+        canvas.style.cursor = hoveredFurnId ? (state.dragObjectMode ? "move" : "pointer") : "grab";
       }
     });
+
     canvas.addEventListener("pointerup", e => {
-      const click = dragMode && !dragSt.moved;
+      const prevMode = dragMode;
+      const moved = dragSt.moved;
+      const click = prevMode && !moved;
       dragMode = null;
+
+      if (prevMode === "dragFurn") {
+        save(); state.step2Tab = "editor"; renderStep2();
+        return;
+      }
+      if (prevMode === "dragPoint") {
+        save(); state.elecTab = "inspect"; renderStep5();
+        return;
+      }
+
       if (click && state.step === 5) {
         const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-        let best = null;
-        for (const h of hitTargets) { if (Math.hypot(mx - h.sx, my - h.sy) <= h.r && (!best || h.depth < best.depth)) best = h; }
+        const best = pickPointHit(mx, my);
         if (best) { state.selectedPointId = best.id; state.elecTab = "inspect"; renderStep5(); }
+      } else if (click && state.step === 2) {
+        const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        const best = pickFurnitureHit(mx, my);
+        if (best) { state.selectedFurnId = best.id; state.step2Tab = "editor"; save(); renderStep2(); }
       }
     });
     canvas.addEventListener("wheel", e => { e.preventDefault(); zoomCam(e.deltaY > 0 ? 1.09 : 0.91); }, { passive: false });
@@ -3115,6 +3722,50 @@
       renderStep2(); renderStep5();
     }
 
+    function moveElecPointBy(ptId, dx, dz, skipRender) {
+      const p = state.points.find(x => x.id === ptId);
+      if (!p) return;
+      const nx = +Math.max(0.04, Math.min(6.46, p.x + dx)).toFixed(2);
+      const nz = +Math.max(0.04, Math.min(11.96, p.z + dz)).toFixed(2);
+      const rdx = +(nx - p.x).toFixed(2);
+      const rdz = +(nz - p.z).toFixed(2);
+      p.x = nx; p.z = nz;
+      if (Array.isArray(p.trackSegs)) {
+        p.trackSegs = p.trackSegs.map(s => [+(s[0]+rdx).toFixed(2), s[1], +(s[2]+rdz).toFixed(2), +(s[3]+rdx).toFixed(2), s[4], +(s[5]+rdz).toFixed(2)]);
+      }
+      if (Array.isArray(p.ledSegs)) {
+        p.ledSegs = p.ledSegs.map(s => [+(s[0]+rdx).toFixed(2), s[1], +(s[2]+rdz).toFixed(2), +(s[3]+rdx).toFixed(2), s[4], +(s[5]+rdz).toFixed(2)]);
+      }
+      if (Array.isArray(p.extraCoords)) {
+        p.extraCoords = p.extraCoords.map(([ex, ez]) => [+(ex + rdx).toFixed(2), +(ez + rdz).toFixed(2)]);
+      }
+      p.room = findRoomAtPoint(p.floor, p.x, p.z);
+      if (!skipRender) { save(); renderStep5(); }
+    }
+
+    function updateElecPointProp(ptId, prop, val) {
+      const p = state.points.find(x => x.id === ptId);
+      if (!p) return;
+      if (prop === "label") {
+        p.label = String(val || "").trim() || p.label;
+      } else if (prop === "x") {
+        const nv = parseFloat(val);
+        if (Number.isFinite(nv)) moveElecPointBy(ptId, nv - p.x, 0, true);
+      } else if (prop === "z") {
+        const nv = parseFloat(val);
+        if (Number.isFinite(nv)) moveElecPointBy(ptId, 0, nv - p.z, true);
+      } else if (prop === "hMm") {
+        const maxH = Math.round((p.floor === 2 ? state.h2 : state.h1) * 1000);
+        const hMm = Math.max(0, Math.min(maxH, parseInt(val, 10) || 0));
+        const ny = +(hMm / 1000).toFixed(2);
+        const dy = ny - p.y;
+        p.hMm = hMm; p.y = ny;
+        if (Array.isArray(p.trackSegs)) p.trackSegs = p.trackSegs.map(s => [s[0], +(s[1]+dy).toFixed(2), s[2], s[3], +(s[4]+dy).toFixed(2), s[5]]);
+        if (Array.isArray(p.ledSegs)) p.ledSegs = p.ledSegs.map(s => [s[0], +(s[1]+dy).toFixed(2), s[2], s[3], +(s[4]+dy).toFixed(2), s[5]]);
+      }
+      save(); renderStep5();
+    }
+
     function updateFixtureType(ptId, newType) {
       const p = state.points.find(x => x.id === ptId);
       if (!p) return;
@@ -3132,39 +3783,87 @@
       save(); renderStep5();
     }
 
-    function addCustomElecPoint() {
-      const roomName = document.getElementById("addPtRoom").value;
-      const rawKind = document.getElementById("addPtKind").value;
-      const hMm = Math.max(0, Math.min(3050, parseInt(document.getElementById("addPtHeight").value, 10) || 300));
-      const label = document.getElementById("addPtLabel").value.trim() || (FIXTURE_TYPES[rawKind] || "Новая точка");
+    const DEFAULT_ELEC_HEIGHTS = {
+      socket: 300, socket_usb: 650, ip44: 1050, tv: 1450, switch: 900, switch_pass: 900,
+      ac: 2700, power: 500, track: 2960, chandelier_ring: 2650, chandelier_linear: 2200,
+      chandelier_cascade: 2450, chandelier_classic: 2600, spot: 2980, pendant: 2250,
+      sconce: 1600, mirror: 1850, led: 2960, sensor_water: 0, sensor_gas: 2850
+    };
+    const DEFAULT_ELEC_LABELS = {
+      socket: "Розетка 220V (2×)", socket_usb: "Розетка 220V + USB-C", ip44: "Розетка IP44 (влажная)",
+      tv: "Блок ТВ + LAN + HDMI", switch: "Выключатель (1-2 кл.)", switch_pass: "Проходной выключатель",
+      ac: "Кондиционер (сплит)", power: "Силовой вывод 220/380V", track: "Магнитный трек 48V",
+      chandelier_ring: "Люстра кольцевая LED", chandelier_linear: "Линейный подвес",
+      chandelier_cascade: "Люстра каскадная", chandelier_classic: "Люстра классическая",
+      spot: "Точечный спот", pendant: "Подвесной светильник", sconce: "Настенное бра",
+      mirror: "Подсветка зеркала", led: "LED-лента / ниша", sensor_water: "Датчик протечки воды",
+      sensor_gas: "Датчик газа / дыма"
+    };
+
+    function syncAddPtDefaultHeight() {
+      const kEl = document.getElementById("addPtKind"), hEl = document.getElementById("addPtHeight");
+      if (kEl && hEl && DEFAULT_ELEC_HEIGHTS[kEl.value] !== undefined) hEl.value = DEFAULT_ELEC_HEIGHTS[kEl.value];
+    }
+
+    function createCustomElecPoint(roomName, rawKind, hMmIn, labelIn) {
       const geo = getSceneGeometry();
       const z = geo.zones.find(r => r.name === roomName) || geo.zones[0];
+      const fl = z ? z.floor : 1;
+      const ceilMm = Math.round((fl === 2 ? state.h2 : state.h1) * 1000);
       const isLightType = !!FIXTURE_TYPES[rawKind];
-      const cx = z ? +(z.x + z.sx * 0.5).toFixed(2) : 2.0;
-      const cz = z ? +(z.z + z.sz * 0.5).toFixed(2) : 2.0;
-      const cy = isLightType ? (rawKind === "sconce" ? 1.60 : (z?.floor === 2 ? state.h2 - 0.05 : state.h1 - 0.05)) : +(hMm / 1000).toFixed(2);
+      const normKind = rawKind === "socket_usb" ? "socket"
+        : rawKind === "switch_pass" ? "switch"
+        : rawKind === "ac" ? "power"
+        : (rawKind === "sensor_water" || rawKind === "sensor_gas") ? "sensor"
+        : (isLightType ? "light" : rawKind);
+
+      const hMm = Math.max(0, Math.min(ceilMm, Number.isFinite(hMmIn) ? hMmIn : (DEFAULT_ELEC_HEIGHTS[rawKind] ?? 300)));
+      const cy = +(hMm / 1000).toFixed(2);
+      const label = (labelIn || "").trim() || DEFAULT_ELEC_LABELS[rawKind] || FIXTURE_TYPES[rawKind] || "Новая точка";
+      const jitter = ((state.points.length % 5) - 2) * 0.12;
+      const cx = +(Math.max(0.12, Math.min(6.38, (z ? z.x + z.sx * 0.5 : 2.0) + jitter))).toFixed(2);
+      const cz = +(Math.max(0.12, Math.min(11.88, (z ? z.z + z.sz * 0.5 : 2.0) + jitter))).toFixed(2);
+
       const pt = {
-        id: "u_" + Date.now(),
+        id: "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         userAdded: true,
-        floor: z ? z.floor : 1,
-        room: roomName,
-        kind: isLightType ? "light" : rawKind,
-        isAc: rawKind === "power" && label.toLowerCase().includes("конд"),
-        sensorType: rawKind === "sensor" ? (label.toLowerCase().includes("газ") ? "gas" : "water") : undefined,
+        floor: fl,
+        room: z ? z.name : roomName,
+        kind: normKind,
+        isAc: rawKind === "ac" || (normKind === "power" && label.toLowerCase().includes("конд")),
+        sensorType: normKind === "sensor" ? (rawKind === "sensor_gas" || label.toLowerCase().includes("газ") ? "gas" : "water") : undefined,
         lightType: isLightType ? rawKind : undefined,
-        trackSegs: rawKind === "track" ? [[Math.max(0.4, cx - 1.0), cy, cz, Math.min(6.1, cx + 1.0), cy, cz]] : undefined,
-        group: isLightType ? (z?.floor === 2 ? "g10" : "g1") : undefined,
+        trackSegs: rawKind === "track" ? [[Math.max(0.3, cx - 0.9), cy, cz, Math.min(6.2, cx + 0.9), cy, cz]] : undefined,
+        ledSegs: rawKind === "led" ? [[Math.max(0.3, cx - 0.9), cy, cz, Math.min(6.2, cx + 0.9), cy, cz]] : undefined,
+        group: isLightType ? (fl === 2 ? "g10" : "g1") : undefined,
         kelvin: isLightType ? 3000 : undefined,
         label,
-        spec: isLightType ? `${FIXTURE_TYPES[rawKind]} · добавлено вручную` : "Добавлено вручную в 3D",
-        hMm: isLightType ? Math.round(cy * 1000) : hMm,
+        spec: isLightType ? `${FIXTURE_TYPES[rawKind]} · добавлено вручную` : (rawKind === "socket_usb" ? "2×220V + USB-C (добавлено вручную)" : rawKind === "switch_pass" ? "Проходной выключатель (добавлено вручную)" : "Добавлено вручную в 3D"),
+        hMm,
         x: cx, y: cy, z: cz
       };
       state.points.push(pt);
       state.selectedPointId = pt.id;
+      state.floorView = String(fl);
+      state.dragObjectMode = true;
       state.elecTab = "inspect";
-      document.getElementById("addPtLabel").value = "";
+      camTarget.tx = cx; camTarget.tz = cz; camTarget.ty = 1.2;
+      camTarget.dist = Math.min(camTarget.dist, 9.0);
       save(); renderStep5();
+    }
+
+    function quickAddElec(rawKind, defaultLabel, defaultH) {
+      const roomName = document.getElementById("addPtRoom")?.value || state.rooms[0]?.name || "Зал / Столовая";
+      createCustomElecPoint(roomName, rawKind, defaultH, defaultLabel);
+    }
+
+    function addCustomElecPoint() {
+      const roomName = document.getElementById("addPtRoom").value;
+      const rawKind = document.getElementById("addPtKind").value;
+      const hMm = parseInt(document.getElementById("addPtHeight").value, 10);
+      const label = document.getElementById("addPtLabel").value.trim();
+      document.getElementById("addPtLabel").value = "";
+      createCustomElecPoint(roomName, rawKind, hMm, label);
     }
 
     function deleteElecPoint(id) {
@@ -3174,6 +3873,7 @@
     }
 
     function renderStep5() {
+      syncDragModeButtons();
       const syncBadge = document.getElementById("elecDesignSyncBadge");
       if (syncBadge) {
         const st = getStyle();
@@ -3219,23 +3919,32 @@
         document.getElementById("ePanelInspect").innerHTML = `
           <div class="space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="text-[var(--muted)]">${p.floor} этаж · ${p.room}</div>
-                <div class="text-sm font-bold mt-0.5">${p.label}</div>
+                <input type="text" value="${p.label}" onchange="updateElecPointProp('${p.id}','label',this.value)" class="mt-0.5 w-full px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-bold text-xs" />
               </div>
-              <button onclick="deleteElecPoint('${p.id}')" class="text-[11px] text-[var(--err)] hover:underline">Удалить</button>
+              <button onclick="deleteElecPoint('${p.id}')" class="shrink-0 text-[11px] text-[var(--err)] hover:underline pt-1">Удалить</button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
-                <div class="text-[var(--muted)]">Высота от пола</div>
-                <div class="text-sm font-bold font-mono mt-0.5">${p.hMm === 0 ? '0 мм (пол)' : 'H = ' + p.hMm + ' мм'}</div>
+
+            <!-- Move point with arrows or drag in 3D -->
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-semibold text-[11px]">Перемещение (шаг 10 см)</span>
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="moveElecPointBy('${p.id}', -0.10, 0)" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">←</button>
+                  <button onclick="moveElecPointBy('${p.id}', 0, -0.10)" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">↑</button>
+                  <button onclick="moveElecPointBy('${p.id}', 0, 0.10)" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">↓</button>
+                  <button onclick="moveElecPointBy('${p.id}', 0.10, 0)" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-bold hover:border-[var(--primary)]">→</button>
+                </div>
               </div>
-              <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
-                <div class="text-[var(--muted)]">Позиция (X / Z)</div>
-                <div class="text-sm font-bold font-mono mt-0.5">${p.x}м / ${p.z}м</div>
+              <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+                <label class="min-w-0"><span class="text-[var(--muted)] block">X (м)</span><input type="number" step="0.05" value="${p.x}" onchange="updateElecPointProp('${p.id}','x',this.value)" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">Z (м)</span><input type="number" step="0.05" value="${p.z}" onchange="updateElecPointProp('${p.id}','z',this.value)" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono" /></label>
+                <label class="min-w-0"><span class="text-[var(--muted)] block">H (мм)</span><input type="number" step="50" min="0" max="3050" value="${p.hMm}" onchange="updateElecPointProp('${p.id}','hMm',this.value)" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono font-bold" /></label>
               </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+
+            <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
               <div class="font-semibold">Спецификация:</div>
               <div class="text-[var(--muted)] mt-0.5">${p.spec}</div>
             </div>
@@ -3272,7 +3981,11 @@
           </div>`;
       }).join("");
 
-      document.getElementById("addPtRoom").innerHTML = state.rooms.map(r => `<option value="${r.name}">${r.floor} эт. · ${r.name}</option>`).join("");
+      const addRoomEl = document.getElementById("addPtRoom");
+      if (addRoomEl) {
+        const prevRoom = addRoomEl.value;
+        addRoomEl.innerHTML = state.rooms.map(r => `<option value="${r.name}" ${r.name===prevRoom?'selected':''}>${r.floor} эт. · ${r.name}</option>`).join("");
+      }
     }
 
     // ==================== STEP 6: 10-SHEET A3 WORKING DESIGN PROJECT (RP) ====================
@@ -3306,21 +4019,38 @@
       const albumHtml = document.getElementById("projectAlbum").innerHTML;
       const baseTag = (typeof location !== "undefined" && location.origin && location.origin !== "null") ? `<base href="${location.origin}/">` : "";
       const printCss = `
-        @page { size: A3 landscape; margin: 7mm; }
+        @page { size: A3 landscape; margin: 6mm; }
         body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; color: #111827; padding: 20px; max-width: 1320px; margin: 0 auto; }
         .print-col { display: table-cell; }
         @media print {
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
           .no-print, .print-hide { display: none !important; }
           .print-col { display: table-cell !important; }
+          .print-inline { display: inline !important; }
           html, body { background: #fff !important; color: #111827 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
-          .rp-sheet { display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 5mm !important; min-height: 0 !important; height: auto !important; overflow: visible !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: page !important; page-break-after: always !important; }
+          body > * + * { margin-top: 0 !important; }
+          .rp-sheet { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 2.5mm !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 4mm 4.5mm !important; width: 100% !important; height: 279mm !important; max-height: 279mm !important; box-sizing: border-box !important; overflow: hidden !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: page !important; page-break-after: always !important; }
           .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
-          .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm !important; align-items: start !important; }
-          .rp-print-split { display: grid !important; grid-template-columns: 58% 40% !important; gap: 2% !important; align-items: start !important; }
-          .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: visible !important; }
-          .rp-svg-box svg { width: 100% !important; max-height: 175mm !important; height: auto !important; display: block !important; }
+          .rp-sheet-head { padding-bottom: 1.5mm !important; }
+          .rp-sheet-head h2 { font-size: 12px !important; line-height: 1.2 !important; }
+          .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; }
+          .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3mm !important; align-items: start !important; }
+          .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2mm !important; align-items: stretch !important; }
+          .rp-print-split { display: grid !important; grid-template-columns: 49% 49.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-split-wide { display: grid !important; grid-template-columns: 62% 36.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-split-r1 { display: grid !important; grid-template-columns: 42% 56.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1mm 2.5mm !important; }
+          .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; padding: 1.5mm !important; }
+          .rp-svg-box svg { width: 100% !important; max-height: 154mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
+          .rp-svg-single svg { max-height: 196mm !important; }
+          .rp-style-preview svg { max-height: 44mm !important; }
           .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
+          .rp-compact-table { font-size: 8.2px !important; line-height: 1.15 !important; }
+          .rp-compact-table th, .rp-compact-table td { padding: 1.5px 3px !important; }
+          .rp-dense-table { font-size: 7.7px !important; line-height: 1.12 !important; }
+          .rp-dense-table th, .rp-dense-table td { padding: 1px 2.5px !important; }
+          .rp-stamp { flex-shrink: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
+          .rp-stamp > div { padding: 1.5mm 2mm !important; }
           .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
           img { display: block !important; max-width: 100% !important; }
         }`;
@@ -3347,7 +4077,7 @@
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/cad-sheets.js?v=5"></script>
+  <script src="/cad-sheets.js?v=6"></script>
   <script>
     renderAll();
     loop();
