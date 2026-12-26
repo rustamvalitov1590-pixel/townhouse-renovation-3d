@@ -101,14 +101,14 @@
       color: #ffffff !important;
     }
 
-    /* Print mode: strict single-page A3 landscape per RP sheet — zero hanging elements or page overflows */
-    @page { size: A3 landscape; margin: 6mm; }
+    /* Print mode: strict single-page A3 landscape per RP sheet — studio readability & full balanced height */
+    @page { size: A3 landscape; margin: 5mm; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       .no-print, .print-hide { display: none !important; }
       .print-col { display: table-cell !important; }
       .print-inline { display: inline !important; }
-      html, body { background: #ffffff !important; color: #111827 !important; overflow: visible !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      html, body { background: #ffffff !important; color: #1e242b !important; overflow: visible !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
       main { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #step-6 { display: block !important; margin: 0 !important; padding: 0 !important; }
       .print-only-album { display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
@@ -117,14 +117,14 @@
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
-        gap: 2.5mm !important;
+        gap: 3mm !important;
         box-shadow: none !important;
-        border-radius: 0 !important;
+        border-radius: 2mm !important;
         margin: 0 !important;
         padding: 4mm 4.5mm !important;
         width: 100% !important;
-        height: 279mm !important;
-        max-height: 279mm !important;
+        height: 281mm !important;
+        max-height: 281mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         break-inside: avoid !important;
@@ -134,26 +134,28 @@
       }
       .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
       .print-break { page-break-before: auto !important; break-before: auto !important; }
-      .rp-sheet-head { padding-bottom: 1.5mm !important; }
-      .rp-sheet-head h2 { font-size: 12px !important; line-height: 1.2 !important; }
-      .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; }
-      .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3mm !important; align-items: start !important; }
-      .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2mm !important; align-items: stretch !important; }
-      .rp-print-split { display: grid !important; grid-template-columns: 49% 49.5% !important; gap: 1.5% !important; align-items: start !important; }
-      .rp-print-split-wide { display: grid !important; grid-template-columns: 62% 36.5% !important; gap: 1.5% !important; align-items: start !important; }
-      .rp-print-split-r1 { display: grid !important; grid-template-columns: 42% 56.5% !important; gap: 1.5% !important; align-items: start !important; }
-      .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1mm 2.5mm !important; }
-      .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; padding: 1.5mm !important; }
-      .rp-svg-box svg { width: 100% !important; max-height: 154mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
-      .rp-svg-single svg { max-height: 196mm !important; }
-      .rp-style-preview svg { max-height: 44mm !important; }
+      .rp-sheet-head { padding: 2.2mm 3.5mm !important; }
+      .rp-sheet-head h2 { font-size: 13.5px !important; line-height: 1.2 !important; }
+      .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; }
+      .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3.5mm !important; align-items: start !important; }
+      .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2.5mm !important; align-items: stretch !important; }
+      .rp-print-split { display: grid !important; grid-template-columns: 51% 47.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-split-wide { display: grid !important; grid-template-columns: 64% 34.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-split-r1 { display: grid !important; grid-template-columns: 44% 54.5% !important; gap: 1.5% !important; align-items: start !important; }
+      .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1.2mm 3mm !important; }
+      .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; }
+      .rp-svg-box svg { width: 100% !important; max-height: 186mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
+      .rp-svg-single svg { max-height: 224mm !important; }
+      .rp-style-preview svg { max-height: 58mm !important; }
       .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
-      .rp-compact-table { font-size: 8.2px !important; line-height: 1.15 !important; }
-      .rp-compact-table th, .rp-compact-table td { padding: 1.5px 3px !important; }
-      .rp-dense-table { font-size: 7.7px !important; line-height: 1.12 !important; }
-      .rp-dense-table th, .rp-dense-table td { padding: 1px 2.5px !important; }
-      .rp-stamp { flex-shrink: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
-      .rp-stamp > div { padding: 1.5mm 2mm !important; }
+      .rp-compact-table { font-size: 9.6px !important; line-height: 1.28 !important; }
+      .rp-compact-table th, .rp-compact-table td { padding: 2.5px 4.5px !important; }
+      .rp-dense-table { font-size: 8.6px !important; line-height: 1.2 !important; }
+      .rp-dense-table th, .rp-dense-table td { padding: 1.6px 3.5px !important; }
+      .rp-estimate-table { font-size: 10.5px !important; line-height: 1.32 !important; }
+      .rp-estimate-table th, .rp-estimate-table td { padding: 3.5px 6px !important; }
+      .rp-stamp { flex-shrink: 0 !important; font-size: 10px !important; line-height: 1.2 !important; }
+      .rp-stamp > div { padding: 1.8mm 2.5mm !important; }
       .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
       img { display: block !important; max-width: 100% !important; }
       .print-avoid { break-inside: avoid !important; page-break-inside: avoid !important; }
@@ -3464,7 +3466,12 @@
         { id: "plumb", title: "Сантехника, тёплый пол и защита от протечек/газа", note: `${bathCount} с/у + кухня + датчики`, qty: bathCount, unit: "с/у", baseMat: 790000, baseWork: 410000 },
         { id: "doors", title: "Межкомнатные двери с фурнитурой и установкой", note: `${doorCount} полотен`, qty: doorCount, unit: "шт.", baseMat: 118000, baseWork: 34000 }
       ];
-      if (hasFloor2) base.push({ id: "stairs", title: "Отделка лестницы (дубовые ступени + ограждение)", note: "1 пролёт + подсветка", qty: 1, unit: "компл.", baseMat: 860000, baseWork: 490000 });
+      if (hasFloor2) {
+        base.push(
+          { id: "stairs_clad", title: "Обшивка бетонной лестницы деревом (дуб/ясень 40 мм)", note: "16 ступеней + площадка + подступенки + фанера 15 мм + клей", qty: 16, unit: "ступ.", baseMat: 42000, baseWork: 24000 },
+          { id: "stairs_rail", title: "Перила, опорные столбы и балясины (монтаж на бетон)", note: "Поручень дуб + балясины (2 марша + проём 2 эт.) + LED", qty: 1, unit: "компл.", baseMat: 420000, baseWork: 230000 }
+        );
+      }
 
       return base.map(b => {
         const ov = state.budgetOverrides[b.id] || {};
@@ -4879,38 +4886,40 @@
       const albumHtml = document.getElementById("projectAlbum").innerHTML;
       const baseTag = (typeof location !== "undefined" && location.origin && location.origin !== "null") ? `<base href="${location.origin}/">` : "";
       const printCss = `
-        @page { size: A3 landscape; margin: 6mm; }
-        body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; color: #111827; padding: 20px; max-width: 1320px; margin: 0 auto; }
+        @page { size: A3 landscape; margin: 5mm; }
+        body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; color: #1e242b; padding: 20px; max-width: 1360px; margin: 0 auto; }
         .print-col { display: table-cell; }
         @media print {
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
           .no-print, .print-hide { display: none !important; }
           .print-col { display: table-cell !important; }
           .print-inline { display: inline !important; }
-          html, body { background: #fff !important; color: #111827 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
+          html, body { background: #fff !important; color: #1e242b !important; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: visible !important; }
           body > * + * { margin-top: 0 !important; }
-          .rp-sheet { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 2.5mm !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 4mm 4.5mm !important; width: 100% !important; height: 279mm !important; max-height: 279mm !important; box-sizing: border-box !important; overflow: hidden !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: page !important; page-break-after: always !important; }
+          .rp-sheet { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 3mm !important; box-shadow: none !important; border-radius: 2mm !important; margin: 0 !important; padding: 4mm 4.5mm !important; width: 100% !important; height: 281mm !important; max-height: 281mm !important; box-sizing: border-box !important; overflow: hidden !important; break-inside: avoid !important; page-break-inside: avoid !important; break-after: page !important; page-break-after: always !important; }
           .rp-sheet:last-child { break-after: auto !important; page-break-after: auto !important; }
-          .rp-sheet-head { padding-bottom: 1.5mm !important; }
-          .rp-sheet-head h2 { font-size: 12px !important; line-height: 1.2 !important; }
-          .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; }
-          .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3mm !important; align-items: start !important; }
-          .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2mm !important; align-items: stretch !important; }
-          .rp-print-split { display: grid !important; grid-template-columns: 49% 49.5% !important; gap: 1.5% !important; align-items: start !important; }
-          .rp-print-split-wide { display: grid !important; grid-template-columns: 62% 36.5% !important; gap: 1.5% !important; align-items: start !important; }
-          .rp-print-split-r1 { display: grid !important; grid-template-columns: 42% 56.5% !important; gap: 1.5% !important; align-items: start !important; }
-          .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1mm 2.5mm !important; }
-          .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; padding: 1.5mm !important; }
-          .rp-svg-box svg { width: 100% !important; max-height: 154mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
-          .rp-svg-single svg { max-height: 196mm !important; }
-          .rp-style-preview svg { max-height: 44mm !important; }
+          .rp-sheet-head { padding: 2.2mm 3.5mm !important; }
+          .rp-sheet-head h2 { font-size: 13.5px !important; line-height: 1.2 !important; }
+          .rp-sheet-body { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; }
+          .rp-print-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3.5mm !important; align-items: start !important; }
+          .rp-print-4col { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 2.5mm !important; align-items: stretch !important; }
+          .rp-print-split { display: grid !important; grid-template-columns: 51% 47.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-split-wide { display: grid !important; grid-template-columns: 64% 34.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-split-r1 { display: grid !important; grid-template-columns: 44% 54.5% !important; gap: 1.5% !important; align-items: start !important; }
+          .rp-print-groups-2col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1.2mm 3mm !important; }
+          .rp-svg-box { break-inside: avoid !important; page-break-inside: avoid !important; overflow: hidden !important; }
+          .rp-svg-box svg { width: 100% !important; max-height: 186mm !important; height: auto !important; display: block !important; margin: 0 auto !important; }
+          .rp-svg-single svg { max-height: 224mm !important; }
+          .rp-style-preview svg { max-height: 58mm !important; }
           .rp-scroll-unclip { max-height: none !important; overflow: visible !important; }
-          .rp-compact-table { font-size: 8.2px !important; line-height: 1.15 !important; }
-          .rp-compact-table th, .rp-compact-table td { padding: 1.5px 3px !important; }
-          .rp-dense-table { font-size: 7.7px !important; line-height: 1.12 !important; }
-          .rp-dense-table th, .rp-dense-table td { padding: 1px 2.5px !important; }
-          .rp-stamp { flex-shrink: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; }
-          .rp-stamp > div { padding: 1.5mm 2mm !important; }
+          .rp-compact-table { font-size: 9.6px !important; line-height: 1.28 !important; }
+          .rp-compact-table th, .rp-compact-table td { padding: 2.5px 4.5px !important; }
+          .rp-dense-table { font-size: 8.6px !important; line-height: 1.2 !important; }
+          .rp-dense-table th, .rp-dense-table td { padding: 1.6px 3.5px !important; }
+          .rp-estimate-table { font-size: 10.5px !important; line-height: 1.32 !important; }
+          .rp-estimate-table th, .rp-estimate-table td { padding: 3.5px 6px !important; }
+          .rp-stamp { flex-shrink: 0 !important; font-size: 10px !important; line-height: 1.2 !important; }
+          .rp-stamp > div { padding: 1.8mm 2.5mm !important; }
           .rp-stamp, figure, img, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
           img { display: block !important; max-width: 100% !important; }
         }`;
@@ -4941,8 +4950,8 @@
     }
   </script>
   <script src="/engine-universal.js?v=3"></script>
-  <script src="/engine-three3d.js?v=5"></script>
-  <script src="/cad-sheets.js?v=7"></script>
+  <script src="/engine-three3d.js?v=6"></script>
+  <script src="/cad-sheets.js?v=9"></script>
   <script>
     if (window.Three3D) window.Three3D.init();
     renderAll();

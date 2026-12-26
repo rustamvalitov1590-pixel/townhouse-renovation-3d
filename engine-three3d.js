@@ -307,7 +307,7 @@
       worldGroup.add(mesh);
     });
 
-    // 1B. FULL ARCHITECTURAL 16-STEP U-SHAPED STAIRCASE CONNECTING FLOOR 1 <-> FLOOR 2!
+    // 1B. MONOLITHIC CONCRETE STAIRCASE (FROM DEVELOPER) CLAD IN OAK WOOD + BALUSTERS & HANDRAILS!
     if (stairInfo) {
       const f2Y = FLOOR2_Y;
       const totalRise = state.floorView === "1" ? (state.h1 || 2.85) : f2Y;
@@ -316,13 +316,16 @@
       const stGroup = new THREE.Group();
 
       const oakMat = new THREE.MeshStandardMaterial({
-        map: woodTex, color: new THREE.Color(hexMix(pal.sec30, "#7c5334", 0.35)), roughness: 0.48, metalness: 0.04
+        map: woodTex, color: new THREE.Color(hexMix(pal.sec30, "#7a5130", 0.36)), roughness: 0.44, metalness: 0.04
       });
-      const steelMat = new THREE.MeshStandardMaterial({
-        color: isNight ? 0x1e293b : 0x2c3038, roughness: 0.42, metalness: 0.65
+      const concreteBodyMat = new THREE.MeshStandardMaterial({
+        color: isNight ? 0x334155 : new THREE.Color(hexMix(pal.base60, "#e7e2d9", 0.35)), roughness: 0.86, metalness: 0.0
       });
-      const railGlassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xdbeafe, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.05
+      const riserMat = new THREE.MeshStandardMaterial({
+        color: isNight ? 0x475569 : new THREE.Color(hexMix(pal.base60, "#ffffff", 0.45)), roughness: 0.72, metalness: 0.02
+      });
+      const balusterMat = new THREE.MeshStandardMaterial({
+        color: isNight ? 0x1e293b : new THREE.Color(hexMix(pal.acc10, "#2b2520", 0.25)), roughness: 0.42, metalness: 0.35
       });
       const ledTreadMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
 
@@ -334,108 +337,143 @@
       const nHalf = 8;
       const stepH = totalRise / (nHalf * 2);
       const stepRun = runLen / nHalf;
-
-      // Mid-landing platform at exact half height + slim steel support legs
       const midY = baseY + totalRise / 2;
-      const landMesh = new THREE.Mesh(new THREE.BoxGeometry(landW, 0.09, sd), oakMat);
-      landMesh.position.set(sx + landW / 2, midY - 0.045, sz + sd / 2);
-      landMesh.castShadow = true; landMesh.receiveShadow = true;
-      stGroup.add(landMesh);
 
-      if (state.floorView !== "2") {
-        [[sx + 0.07, sz + 0.07], [sx + 0.07, sz + sd - 0.07], [sx + landW - 0.06, sz + 0.07], [sx + landW - 0.06, sz + sd - 0.07]].forEach(([px, pz]) => {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, totalRise / 2, 0.06), steelMat);
-          post.position.set(px, baseY + totalRise / 4, pz);
-          post.castShadow = true;
-          stGroup.add(post);
-        });
-      }
+      // Solid monolithic concrete mid-landing slab (18 cm thick) clad with 40 mm oak top + plastered soffit
+      const landConc = new THREE.Mesh(new THREE.BoxGeometry(landW, 0.18, sd), concreteBodyMat);
+      landConc.position.set(sx + landW / 2, midY - 0.13, sz + sd / 2);
+      landConc.castShadow = true; landConc.receiveShadow = true;
+      stGroup.add(landConc);
 
-      // Flight 1 (Lower: climbs WEST from x=sx+sw to x=sx+landW along top lane z=sz..sz+flightD)
+      const landOak = new THREE.Mesh(new THREE.BoxGeometry(landW + 0.02, 0.045, sd + 0.02), oakMat);
+      landOak.position.set(sx + landW / 2, midY - 0.022, sz + sd / 2);
+      landOak.castShadow = true; landOak.receiveShadow = true;
+      stGroup.add(landOak);
+
+      // Flight 1 (Lower monolithic concrete flight clad in oak treads + white risers, climbing WEST along top lane)
       for (let i = 0; i < nHalf; i++) {
         const tx = sx + sw - (i + 0.5) * stepRun;
         const ty = baseY + (i + 1) * stepH;
         const tz = sz + flightD / 2;
-        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.03, 0.048, flightD), oakMat);
-        tread.position.set(tx, ty - 0.024, tz);
+        const bodyH = Math.min(ty - baseY, stepH + 0.22);
+
+        // Monolithic concrete step core underneath (plastered solid!)
+        const concStep = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.01, bodyH, flightD - 0.01), concreteBodyMat);
+        concStep.position.set(tx, ty - 0.045 - bodyH / 2 + 0.02, tz);
+        concStep.castShadow = true; concStep.receiveShadow = true;
+        stGroup.add(concStep);
+
+        // Crisp vertical riser panel (подступенок)
+        const riser = new THREE.Mesh(new THREE.BoxGeometry(0.022, stepH, flightD), riserMat);
+        riser.position.set(tx + stepRun / 2 - 0.01, ty - stepH / 2, tz);
+        stGroup.add(riser);
+
+        // 40 mm solid oak tread with 3 cm nosing overhang
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.035, 0.045, flightD + 0.02), oakMat);
+        tread.position.set(tx + 0.015, ty - 0.022, tz);
         tread.castShadow = true; tread.receiveShadow = true;
         stGroup.add(tread);
 
-        // Open architectural riser support block under tread
-        const supp = new THREE.Mesh(new THREE.BoxGeometry(stepRun * 0.45, stepH * 0.95, flightD * 0.78), steelMat);
-        supp.position.set(tx, ty - 0.048 - stepH * 0.45, tz);
-        stGroup.add(supp);
-
         if (isNight) {
-          const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.014, flightD - 0.08), ledTreadMat);
-          led.position.set(tx + stepRun * 0.48, ty - 0.052, tz);
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, flightD - 0.08), ledTreadMat);
+          led.position.set(tx + stepRun * 0.48, ty - 0.048, tz);
           stGroup.add(led);
         }
       }
 
-      // Flight 2 (Upper: turns 180° & climbs EAST from x=sx+landW to x=sx+sw along bottom lane z=sz+sd-flightD..sz+sd, flush with Floor 2!)
+      // Flight 2 (Upper monolithic concrete flight clad in oak treads + risers, climbing EAST to Floor 2!)
       for (let i = 0; i < nHalf; i++) {
         const tx = sx + landW + (i + 0.5) * stepRun;
         const ty = midY + (i + 1) * stepH;
         const tz = sz + sd - flightD / 2;
-        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.03, 0.048, flightD), oakMat);
-        tread.position.set(tx, ty - 0.024, tz);
+        const bodyH = stepH + 0.20;
+
+        const concStep = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.01, bodyH, flightD - 0.01), concreteBodyMat);
+        concStep.position.set(tx, ty - 0.045 - bodyH / 2 + 0.02, tz);
+        concStep.castShadow = true; concStep.receiveShadow = true;
+        stGroup.add(concStep);
+
+        const riser = new THREE.Mesh(new THREE.BoxGeometry(0.022, stepH, flightD), riserMat);
+        riser.position.set(tx - stepRun / 2 + 0.01, ty - stepH / 2, tz);
+        stGroup.add(riser);
+
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.035, 0.045, flightD + 0.02), oakMat);
+        tread.position.set(tx - 0.015, ty - 0.022, tz);
         tread.castShadow = true; tread.receiveShadow = true;
         stGroup.add(tread);
 
-        const supp = new THREE.Mesh(new THREE.BoxGeometry(stepRun * 0.45, stepH * 0.95, flightD * 0.78), steelMat);
-        supp.position.set(tx, ty - 0.048 - stepH * 0.45, tz);
-        stGroup.add(supp);
-
         if (isNight) {
-          const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.014, flightD - 0.08), ledTreadMat);
-          led.position.set(tx - stepRun * 0.48, ty - 0.052, tz);
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, flightD - 0.08), ledTreadMat);
+          led.position.set(tx - stepRun * 0.48, ty - 0.048, tz);
           stGroup.add(led);
         }
       }
 
-      // Sloped Oak Handrails + Steel Posts along both flights (inner stairwell side)
-      const addSlopedRail = (xA, yA, xB, yB, rz) => {
+      // Oak Newel Posts (Опорные столбы 80x80) + Vertical Balusters (Балясины) + Oak Handrails (Поручни)
+      const addNewelPost = (px, py, pz) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.98, 0.078), oakMat);
+        post.position.set(px, py + 0.49, pz);
+        post.castShadow = true;
+        stGroup.add(post);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.03, 0.095), oakMat);
+        cap.position.set(px, py + 0.99, pz);
+        stGroup.add(cap);
+      };
+
+      const addSlopedBalustrade = (xA, yA, xB, yB, rz) => {
         const len = Math.hypot(xB - xA, yB - yA);
         const ang = Math.atan2(yB - yA, xB - xA);
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.045, 0.05), oakMat);
-        rail.position.set((xA + xB) / 2, (yA + yB) / 2 + 0.92, rz);
+        // Solid oak handrail
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(len + 0.06, 0.055, 0.065), oakMat);
+        rail.position.set((xA + xB) / 2, (yA + yB) / 2 + 0.94, rz);
         rail.rotation.z = ang;
         rail.castShadow = true;
         stGroup.add(rail);
-        // 3 vertical slim balusters + glass infill strip
-        [0.08, 0.5, 0.92].forEach(t => {
+        // Start & end oak newel posts
+        addNewelPost(xA, yA, rz);
+        addNewelPost(xB, yB, rz);
+        // Dense architectural vertical balusters (балясины every ~15 cm!)
+        const nBal = Math.max(8, Math.round(len / 0.16));
+        for (let k = 1; k < nBal; k++) {
+          const t = k / nBal;
           const px = xA + (xB - xA) * t, py = yA + (yB - yA) * t;
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.92, 0.03), steelMat);
-          b.position.set(px, py + 0.46, rz);
-          stGroup.add(b);
-        });
+          const bal = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.92, 0.032), balusterMat);
+          bal.position.set(px, py + 0.46, rz);
+          bal.castShadow = true;
+          stGroup.add(bal);
+        }
       };
-      addSlopedRail(sx + sw, baseY + stepH, sx + landW, midY, sz + flightD + 0.02);
-      addSlopedRail(sx + landW, midY, sx + sw, topY, sz + sd - flightD - 0.02);
 
-      // Floor 2 Stairwell Opening Guard Balustrade (Glass + Oak top handrail on Floor 2 & Both-Floors views!)
+      addSlopedBalustrade(sx + sw - 0.04, baseY + stepH, sx + landW + 0.02, midY, sz + flightD + 0.02);
+      addSlopedBalustrade(sx + landW + 0.02, midY, sx + sw - 0.04, topY, sz + sd - flightD - 0.02);
+
+      // Floor 2 Stairwell Opening Guard Balustrade (Oak Newel Posts + Balusters + Oak Handrail!)
       if (state.floorView === "2" || state.floorView === "both") {
         const guardY = topY;
-        const addGuard = (gx, gz, gw, gd) => {
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.92, gd), railGlassMat);
-          glass.position.set(gx, guardY + 0.46, gz);
-          stGroup.add(glass);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.02, 0.05, gd + 0.02), oakMat);
-          cap.position.set(gx, guardY + 0.94, gz);
-          cap.castShadow = true;
-          stGroup.add(cap);
+        const addLevelBalustrade = (x1, z1, x2, z2) => {
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          const ang = -Math.atan2(z2 - z1, x2 - x1);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(len + 0.04, 0.055, 0.065), oakMat);
+          rail.position.set((x1 + x2) / 2, guardY + 0.95, (z1 + z2) / 2);
+          rail.rotation.y = ang;
+          rail.castShadow = true;
+          stGroup.add(rail);
+          const nBal = Math.max(4, Math.round(len / 0.15));
+          for (let k = 1; k < nBal; k++) {
+            const t = k / nBal;
+            const bal = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.92, 0.032), balusterMat);
+            bal.position.set(x1 + (x2 - x1) * t, guardY + 0.46, z1 + (z2 - z1) * t);
+            bal.castShadow = true;
+            stGroup.add(bal);
+          }
         };
-        // Guard along top edge (z = sz), left edge (x = sx), and lower-flight return on right edge (x = sx+sw, top half only — bottom half stays OPEN for walking off step 16 onto Floor 2!)
-        addGuard(sx + sw / 2, sz + 0.02, sw, 0.03);
-        addGuard(sx + 0.02, sz + sd / 2, 0.03, sd);
-        addGuard(sx + sw - 0.02, sz + flightD / 2, 0.03, flightD + 0.08);
-        // Vertical corner posts
-        [[sx + 0.02, sz + 0.02], [sx + sw - 0.02, sz + 0.02], [sx + sw - 0.02, sz + flightD + 0.04], [sx + 0.02, sz + sd - 0.02]].forEach(([px, pz]) => {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.96, 0.05), steelMat);
-          p.position.set(px, guardY + 0.48, pz);
-          stGroup.add(p);
-        });
+        addLevelBalustrade(sx + 0.03, sz + 0.03, sx + sw - 0.03, sz + 0.03);
+        addLevelBalustrade(sx + 0.03, sz + 0.03, sx + 0.03, sz + sd - 0.03);
+        addLevelBalustrade(sx + sw - 0.03, sz + 0.03, sx + sw - 0.03, sz + flightD + 0.04);
+        addNewelPost(sx + 0.03, guardY, sz + 0.03);
+        addNewelPost(sx + sw - 0.03, guardY, sz + 0.03);
+        addNewelPost(sx + sw - 0.03, guardY, sz + flightD + 0.04);
+        addNewelPost(sx + 0.03, guardY, sz + sd - 0.03);
       }
 
       worldGroup.add(stGroup);
