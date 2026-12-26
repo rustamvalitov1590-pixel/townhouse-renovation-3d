@@ -240,7 +240,18 @@
     const woodTex = makeWoodTexture(woodFloorHex);
     const tileTex = makeTileTexture(tileFloorHex);
 
-    // 1. FLOOR SLABS
+    // 1. FLOOR SLABS (with real stairwell shaft cutout on Floor 2 for multi-floor buildings!)
+    const stairInfo = typeof getStairwellInfo === "function" ? getStairwellInfo(geo) : null;
+
+    const addFloorBox = (x0, z0, x1, z1, yb, mat) => {
+      const bw = x1 - x0, bd = z1 - z0;
+      if (bw <= 0.03 || bd <= 0.03) return;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), mat);
+      m.position.set(x0 + bw / 2, yb - 0.04, z0 + bd / 2);
+      m.receiveShadow = true;
+      worldGroup.add(m);
+    };
+
     geo.zones.forEach(z => {
       if (!isFlVis(z.floor)) return;
       const yb = (state.floorView === "both" && z.floor === 2) ? FLOOR2_Y : 0;
@@ -251,6 +262,20 @@
         mat = new THREE.MeshStandardMaterial({ map: tileTex, color: isNight ? 0x64748b : 0xffffff, roughness: 0.42, metalness: 0.05 });
       } else {
         mat = new THREE.MeshStandardMaterial({ map: woodTex, color: isNight ? 0x7c6f64 : (isKids ? new THREE.Color(hexMix("#ffffff", kidsCols[0], 0.14)) : 0xffffff), roughness: 0.65, metalness: 0.02 });
+      }
+
+      // If Floor 2 zone overlaps stairwell opening, cut out the stairwell shaft!
+      if (z.floor === 2 && stairInfo && !z.poly) {
+        const rx0 = z.x, rz0 = z.z, rx1 = z.x + z.sx, rz1 = z.z + z.sz;
+        const hx0 = Math.max(rx0, stairInfo.x), hz0 = Math.max(rz0, stairInfo.z);
+        const hx1 = Math.min(rx1, stairInfo.x1), hz1 = Math.min(rz1, stairInfo.z1);
+        if (hx1 > hx0 + 0.10 && hz1 > hz0 + 0.10) {
+          addFloorBox(rx0, rz0, rx1, hz0, yb, mat); // top strip
+          addFloorBox(rx0, hz1, rx1, rz1, yb, mat); // bottom strip
+          addFloorBox(rx0, hz0, hx0, hz1, yb, mat); // left strip
+          addFloorBox(hx1, hz0, rx1, hz1, yb, mat); // right landing strip (where stairs arrive!)
+          return;
+        }
       }
 
       let mesh;
@@ -271,6 +296,140 @@
       mesh.receiveShadow = true;
       worldGroup.add(mesh);
     });
+
+    // 1B. FULL ARCHITECTURAL 16-STEP U-SHAPED STAIRCASE CONNECTING FLOOR 1 <-> FLOOR 2!
+    if (stairInfo) {
+      const f2Y = FLOOR2_Y;
+      const totalRise = state.floorView === "1" ? (state.h1 || 2.85) : f2Y;
+      const baseY = state.floorView === "2" ? -f2Y : 0;
+      const topY = baseY + totalRise;
+      const stGroup = new THREE.Group();
+
+      const oakMat = new THREE.MeshStandardMaterial({
+        map: woodTex, color: new THREE.Color(hexMix(pal.sec30, "#7c5334", 0.35)), roughness: 0.48, metalness: 0.04
+      });
+      const steelMat = new THREE.MeshStandardMaterial({
+        color: isNight ? 0x1e293b : 0x2c3038, roughness: 0.42, metalness: 0.65
+      });
+      const railGlassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdbeafe, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.05
+      });
+      const ledTreadMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+
+      const sx = stairInfo.x, sz = stairInfo.z, sw = stairInfo.w, sd = stairInfo.d;
+      const landW = Math.min(1.02, Math.max(0.82, sw * 0.34));
+      const runLen = Math.max(1.05, sw - landW);
+      const wellGap = 0.14;
+      const flightD = Math.max(0.72, (sd - wellGap) / 2);
+      const nHalf = 8;
+      const stepH = totalRise / (nHalf * 2);
+      const stepRun = runLen / nHalf;
+
+      // Mid-landing platform at exact half height + slim steel support legs
+      const midY = baseY + totalRise / 2;
+      const landMesh = new THREE.Mesh(new THREE.BoxGeometry(landW, 0.09, sd), oakMat);
+      landMesh.position.set(sx + landW / 2, midY - 0.045, sz + sd / 2);
+      landMesh.castShadow = true; landMesh.receiveShadow = true;
+      stGroup.add(landMesh);
+
+      if (state.floorView !== "2") {
+        [[sx + 0.07, sz + 0.07], [sx + 0.07, sz + sd - 0.07], [sx + landW - 0.06, sz + 0.07], [sx + landW - 0.06, sz + sd - 0.07]].forEach(([px, pz]) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, totalRise / 2, 0.06), steelMat);
+          post.position.set(px, baseY + totalRise / 4, pz);
+          post.castShadow = true;
+          stGroup.add(post);
+        });
+      }
+
+      // Flight 1 (Lower: climbs WEST from x=sx+sw to x=sx+landW along top lane z=sz..sz+flightD)
+      for (let i = 0; i < nHalf; i++) {
+        const tx = sx + sw - (i + 0.5) * stepRun;
+        const ty = baseY + (i + 1) * stepH;
+        const tz = sz + flightD / 2;
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.03, 0.048, flightD), oakMat);
+        tread.position.set(tx, ty - 0.024, tz);
+        tread.castShadow = true; tread.receiveShadow = true;
+        stGroup.add(tread);
+
+        // Open architectural riser support block under tread
+        const supp = new THREE.Mesh(new THREE.BoxGeometry(stepRun * 0.45, stepH * 0.95, flightD * 0.78), steelMat);
+        supp.position.set(tx, ty - 0.048 - stepH * 0.45, tz);
+        stGroup.add(supp);
+
+        if (isNight) {
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.014, flightD - 0.08), ledTreadMat);
+          led.position.set(tx + stepRun * 0.48, ty - 0.052, tz);
+          stGroup.add(led);
+        }
+      }
+
+      // Flight 2 (Upper: turns 180° & climbs EAST from x=sx+landW to x=sx+sw along bottom lane z=sz+sd-flightD..sz+sd, flush with Floor 2!)
+      for (let i = 0; i < nHalf; i++) {
+        const tx = sx + landW + (i + 0.5) * stepRun;
+        const ty = midY + (i + 1) * stepH;
+        const tz = sz + sd - flightD / 2;
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(stepRun + 0.03, 0.048, flightD), oakMat);
+        tread.position.set(tx, ty - 0.024, tz);
+        tread.castShadow = true; tread.receiveShadow = true;
+        stGroup.add(tread);
+
+        const supp = new THREE.Mesh(new THREE.BoxGeometry(stepRun * 0.45, stepH * 0.95, flightD * 0.78), steelMat);
+        supp.position.set(tx, ty - 0.048 - stepH * 0.45, tz);
+        stGroup.add(supp);
+
+        if (isNight) {
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.014, flightD - 0.08), ledTreadMat);
+          led.position.set(tx - stepRun * 0.48, ty - 0.052, tz);
+          stGroup.add(led);
+        }
+      }
+
+      // Sloped Oak Handrails + Steel Posts along both flights (inner stairwell side)
+      const addSlopedRail = (xA, yA, xB, yB, rz) => {
+        const len = Math.hypot(xB - xA, yB - yA);
+        const ang = Math.atan2(yB - yA, xB - xA);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.045, 0.05), oakMat);
+        rail.position.set((xA + xB) / 2, (yA + yB) / 2 + 0.92, rz);
+        rail.rotation.z = ang;
+        rail.castShadow = true;
+        stGroup.add(rail);
+        // 3 vertical slim balusters + glass infill strip
+        [0.08, 0.5, 0.92].forEach(t => {
+          const px = xA + (xB - xA) * t, py = yA + (yB - yA) * t;
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.92, 0.03), steelMat);
+          b.position.set(px, py + 0.46, rz);
+          stGroup.add(b);
+        });
+      };
+      addSlopedRail(sx + sw, baseY + stepH, sx + landW, midY, sz + flightD + 0.02);
+      addSlopedRail(sx + landW, midY, sx + sw, topY, sz + sd - flightD - 0.02);
+
+      // Floor 2 Stairwell Opening Guard Balustrade (Glass + Oak top handrail on Floor 2 & Both-Floors views!)
+      if (state.floorView === "2" || state.floorView === "both") {
+        const guardY = topY;
+        const addGuard = (gx, gz, gw, gd) => {
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.92, gd), railGlassMat);
+          glass.position.set(gx, guardY + 0.46, gz);
+          stGroup.add(glass);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.02, 0.05, gd + 0.02), oakMat);
+          cap.position.set(gx, guardY + 0.94, gz);
+          cap.castShadow = true;
+          stGroup.add(cap);
+        };
+        // Guard along top edge (z = sz), left edge (x = sx), and lower-flight return on right edge (x = sx+sw, top half only — bottom half stays OPEN for walking off step 16 onto Floor 2!)
+        addGuard(sx + sw / 2, sz + 0.02, sw, 0.03);
+        addGuard(sx + 0.02, sz + sd / 2, 0.03, sd);
+        addGuard(sx + sw - 0.02, sz + flightD / 2, 0.03, flightD + 0.08);
+        // Vertical corner posts
+        [[sx + 0.02, sz + 0.02], [sx + sw - 0.02, sz + 0.02], [sx + sw - 0.02, sz + flightD + 0.04], [sx + 0.02, sz + sd - 0.02]].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.96, 0.05), steelMat);
+          p.position.set(px, guardY + 0.48, pz);
+          stGroup.add(p);
+        });
+      }
+
+      worldGroup.add(stGroup);
+    }
 
     // 2. ARCHITECTURAL WALLS WITH REAL CUTOUT OPENINGS (WINDOWS, DOORS, PORTALS, 3D DOOR SWING ARCS!)
     const wallMatSolid = new THREE.MeshStandardMaterial({
@@ -570,15 +729,19 @@
       const members = getFurnGroupMembers(state.selectedFurnId);
       if (members.length) {
         const bnd = getFurnGroupBounds(members);
-        leftBadge = `<div class="px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.82)">
-          ${members[0].label} · ${bnd.w}×${bnd.d}м${state.dragObjectMode ? ' · 🖐 тяните по полу' : ''}
+        const sid = members[0].id;
+        leftBadge = `<div class="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.86)">
+          <span>${members[0].label} · ${bnd.w}×${bnd.d}м · 🖐 тяните</span>
+          <button onclick="rotateFurniture90('${sid}');if(window.Three3D)window.Three3D.invalidate();" class="px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/30 text-[10.5px] font-bold" title="Повернуть 90°">↻ 90°</button>
+          <button onclick="duplicateFurniture('${sid}');if(window.Three3D)window.Three3D.invalidate();" class="px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/30 text-[10.5px] font-bold" title="Копия">⧉</button>
+          <button onclick="deleteFurniture('${sid}');if(window.Three3D)window.Three3D.invalidate();" class="px-1.5 py-0.5 rounded bg-red-500/80 hover:bg-red-500 text-[10.5px] font-bold" title="Удалить">✕</button>
         </div>`;
       }
     } else if (showElec && state.selectedPointId) {
       const pt = state.points.find(p => p.id === state.selectedPointId);
       if (pt) {
-        leftBadge = `<div class="px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.82)">
-          ${pt.label} · H=${pt.hMm} мм (${pt.x}м / ${pt.z}м)
+        leftBadge = `<div class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.86)">
+          <span>${pt.label} · H=${pt.hMm} мм · 🖐 тяните</span>
         </div>`;
       }
     }
@@ -629,22 +792,42 @@
   }
 
   function bindEvents(dom) {
+    const activePointers = new Map();
+    let pinchLast = null;
+
     dom.addEventListener("contextmenu", e => e.preventDefault());
 
     dom.addEventListener("pointerdown", e => {
-      dom.setPointerCapture(e.pointerId);
+      try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // Two-finger pinch zoom & pan on touchscreens!
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        pinchLast = {
+          dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+          cx: (pts[0].x + pts[1].x) / 2,
+          cy: (pts[0].y + pts[1].y) / 2
+        };
+        dragKind = "pinch";
+        return;
+      }
+
       if (tCam.mode === "walk") {
         dragKind = "look";
         dragInfo = { x: e.clientX, y: e.clientY, moved: false };
         return;
       }
 
-      const wantObjDrag = (state.dragObjectMode || e.altKey) && e.button === 0 && !e.shiftKey;
-      if (wantObjDrag) {
+      // Direct Mouse OR Finger drag: works immediately on ANY already-selected item OR any item when dragObjectMode is ON!
+      const isPrimary = e.button === 0 || e.pointerType === "touch" || e.pointerType === "pen";
+      if (isPrimary && !e.shiftKey) {
         const hit = raycastPick(e.clientX, e.clientY);
         if (hit && hit.pickType === "furn" && state.step === 2) {
           const f = (state.furniture || []).find(it => it.id === hit.id);
-          if (f && !f.locked) {
+          const selMembers = getFurnGroupMembers(state.selectedFurnId);
+          const isAlreadySelected = f && selMembers.some(m => m.id === f.id);
+          if (f && !f.locked && (state.dragObjectMode || e.altKey || isAlreadySelected)) {
             state.selectedFurnId = f.id;
             const py = ((state.floorView === "both" && f.floor === 2) ? FLOOR2_Y : 0) + Math.max(0.02, f.y);
             dragKind = "dragFurn";
@@ -655,7 +838,8 @@
           }
         } else if (hit && hit.pickType === "point" && state.step === 5) {
           const p = state.points.find(it => it.id === hit.id);
-          if (p) {
+          const isAlreadySelected = p && state.selectedPointId === p.id;
+          if (p && (state.dragObjectMode || e.altKey || isAlreadySelected)) {
             state.selectedPointId = p.id;
             const py = ((state.floorView === "both" && p.floor === 2) ? FLOOR2_Y : 0) + p.y;
             dragKind = "dragPoint";
@@ -672,6 +856,25 @@
     });
 
     dom.addEventListener("pointermove", e => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (dragKind === "pinch" && activePointers.size === 2 && pinchLast) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+        if (pinchLast.dist > 10 && dist > 10) {
+          const ratio = pinchLast.dist / dist;
+          tCam.tdist = Math.max(3.2, Math.min(30, tCam.tdist * ratio));
+        }
+        const dx = cx - pinchLast.cx, dy = cy - pinchLast.cy;
+        const sp = tCam.tdist * 0.0016;
+        tCam.ttx -= (Math.cos(tCam.tyaw) * dx + Math.sin(tCam.tyaw) * dy) * sp;
+        tCam.ttz -= (-Math.sin(tCam.tyaw) * dx + Math.cos(tCam.tyaw) * dy) * sp;
+        pinchLast = { dist, cx, cy };
+        return;
+      }
+
       if (dragKind === "dragFurn" && dragInfo.targetId) {
         const wNow = raycastFloor(e.clientX, e.clientY, dragInfo.planeY);
         if (wNow && dragInfo.lastW) {
@@ -721,14 +924,22 @@
 
       if (tCam.mode !== "walk") {
         const hit = raycastPick(e.clientX, e.clientY);
-        dom.style.cursor = hit ? (state.dragObjectMode ? "move" : "pointer") : "grab";
+        if (hit && ((hit.pickType === "furn" && state.step === 2) || (hit.pickType === "point" && state.step === 5))) {
+          dom.style.cursor = "move";
+        } else {
+          dom.style.cursor = "grab";
+        }
       }
     });
 
-    dom.addEventListener("pointerup", e => {
+    const endPointer = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchLast = null;
       const prev = dragKind, click = prev && !dragInfo.moved;
-      dragKind = null;
-      dom.style.cursor = "grab";
+      if (activePointers.size === 0) {
+        dragKind = null;
+        dom.style.cursor = "grab";
+      }
 
       if (prev === "dragFurn") {
         save(); state.step2Tab = "editor"; renderStep2(); lastSceneSig = ""; return;
@@ -744,7 +955,9 @@
           state.selectedPointId = hit.id; state.elecTab = "inspect"; renderStep5(); lastSceneSig = "";
         }
       }
-    });
+    };
+    dom.addEventListener("pointerup", endPointer);
+    dom.addEventListener("pointercancel", endPointer);
 
     dom.addEventListener("wheel", e => {
       e.preventDefault();

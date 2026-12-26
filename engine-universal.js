@@ -478,39 +478,52 @@ function autoDesignFurnitureForPlan(geo, variant = "family") {
       return;
     }
 
-    // ---- BEDROOM / KIDS ROOM ----
+    // ---- BEDROOM / KIDS ROOM (STRICT WINDOW CLEARANCE >= 72cm!) ----
     if (isBed) {
-      const bedW = isKids ? 1.98 : Math.min(2.08, rw - 0.95);
-      const bedD = isKids ? 1.24 : Math.min(1.75, rd - 1.35);
-      const bedX = rx0 + 0.04;
-      const bedZ = +(rz0 + Math.max(0.70, (rd - bedD) * 0.42)).toFixed(2);
+      const wins = Array.isArray(r.windows) ? r.windows : [];
+      const topWinPad = wins.includes("top") ? 0.78 : 0.14;
+      const botWinPad = wins.includes("bottom") ? 0.78 : 0.14;
+      const bedW = isKids ? 2.00 : Math.min(2.08, Math.max(1.92, rw - 0.85));
+      const bedD = isKids ? 1.24 : Math.min(1.66, Math.max(1.45, rd - topWinPad - botWinPad - 0.55));
+      // Place headboard on solid non-windowed left or right wall
+      const headOnRight = wins.includes("left") && !wins.includes("right");
+      const bedX = headOnRight ? +(rx1 - bedW - 0.04).toFixed(2) : +(rx0 + 0.04).toFixed(2);
+      const minBedZ = rz0 + topWinPad + 0.46; // guarantee nightstand 1 stays clear of top window!
+      const maxBedZ = rz1 - botWinPad - bedD - 0.12;
+      const idealZ = rz0 + (rd - bedD) * 0.48;
+      const bedZ = +(Math.max(rz0 + topWinPad, Math.min(Math.max(rz0 + topWinPad, maxBedZ), Math.max(minBedZ, idealZ)))).toFixed(2);
       const gidB = `ag_bed_${r.id}`;
 
-      push({ floor: fl, role: isKids ? "kids_rug" : "rug", label: isKids ? "Ковёр детской" : "Ковёр спальни", x: +(bedX + 0.35).toFixed(2), y: 0.01, z: +(bedZ - 0.25).toFixed(2), w: Math.min(2.1, rw - 0.5), h: 0.02, d: Math.min(2.2, bedD + 0.55) });
-      push({ floor: fl, role: "bed_frame", label: isKids ? "Кровать детская" : "Двуспальная кровать", groupId: gidB, x: bedX, y: 0, z: bedZ, w: bedW, h: 0.38, d: bedD });
-      push({ floor: fl, role: "mattress", label: isKids ? "Кровать детская" : "Двуспальная кровать", groupId: gidB, x: +(bedX + 0.06).toFixed(2), y: 0.38, z: +(bedZ + 0.06).toFixed(2), w: +(bedW - 0.12).toFixed(2), h: 0.18, d: +(bedD - 0.12).toFixed(2) });
-      push({ floor: fl, role: isKids ? "kids_pillow" : "bed_pillow", label: isKids ? "Кровать детская" : "Двуспальная кровать", groupId: gidB, x: +(bedX + 0.14).toFixed(2), y: 0.56, z: +(bedZ + 0.18).toFixed(2), w: 0.38, h: 0.14, d: +(Math.min(0.62, bedD * 0.38)).toFixed(2) });
-      if (!isKids && bedD >= 1.50) {
-        push({ floor: fl, role: "bed_pillow", label: "Двуспальная кровать", groupId: gidB, x: +(bedX + 0.14).toFixed(2), y: 0.56, z: +(bedZ + bedD - 0.80).toFixed(2), w: 0.38, h: 0.14, d: 0.62 });
+      push({ floor: fl, role: isKids ? "kids_rug" : "rug", label: isKids ? "Ковёр детской" : "Ковёр спальни", x: +(headOnRight ? bedX - 0.25 : bedX + 0.30).toFixed(2), y: 0.01, z: +(bedZ - 0.20).toFixed(2), w: Math.min(2.1, rw - 0.45), h: 0.02, d: Math.min(2.2, bedD + 0.45) });
+      push({ floor: fl, role: "bed_frame", label: isKids ? "Кровать 120×200" : "Двуспальная кровать 160×200", groupId: gidB, x: bedX, y: 0, z: bedZ, w: bedW, h: 0.38, d: bedD });
+      push({ floor: fl, role: "mattress", label: isKids ? "Кровать 120×200" : "Двуспальная кровать 160×200", groupId: gidB, x: +(bedX + 0.06).toFixed(2), y: 0.38, z: +(bedZ + 0.06).toFixed(2), w: +(bedW - 0.12).toFixed(2), h: 0.18, d: +(bedD - 0.12).toFixed(2) });
+      const pilX = headOnRight ? +(bedX + bedW - 0.52).toFixed(2) : +(bedX + 0.14).toFixed(2);
+      push({ floor: fl, role: isKids ? "kids_pillow" : "bed_pillow", label: isKids ? "Кровать 120×200" : "Двуспальная кровать 160×200", groupId: gidB, x: pilX, y: 0.56, z: +(bedZ + 0.16).toFixed(2), w: 0.38, h: 0.14, d: +(Math.min(0.60, bedD * 0.38)).toFixed(2) });
+      if (!isKids && bedD >= 1.45) {
+        push({ floor: fl, role: "bed_pillow", label: "Двуспальная кровать 160×200", groupId: gidB, x: pilX, y: 0.56, z: +(bedZ + bedD - 0.76).toFixed(2), w: 0.38, h: 0.14, d: 0.60 });
       }
-      // Nightstands
-      if (isClear(bedX, bedZ - 0.54, 0.46, 0.46, 0.04)) {
-        push({ floor: fl, role: "wood_mid", label: "Прикроватная тумба 1", x: bedX, y: 0, z: +(bedZ - 0.54).toFixed(2), w: 0.46, h: 0.52, d: 0.46 });
+      // Nightstands ONLY when clear of doors AND >= 0.65m clear of windowed wall!
+      const nsX = headOnRight ? +(rx1 - 0.50).toFixed(2) : bedX;
+      const ns1Z = +(bedZ - 0.54).toFixed(2);
+      if (ns1Z >= rz0 + (wins.includes("top") ? 0.62 : 0.06) && isClear(nsX, ns1Z, 0.46, 0.46, 0.04)) {
+        push({ floor: fl, role: "wood_mid", label: "Прикроватная тумба 1", x: nsX, y: 0, z: ns1Z, w: 0.46, h: 0.52, d: 0.46 });
       }
-      if (isClear(bedX, bedZ + bedD + 0.08, 0.46, 0.46, 0.04)) {
-        push({ floor: fl, role: "wood_mid", label: "Прикроватная тумба 2", x: bedX, y: 0, z: +(bedZ + bedD + 0.08).toFixed(2), w: 0.46, h: 0.52, d: 0.46 });
+      const ns2Z = +(bedZ + bedD + 0.08).toFixed(2);
+      if (ns2Z + 0.46 <= rz1 - (wins.includes("bottom") ? 0.62 : 0.06) && isClear(nsX, ns2Z, 0.46, 0.46, 0.04)) {
+        push({ floor: fl, role: "wood_mid", label: "Прикроватная тумба 2", x: nsX, y: 0, z: ns2Z, w: 0.46, h: 0.52, d: 0.46 });
       }
-      // TV on opposite right wall if clear of door!
-      const tvX = +(rx1 - 0.08).toFixed(2), tvZ = +(bedZ + (bedD - 1.12) / 2).toFixed(2);
+      // TV on opposite solid wall if clear of door!
+      const tvX = headOnRight ? +(rx0 + 0.02).toFixed(2) : +(rx1 - 0.08).toFixed(2);
+      const tvZ = +(bedZ + (bedD - 1.12) / 2).toFixed(2);
       if (isClear(tvX, tvZ, 0.08, 1.12, 0.28)) {
         push({ floor: fl, role: "tv_screen", label: `ТВ ${r.name.split(" ")[0]} 50″`, x: tvX, y: 1.08, z: tvZ, w: 0.08, h: 0.70, d: 1.12 });
       }
-      // Desk under top window if kids or office variant
-      if ((isKids || variant === "office") && isClear(rx0 + 0.75, rz0 + 0.08, 1.35, 0.58, 0.08)) {
+      // Desk under top window ONLY if kids or work/office variant
+      if ((isKids || variant === "office" || variant === "work") && isClear(rx0 + 0.75, rz0 + 0.08, 1.35, 0.58, 0.08)) {
         push({ floor: fl, role: isKids ? "kids_desk" : "desk", label: isKids ? "Учебный стол у окна" : "Письменный стол", x: +(rx0 + 0.75).toFixed(2), y: 0, z: +(rz0 + 0.08).toFixed(2), w: 1.35, h: 0.74, d: 0.58 });
         push({ floor: fl, role: "chair", label: "Стул", x: +(rx0 + 1.20).toFixed(2), y: 0, z: +(rz0 + 0.72).toFixed(2), w: 0.44, h: 0.80, d: 0.44 });
       }
-      // Wardrobe along bottom or right clear wall
+      // Wardrobe along bottom or clear wall
       const wLen = Math.min(1.80, rw * 0.52);
       if (isClear(rx0 + 0.04, rz1 - 0.58, wLen, 0.58, 0.12)) {
         push({ floor: fl, role: "wardrobe", label: `Шкаф-купе (${r.name.split(" ")[0]})`, x: +(rx0 + 0.04).toFixed(2), y: 0, z: +(rz1 - 0.58).toFixed(2), w: +wLen.toFixed(2), h: 2.45, d: 0.58 });
@@ -944,3 +957,210 @@ function renderInteractive2DPlanEditor(containerId) {
     </div>
   `;
 }
+
+// ==================== 7. PER-ROOM CLIENT FURNITURE CUSTOMIZER ====================
+const ROOM_FURNITURE_PRESETS = [
+  { id: "bed_180",     icon: "🛏", name: "Мастер-спальня (180×200)", desc: "Кровать 180×200, 2 тумбы вдали от окна, шкаф и ТВ" },
+  { id: "bed_160",     icon: "🛏", name: "Спальня (160×200)",        desc: "Кровать 160×200, 2 тумбы, шкаф и ТВ напротив" },
+  { id: "kids_study",  icon: "🧸", name: "Детская / Учебная",        desc: "Кровать 120×200, стол у окна, шкаф и стеллаж" },
+  { id: "home_office", icon: "💻", name: "Кабинет / Гостевая",       desc: "Рабочий стол 1.4 м у окна, кресло, диван и шкаф" },
+  { id: "living_tv",   icon: "🛋", name: "Гостиная + ТВ",            desc: "Диван, журнальный столик, ТВ-зона и ковёр" },
+  { id: "kitchen_l",   icon: "🍳", name: "Кухня + Столовая",         desc: "Гарнитур, холодильник и обеденный стол" },
+  { id: "bath_tub",    icon: "🛁", name: "Ванная (с ванной)",        desc: "Ванна 170×75, раковина с тумбой, унитаз" },
+  { id: "bath_shower", icon: "🚿", name: "Санузел (с душем)",        desc: "Душ 90×90, раковина, унитаз и стиральная колонна" },
+  { id: "wardrobe_rm", icon: "🚪", name: "Гардеробная / Хранение",   desc: "Встроенные стеллажи и комод по периметру" },
+  { id: "empty",       icon: "✨", name: "Пустая (соберу сам)",      desc: "Убрать всё в комнате и расставить вручную в 3D" }
+];
+
+function clearRoomFurniture(roomName, floor) {
+  if (typeof state === "undefined" || !Array.isArray(state.furniture)) return;
+  const geo = getSceneGeometry();
+  const z = geo.zones.find(r => r.name === roomName && r.floor === Number(floor))
+         || geo.zones.find(r => r.name === roomName);
+  if (!z) return;
+  state.furniture = state.furniture.filter(f => {
+    if (f.locked) return true;
+    if (f.floor !== z.floor) return true;
+    const cx = f.x + f.w / 2, cz = f.z + f.d / 2;
+    const inside = cx >= z.x - 0.08 && cx <= z.x + z.sx + 0.08 && cz >= z.z - 0.08 && cz <= z.z + z.sz + 0.08;
+    return !inside;
+  });
+  state.selectedFurnId = null;
+}
+
+function populateRoomWithPreset(roomName, floor, presetId) {
+  const geo = getSceneGeometry();
+  const r = geo.zones.find(z => z.name === roomName && z.floor === Number(floor))
+         || geo.zones.find(z => z.name === roomName);
+  if (!r) return;
+
+  clearRoomFurniture(r.name, r.floor);
+  if (presetId === "empty") return;
+
+  const fl = r.floor;
+  const swBoxes = getDoorSweepBoxes(geo.walls, fl);
+  const rx0 = r.x + 0.08, rz0 = r.z + 0.08, rx1 = r.x + r.sx - 0.08, rz1 = r.z + r.sz - 0.08;
+  const rw = rx1 - rx0, rd = rz1 - rz0;
+  const stamp = Date.now();
+  let seq = 0;
+  const push = (obj) => {
+    state.furniture.push({ id: `rm_${stamp}_${seq++}`, userAdded: true, floor: fl, ...obj });
+  };
+  const isClear = (x, z, w, d, pad = 0.06) => {
+    if (x < r.x + 0.02 || z < r.z + 0.02 || x + w > r.x + r.sx - 0.02 || z + d > r.z + r.sz - 0.02) return false;
+    const box = { x, z, w, d };
+    for (const db of swBoxes) { if (rectsOverlap(box, db, pad)) return false; }
+    return true;
+  };
+
+  // Detect windows on this room's perimeter walls (works for BOTH demo & custom rooms!)
+  const hasWinSide = (side) => {
+    if (Array.isArray(r.windows) && r.windows.includes(side)) return true;
+    return geo.walls.some(w => {
+      if (w.floor !== fl) return false;
+      const hasW = (w.openings || []).some(o => o.kind === "window");
+      if (!hasW) return false;
+      if (side === "top")    return Math.abs(w.z1 - r.z) < 0.15 && Math.abs(w.z2 - r.z) < 0.15 && Math.max(w.x1, w.x2) > r.x + 0.3 && Math.min(w.x1, w.x2) < r.x + r.sx - 0.3;
+      if (side === "bottom") return Math.abs(w.z1 - (r.z + r.sz)) < 0.15 && Math.abs(w.z2 - (r.z + r.sz)) < 0.15 && Math.max(w.x1, w.x2) > r.x + 0.3 && Math.min(w.x1, w.x2) < r.x + r.sx - 0.3;
+      if (side === "left")   return Math.abs(w.x1 - r.x) < 0.15 && Math.abs(w.x2 - r.x) < 0.15 && Math.max(w.z1, w.z2) > r.z + 0.3 && Math.min(w.z1, w.z2) < r.z + r.sz - 0.3;
+      if (side === "right")  return Math.abs(w.x1 - (r.x + r.sx)) < 0.15 && Math.abs(w.x2 - (r.x + r.sx)) < 0.15 && Math.max(w.z1, w.z2) > r.z + 0.3 && Math.min(w.z1, w.z2) < r.z + r.sz - 0.3;
+      return false;
+    });
+  };
+  const topWin = hasWinSide("top"), botWin = hasWinSide("bottom"), leftWin = hasWinSide("left"), rightWin = hasWinSide("right");
+
+  if (presetId === "bed_180" || presetId === "bed_160" || presetId === "kids_study") {
+    const isKids = presetId === "kids_study";
+    const bedW = Math.min(presetId === "bed_180" ? 2.12 : 2.04, Math.max(1.88, rw - 0.80));
+    const bedD = isKids ? 1.24 : (presetId === "bed_180" ? Math.min(1.88, rd - 1.15) : Math.min(1.64, rd - 1.15));
+    const headRight = leftWin && !rightWin;
+    const bedX = headRight ? +(rx1 - bedW).toFixed(2) : rx0;
+    const tPad = topWin ? 0.78 : 0.18;
+    const bPad = botWin ? 0.78 : 0.18;
+    const bedZ = +(Math.max(rz0 + tPad, Math.min(rz1 - bPad - bedD, rz0 + (rd - bedD) * 0.48))).toFixed(2);
+    const gidB = `rm_bed_${stamp}`;
+    const lbl = isKids ? "Кровать 120×200" : (presetId === "bed_180" ? "Кровать 180×200" : "Кровать 160×200");
+
+    push({ role: isKids ? "kids_rug" : "rug", label: "Ковёр", x: +(headRight ? bedX - 0.20 : bedX + 0.25).toFixed(2), y: 0.01, z: +(bedZ - 0.20).toFixed(2), w: +Math.min(2.15, rw - 0.40).toFixed(2), h: 0.02, d: +Math.min(2.25, bedD + 0.45).toFixed(2) });
+    push({ role: "bed_frame", label: lbl, groupId: gidB, x: bedX, y: 0, z: bedZ, w: +bedW.toFixed(2), h: 0.38, d: +bedD.toFixed(2) });
+    push({ role: "mattress", label: lbl, groupId: gidB, x: +(bedX + 0.06).toFixed(2), y: 0.38, z: +(bedZ + 0.06).toFixed(2), w: +(bedW - 0.12).toFixed(2), h: 0.18, d: +(bedD - 0.12).toFixed(2) });
+    const pilX = headRight ? +(bedX + bedW - 0.50).toFixed(2) : +(bedX + 0.14).toFixed(2);
+    if (isKids) {
+      push({ role: "kids_pillow", label: lbl, groupId: gidB, x: pilX, y: 0.56, z: +(bedZ + 0.16).toFixed(2), w: 0.38, h: 0.14, d: 0.88 });
+    } else {
+      push({ role: "bed_pillow", label: lbl, groupId: gidB, x: pilX, y: 0.56, z: +(bedZ + 0.16).toFixed(2), w: 0.38, h: 0.14, d: 0.58 });
+      push({ role: "bed_pillow", label: lbl, groupId: gidB, x: pilX, y: 0.56, z: +(bedZ + bedD - 0.74).toFixed(2), w: 0.38, h: 0.14, d: 0.58 });
+    }
+    const nsX = headRight ? +(rx1 - 0.48).toFixed(2) : rx0;
+    if (bedZ - 0.54 >= rz0 + (topWin ? 0.62 : 0.05) && isClear(nsX, bedZ - 0.54, 0.46, 0.46, 0.04)) {
+      push({ role: "wood_mid", label: "Прикроватная тумба 1", x: nsX, y: 0, z: +(bedZ - 0.54).toFixed(2), w: 0.46, h: 0.52, d: 0.46 });
+    }
+    if (bedZ + bedD + 0.54 <= rz1 - (botWin ? 0.62 : 0.05) && isClear(nsX, bedZ + bedD + 0.08, 0.46, 0.46, 0.04)) {
+      push({ role: "wood_mid", label: "Прикроватная тумба 2", x: nsX, y: 0, z: +(bedZ + bedD + 0.08).toFixed(2), w: 0.46, h: 0.52, d: 0.46 });
+    }
+    const tvX = headRight ? rx0 : +(rx1 - 0.08).toFixed(2);
+    const tvZ = +(bedZ + (bedD - 1.12) / 2).toFixed(2);
+    if (isClear(tvX, tvZ, 0.08, 1.12, 0.25)) {
+      push({ role: "tv_screen", label: "ТВ 50″", x: tvX, y: 1.08, z: tvZ, w: 0.08, h: 0.70, d: 1.12 });
+    }
+    if (isKids && isClear(rx0 + 0.72, rz0 + 0.08, 1.38, 0.58, 0.06)) {
+      push({ role: "kids_desk", label: "Учебный стол у окна", x: +(rx0 + 0.72).toFixed(2), y: 0, z: +(rz0 + 0.08).toFixed(2), w: 1.38, h: 0.74, d: 0.58 });
+      push({ role: "chair", label: "Стул учебный", x: +(rx0 + 1.18).toFixed(2), y: 0, z: +(rz0 + 0.72).toFixed(2), w: 0.44, h: 0.80, d: 0.44 });
+    }
+    const wLen = Math.min(1.85, rw * 0.55);
+    if (isClear(rx0 + 0.02, rz1 - 0.58, wLen, 0.58, 0.10)) {
+      push({ role: "wardrobe", label: "Шкаф-купе", x: +(rx0 + 0.02).toFixed(2), y: 0, z: +(rz1 - 0.58).toFixed(2), w: +wLen.toFixed(2), h: 2.45, d: 0.58 });
+    }
+  } else if (presetId === "home_office") {
+    const deskZ = topWin ? +(rz0 + 0.10).toFixed(2) : +(rz0 + 0.35).toFixed(2);
+    const deskW = Math.min(1.50, rw * 0.55);
+    push({ role: "desk", label: "Рабочий стол", x: +(rx0 + (rw - deskW) / 2).toFixed(2), y: 0, z: deskZ, w: +deskW.toFixed(2), h: 0.75, d: 0.65 });
+    push({ role: "chair", label: "Кресло кабинета", x: +(rx0 + rw / 2 - 0.24).toFixed(2), y: 0, z: +(deskZ + 0.72).toFixed(2), w: 0.48, h: 0.88, d: 0.48 });
+    const sfD = Math.min(1.90, rd * 0.45);
+    if (isClear(rx0, rz1 - sfD - 0.15, 0.90, sfD, 0.08)) {
+      const gidS = `rm_sf_${stamp}`;
+      push({ role: "sofa_base", label: "Диван-кровать", groupId: gidS, x: rx0, y: 0, z: +(rz1 - sfD - 0.15).toFixed(2), w: 0.90, h: 0.42, d: +sfD.toFixed(2) });
+      push({ role: "sofa_back", label: "Диван-кровать", groupId: gidS, x: rx0, y: 0.42, z: +(rz1 - sfD - 0.15).toFixed(2), w: 0.22, h: 0.38, d: +sfD.toFixed(2) });
+    }
+    if (isClear(rx1 - 0.60, rz0 + 1.15, 0.58, Math.min(1.80, rd * 0.45), 0.08)) {
+      push({ role: "wardrobe", label: "Стеллаж / Шкаф", x: +(rx1 - 0.60).toFixed(2), y: 0, z: +(rz0 + 1.15).toFixed(2), w: 0.58, h: 2.35, d: +Math.min(1.80, rd * 0.45).toFixed(2) });
+    }
+  } else if (presetId === "living_tv") {
+    const sfD = Math.min(2.40, rd * 0.52);
+    const tvZ = +(rz0 + (rd - sfD) * 0.48).toFixed(2);
+    const gidTv = `rm_tv_${stamp}`, gidS = `rm_sf_${stamp}`;
+    push({ role: "tv_panel", label: "ТВ-зона 65″", groupId: gidTv, x: rx0, y: 0.45, z: tvZ, w: 0.06, h: 2.00, d: +Math.min(2.10, sfD).toFixed(2) });
+    push({ role: "wood_mid", label: "ТВ-зона 65″", groupId: gidTv, x: +(rx0 + 0.06).toFixed(2), y: 0.22, z: +(tvZ + 0.08).toFixed(2), w: 0.38, h: 0.34, d: +Math.min(1.94, sfD - 0.16).toFixed(2) });
+    push({ role: "tv_screen", label: "ТВ-зона 65″", groupId: gidTv, x: +(rx0 + 0.07).toFixed(2), y: 1.08, z: +(tvZ + 0.25).toFixed(2), w: 0.06, h: 0.84, d: 1.45 });
+    const sfX = +(Math.min(rx1 - 1.00, rx0 + Math.max(1.95, rw * 0.55))).toFixed(2);
+    push({ role: "rug", label: "Ковёр гостиной", x: +(rx0 + 0.65).toFixed(2), y: 0.01, z: +(tvZ - 0.10).toFixed(2), w: +Math.max(1.4, sfX - rx0 - 0.45).toFixed(2), h: 0.02, d: +(sfD + 0.20).toFixed(2) });
+    push({ role: "sofa_base", label: "Диван гостиной", groupId: gidS, x: sfX, y: 0, z: tvZ, w: 0.94, h: 0.42, d: +sfD.toFixed(2) });
+    push({ role: "sofa_back", label: "Диван гостиной", groupId: gidS, x: +(sfX + 0.70).toFixed(2), y: 0.42, z: tvZ, w: 0.24, h: 0.38, d: +sfD.toFixed(2) });
+    push({ role: "table_top", label: "Журнальный столик", x: +(rx0 + 1.05).toFixed(2), y: 0, z: +(tvZ + sfD * 0.28).toFixed(2), w: 0.75, h: 0.38, d: 0.96 });
+  } else if (presetId === "kitchen_l") {
+    const kD = Math.min(2.60, rd - 0.40);
+    const gidK = `rm_k_${stamp}`;
+    push({ role: "kitchen_low", label: "Кухня (гарнитур)", groupId: gidK, x: rx0, y: 0, z: rz0, w: 0.60, h: 0.84, d: +kD.toFixed(2) });
+    push({ role: "kitchen_counter", label: "Кухня (гарнитур)", groupId: gidK, x: rx0, y: 0.84, z: rz0, w: 0.62, h: 0.05, d: +kD.toFixed(2) });
+    push({ role: "kitchen_tall", label: "Холодильник / пенал", x: rx0, y: 0, z: +(rz0 + kD + 0.04).toFixed(2), w: 0.62, h: 2.25, d: 0.64 });
+    if (isClear(rx1 - 1.32, rz0 + 1.05, 1.25, 0.78, 0.10)) {
+      const gidT = `rm_kt_${stamp}`;
+      push({ role: "table_top", label: "Обеденный стол", groupId: gidT, x: +(rx1 - 1.32).toFixed(2), y: 0.70, z: +(rz0 + 1.05).toFixed(2), w: 1.25, h: 0.06, d: 0.78 });
+      push({ role: "wood_dark", label: "Обеденный стол", groupId: gidT, x: +(rx1 - 1.12).toFixed(2), y: 0, z: +(rz0 + 1.20).toFixed(2), w: 0.85, h: 0.70, d: 0.48 });
+    }
+  } else if (presetId === "bath_tub" || presetId === "bath_shower") {
+    if (presetId === "bath_tub") {
+      push({ role: "bath_tub", label: "Ванна 170×75", x: +(rx1 - 0.75).toFixed(2), y: 0, z: rz0, w: 0.75, h: 0.58, d: +Math.min(1.70, rd - 0.08).toFixed(2) });
+    } else {
+      const gidSh = `rm_sh_${stamp}`;
+      push({ role: "bath_tub", label: "Душевая 90×90", groupId: gidSh, x: +(rx1 - 0.90).toFixed(2), y: 0, z: rz0, w: 0.90, h: 0.14, d: 0.90 });
+      push({ role: "shower_glass", label: "Душевая 90×90", groupId: gidSh, x: +(rx1 - 0.90).toFixed(2), y: 0.14, z: +(rz0 + 0.90).toFixed(2), w: 0.90, h: 1.98, d: 0.04 });
+      if (isClear(rx1 - 0.64, rz1 - 0.64, 0.62, 0.62, 0.04)) {
+        push({ role: "bath_tub", label: "Колонна стиралка+сушка", x: +(rx1 - 0.64).toFixed(2), y: 0, z: +(rz1 - 0.64).toFixed(2), w: 0.62, h: 1.76, d: 0.62 });
+      }
+    }
+    const vanW = Math.min(0.85, Math.max(0.55, rw * 0.36));
+    if (isClear(rx0, rz1 - 0.54, vanW, 0.52, 0.05)) {
+      push({ role: "vanity", label: "Раковина с тумбой", x: rx0, y: 0, z: +(rz1 - 0.54).toFixed(2), w: +vanW.toFixed(2), h: 0.85, d: 0.52 });
+    }
+    if (isClear(rx0, rz0 + 0.12, 0.42, 0.56, 0.05)) {
+      push({ role: "bath_tub", label: "Унитаз (инсталляция)", x: rx0, y: 0, z: +(rz0 + 0.12).toFixed(2), w: 0.42, h: 0.44, d: 0.56 });
+    }
+  } else if (presetId === "wardrobe_rm") {
+    push({ role: "wardrobe", label: "Стеллажи гардеробной", x: +(rx1 - 0.58).toFixed(2), y: 0, z: rz0, w: 0.58, h: 2.50, d: +Math.max(1.2, rd - 0.10).toFixed(2) });
+    if (rw >= 1.65) {
+      push({ role: "wood_mid", label: "Комод гардеробной", x: rx0, y: 0, z: +(rz0 + 0.25).toFixed(2), w: 0.46, h: 0.85, d: +Math.min(1.40, rd * 0.55).toFixed(2) });
+    }
+  }
+}
+
+// ==================== 8. UNIVERSAL MULTI-FLOOR STAIRWELL GEOMETRY ====================
+function getStairwellInfo(geo) {
+  if (!geo || !geo.zones) return null;
+  const f1 = geo.zones.filter(z => z.floor === 1);
+  const f2 = geo.zones.filter(z => z.floor === 2);
+  if (!f1.length || !f2.length) return null;
+
+  // Prefer explicit stair room on F1/F2
+  const st1 = f1.find(z => (z.id || "").includes("stair") || (z.name || "").toLowerCase().includes("лестн"));
+  const st2 = f2.find(z => (z.id || "").includes("stair") || (z.name || "").toLowerCase().includes("лестн"));
+  const host = st1 || f1.find(z => z.type === "hall") || f1[0];
+  if (!host) return null;
+
+  // Compute crisp U-shaped stairwell shaft inside host room (leaving corridor landing clear on right side!)
+  const pad = 0.10;
+  const maxW = Math.min(2.85, Math.max(1.90, host.sx * 0.60));
+  const maxD = Math.min(2.08, Math.max(1.65, host.sz - 2 * pad));
+  const x = +(host.x + pad).toFixed(2);
+  const z = +(host.z + (host.sz - maxD) / 2).toFixed(2);
+  const w = +maxW.toFixed(2);
+  const d = +maxD.toFixed(2);
+  return {
+    x, z, w, d,
+    x1: +(x + w).toFixed(2),
+    z1: +(z + d).toFixed(2),
+    hostF1Id: host.id,
+    hostF2Id: st2 ? st2.id : (f2.find(r => r.type === "hall")?.id || f2[0].id)
+  };
+}
+

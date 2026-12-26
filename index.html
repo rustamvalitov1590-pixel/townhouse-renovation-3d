@@ -1233,10 +1233,23 @@
         { role: "bed_pillow", label: "Кровать 180×200", dx: 0.14, y: 0.58, dz: 0.20, w: 0.40, h: 0.14, d: 0.65 },
         { role: "bed_pillow", label: "Кровать 180×200", dx: 0.14, y: 0.58, dz: 0.98, w: 0.40, h: 0.14, d: 0.65 }
       ]},
-      { id: "bed_single", cat: "Спальня", icon: "🛌", name: "Кровать детская (120×200)", parts: [
+      { id: "bed_160", cat: "Спальня", icon: "🛏", name: "Кровать 2-сп. (160×200)", parts: [
+        { role: "bed_frame", label: "Кровать 160×200", dx: 0, y: 0, dz: 0, w: 2.08, h: 0.38, d: 1.65 },
+        { role: "mattress", label: "Кровать 160×200", dx: 0.07, y: 0.38, dz: 0.06, w: 1.94, h: 0.18, d: 1.53 },
+        { role: "bed_pillow", label: "Кровать 160×200", dx: 0.14, y: 0.56, dz: 0.16, w: 0.38, h: 0.14, d: 0.58 },
+        { role: "bed_pillow", label: "Кровать 160×200", dx: 0.14, y: 0.56, dz: 0.88, w: 0.38, h: 0.14, d: 0.58 }
+      ]},
+      { id: "bed_single", cat: "Спальня", icon: "🛌", name: "Кровать 1.5-сп. (120×200)", parts: [
         { role: "bed_frame", label: "Кровать 120×200", dx: 0, y: 0, dz: 0, w: 2.02, h: 0.38, d: 1.24 },
         { role: "mattress", label: "Кровать 120×200", dx: 0.06, y: 0.38, dz: 0.06, w: 1.90, h: 0.18, d: 1.12 },
         { role: "kids_pillow", label: "Кровать 120×200", dx: 0.12, y: 0.56, dz: 0.16, w: 0.40, h: 0.14, d: 0.88 }
+      ]},
+      { id: "nightstand", cat: "Спальня", icon: "🪵", name: "Прикроватная тумба", parts: [
+        { role: "wood_mid", label: "Прикроватная тумба", dx: 0, y: 0, dz: 0, w: 0.48, h: 0.52, d: 0.48 }
+      ]},
+      { id: "vanity_desk", cat: "Спальня", icon: "🪞", name: "Туалетный столик + пуф", parts: [
+        { role: "desk", label: "Туалетный столик", dx: 0, y: 0, dz: 0, w: 1.10, h: 0.75, d: 0.48 },
+        { role: "chair", label: "Туалетный столик", dx: 0.35, y: 0, dz: 0.54, w: 0.40, h: 0.44, d: 0.40 }
       ]},
       { id: "desk_work", cat: "Кабинет", icon: "💻", name: "Письменный стол (1.4 м)", parts: [
         { role: "desk", label: "Письменный стол", dx: 0, y: 0, dz: 0, w: 1.40, h: 0.75, d: 0.65 }
@@ -1246,6 +1259,10 @@
       ]},
       { id: "dresser", cat: "Хранение", icon: "🗄", name: "Комод / Тумба (1.2 м)", parts: [
         { role: "wood_mid", label: "Комод / Тумба", dx: 0, y: 0, dz: 0, w: 0.48, h: 0.78, d: 1.20 }
+      ]},
+      { id: "kitchen_mod", cat: "Кухня", icon: "🍳", name: "Секция кухни (1.2×0.6 м)", parts: [
+        { role: "kitchen_low", label: "Модуль кухни", dx: 0, y: 0, dz: 0, w: 0.60, h: 0.84, d: 1.20 },
+        { role: "kitchen_counter", label: "Модуль кухни", dx: 0, y: 0.84, dz: 0, w: 0.62, h: 0.05, d: 1.20 }
       ]},
       { id: "bathtub", cat: "Сантехника", icon: "🛁", name: "Ванна (170×75 см)", parts: [
         { role: "bath_tub", label: "Ванна 170×75", dx: 0, y: 0, dz: 0, w: 1.70, h: 0.58, d: 0.75 }
@@ -1257,8 +1274,14 @@
       { id: "vanity_sink", cat: "Сантехника", icon: "🚰", name: "Раковина с тумбой (80 см)", parts: [
         { role: "vanity", label: "Раковина с тумбой", dx: 0, y: 0, dz: 0, w: 0.55, h: 0.85, d: 0.80 }
       ]},
-      { id: "washer", cat: "Техника", icon: "🫧", name: "Стиральная / Сушка (60×60)", parts: [
+      { id: "toilet", cat: "Сантехника", icon: "🚽", name: "Унитаз (инсталляция)", parts: [
+        { role: "bath_tub", label: "Унитаз", dx: 0, y: 0, dz: 0, w: 0.42, h: 0.44, d: 0.56 }
+      ]},
+      { id: "washer", cat: "Техника", icon: "🫧", name: "Стиральная машина (60×60)", parts: [
         { role: "bath_tub", label: "Стиральная машина", dx: 0, y: 0, dz: 0, w: 0.60, h: 0.85, d: 0.60 }
+      ]},
+      { id: "laundry_col", cat: "Техника", icon: "🧺", name: "Колонна стиралка + сушка", parts: [
+        { role: "bath_tub", label: "Колонна стиралка+сушка", dx: 0, y: 0, dz: 0, w: 0.62, h: 1.76, d: 0.64 }
       ]},
       { id: "fridge", cat: "Техника", icon: "🧊", name: "Холодильник (65×65×200)", parts: [
         { role: "kitchen_tall", label: "Холодильник", dx: 0, y: 0, dz: 0, w: 0.65, h: 2.00, d: 0.65 }
@@ -1272,12 +1295,6 @@
     function buildDynamicFurniture(lpIn) {
       const lp = lpIn || (typeof state !== "undefined" && state.layouts) || { living: "a", kitchen: "a", bath1: "a", bath2: "a", bed1: "a", bed2: "a", master: "a" };
       const items = [
-        // Stairs (F1 — structural)
-        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.35, y: 0, z: 4.90, w: 2.50, h: 0.30, d: 0.85 },
-        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.85, y: 0.30, z: 4.90, w: 2.00, h: 0.45, d: 0.85 },
-        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 1.45, y: 0.75, z: 4.90, w: 1.40, h: 0.55, d: 0.85 },
-        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 0.35, y: 1.30, z: 5.95, w: 2.60, h: 0.55, d: 0.85 },
-        { floor: 1, role: "stairs", label: "Лестница", groupId: "grp_stairs", locked: true, x: 1.25, y: 1.85, z: 5.95, w: 1.70, h: 0.65, d: 0.85 },
         // Hall built-in wardrobe + bench OPPOSITE closet (completely clear of boiler door Z=10.41..11.22!)
         { floor: 1, role: "wardrobe", label: "Шкаф прихожей", x: 5.82, y: 0, z: 7.12, w: 0.62, h: 2.55, d: 2.85 },
         { floor: 1, role: "sofa_base", label: "Банкетка прихожей", x: 3.62, y: 0, z: 8.75, w: 0.45, h: 0.45, d: 1.15 },
@@ -1410,54 +1427,58 @@
         );
       }
 
-      // ---- BEDROOM 1 — KIDS ROOM (F2) ----
+      // ---- BEDROOM 1 (F2) ----
       items.push(
-        { floor: 2, role: "wardrobe", label: "Шкаф-купе Детской", x: 0.08, y: 0, z: 4.14, w: 2.02, h: 2.45, d: 0.58 },
-        { floor: 2, role: "tv_screen", label: "ТВ Детской 43″", x: 3.28, y: 1.05, z: 1.85, w: 0.08, h: 0.70, d: 1.10 }
+        { floor: 2, role: "wardrobe", label: "Шкаф-купе Спальни 1", x: 0.08, y: 0, z: 4.14, w: 2.02, h: 2.45, d: 0.58 },
+        { floor: 2, role: "tv_screen", label: "ТВ Спальни 1 (50″)", x: 3.28, y: 1.05, z: 1.72, w: 0.08, h: 0.70, d: 1.14 }
       );
       if (lp.bed1 === "b") {
         items.push(
-          { floor: 2, role: "kids_rug", label: "Ковёр детской", x: 0.85, y: 0.01, z: 1.35, w: 2.05, h: 0.02, d: 2.25 },
-          { floor: 2, role: "bed_frame", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 0.55, w: 1.15, h: 0.38, d: 2.00 },
-          { floor: 2, role: "mattress", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.14, y: 0.38, z: 0.62, w: 1.02, h: 0.18, d: 1.88 },
-          { floor: 2, role: "kids_pillow", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.24, y: 0.56, z: 0.72, w: 0.78, h: 0.14, d: 0.38 },
-          { floor: 2, role: "kids_desk", label: "Стеллаж для игрушек", x: 2.68, y: 0, z: 0.20, w: 0.55, h: 1.45, d: 1.35 }
+          { floor: 2, role: "kids_rug", label: "Ковёр детской", x: 0.80, y: 0.01, z: 1.55, w: 2.00, h: 0.02, d: 2.05 },
+          { floor: 2, role: "bed_frame", label: "Кровать 120×200", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 1.75, w: 2.02, h: 0.38, d: 1.24 },
+          { floor: 2, role: "mattress", label: "Кровать 120×200", groupId: "grp_b1_bed", x: 0.14, y: 0.38, z: 1.81, w: 1.90, h: 0.18, d: 1.12 },
+          { floor: 2, role: "kids_pillow", label: "Кровать 120×200", groupId: "grp_b1_bed", x: 0.20, y: 0.56, z: 1.92, w: 0.40, h: 0.14, d: 0.88 },
+          { floor: 2, role: "wood_mid", label: "Тумба прикроватная", x: 0.08, y: 0, z: 3.08, w: 0.46, h: 0.52, d: 0.46 },
+          { floor: 2, role: "kids_desk", label: "Учебный стол у окна", x: 0.90, y: 0, z: 0.16, w: 1.45, h: 0.74, d: 0.62 },
+          { floor: 2, role: "chair", label: "Стул учебный", x: 1.40, y: 0, z: 0.86, w: 0.46, h: 0.82, d: 0.46 }
         );
       } else {
+        // Full 160×200 double bed strictly clear of Z=0 window (>=82cm for curtains/radiator!)
         items.push(
-          { floor: 2, role: "kids_rug", label: "Ковёр детской", x: 0.75, y: 0.01, z: 1.65, w: 2.05, h: 0.02, d: 1.95 },
-          { floor: 2, role: "bed_frame", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 1.80, w: 2.05, h: 0.38, d: 1.30 },
-          { floor: 2, role: "mattress", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.14, y: 0.38, z: 1.86, w: 1.92, h: 0.18, d: 1.18 },
-          { floor: 2, role: "kids_pillow", label: "Кровать детская", groupId: "grp_b1_bed", x: 0.20, y: 0.56, z: 1.98, w: 0.42, h: 0.14, d: 0.90 },
-          { floor: 2, role: "wood_mid", label: "Тумба детской", x: 0.08, y: 0, z: 3.18, w: 0.48, h: 0.52, d: 0.46 },
-          { floor: 2, role: "kids_desk", label: "Учебный стол у окна", x: 0.95, y: 0, z: 0.14, w: 1.45, h: 0.74, d: 0.62 },
-          { floor: 2, role: "chair", label: "Стул учебный", x: 1.45, y: 0, z: 0.84, w: 0.46, h: 0.82, d: 0.46 }
+          { floor: 2, role: "rug", label: "Ковёр Спальни 1", x: 0.45, y: 0.01, z: 1.25, w: 2.30, h: 0.02, d: 2.20 },
+          { floor: 2, role: "bed_frame", label: "Кровать 160×200 (Сп.1)", groupId: "grp_b1_bed", x: 0.08, y: 0, z: 1.48, w: 2.06, h: 0.38, d: 1.65 },
+          { floor: 2, role: "mattress", label: "Кровать 160×200 (Сп.1)", groupId: "grp_b1_bed", x: 0.15, y: 0.38, z: 1.54, w: 1.92, h: 0.18, d: 1.53 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.1)", groupId: "grp_b1_bed", x: 0.22, y: 0.56, z: 1.66, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.1)", groupId: "grp_b1_bed", x: 0.22, y: 0.56, z: 2.38, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "wood_mid", label: "Тумба левая Сп.1", x: 0.08, y: 0, z: 0.90, w: 0.46, h: 0.52, d: 0.48 },
+          { floor: 2, role: "wood_mid", label: "Тумба правая Сп.1", x: 0.08, y: 0, z: 3.22, w: 0.46, h: 0.52, d: 0.48 }
         );
       }
 
-      // ---- BEDROOM 2 (F2) ----
+      // ---- BEDROOM 2 (F2 — 37cm TV DOOR CLEARANCE + NIGHTSTANDS CLEAR OF WINDOW!) ----
       items.push(
         { floor: 2, role: "wardrobe", label: "Шкаф Спальни 2", x: 4.72, y: 0, z: 4.14, w: 1.70, h: 2.45, d: 0.58 },
         { floor: 2, role: "tv_screen", label: "ТВ Спальни 2 (50″)", x: 3.44, y: 1.05, z: 0.98, w: 0.08, h: 0.70, d: 1.14 }
       );
       if (lp.bed2 === "b") {
         items.push(
-          { floor: 2, role: "desk", label: "Рабочее бюро у окна", x: 3.46, y: 0, z: 0.14, w: 1.22, h: 0.74, d: 0.56 },
-          { floor: 2, role: "chair", label: "Стул Спальни 2", x: 3.84, y: 0, z: 0.76, w: 0.44, h: 0.80, d: 0.44 },
-          { floor: 2, role: "bed_frame", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.50, y: 0, z: 1.20, w: 1.92, h: 0.38, d: 1.42 },
-          { floor: 2, role: "mattress", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.56, y: 0.38, z: 1.26, w: 1.80, h: 0.18, d: 1.30 },
-          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.40, w: 0.38, h: 0.14, d: 1.00 },
-          { floor: 2, role: "wood_mid", label: "Тумба Спальни 2", x: 5.94, y: 0, z: 2.70, w: 0.48, h: 0.52, d: 0.46 }
+          { floor: 2, role: "desk", label: "Рабочее бюро у окна", x: 3.55, y: 0, z: 0.16, w: 1.35, h: 0.74, d: 0.58 },
+          { floor: 2, role: "chair", label: "Стул Спальни 2", x: 4.00, y: 0, z: 0.80, w: 0.44, h: 0.80, d: 0.44 },
+          { floor: 2, role: "bed_frame", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 4.40, y: 0, z: 1.38, w: 2.02, h: 0.38, d: 1.62 },
+          { floor: 2, role: "mattress", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 4.46, y: 0.38, z: 1.44, w: 1.90, h: 0.18, d: 1.50 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.56, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 2.24, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "wood_mid", label: "Тумба Спальни 2", x: 5.94, y: 0, z: 3.08, w: 0.48, h: 0.52, d: 0.46 }
         );
       } else {
         items.push(
-          { floor: 2, role: "rug", label: "Ковёр Спальни 2", x: 4.12, y: 0.01, z: 0.55, w: 2.25, h: 0.02, d: 2.15 },
-          { floor: 2, role: "bed_frame", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.42, y: 0, z: 0.72, w: 2.00, h: 0.38, d: 1.65 },
-          { floor: 2, role: "mattress", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 4.48, y: 0.38, z: 0.78, w: 1.88, h: 0.18, d: 1.53 },
-          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 0.92, w: 0.38, h: 0.14, d: 0.58 },
-          { floor: 2, role: "bed_pillow", label: "Кровать Спальни 2", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.62, w: 0.38, h: 0.14, d: 0.58 },
-          { floor: 2, role: "wood_mid", label: "Тумба левая Сп.2", x: 5.94, y: 0, z: 0.16, w: 0.48, h: 0.52, d: 0.48 },
-          { floor: 2, role: "wood_mid", label: "Тумба правая Сп.2", x: 5.94, y: 0, z: 2.45, w: 0.48, h: 0.52, d: 0.48 }
+          { floor: 2, role: "rug", label: "Ковёр Спальни 2", x: 4.12, y: 0.01, z: 0.92, w: 2.25, h: 0.02, d: 2.15 },
+          { floor: 2, role: "bed_frame", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 4.40, y: 0, z: 1.15, w: 2.02, h: 0.38, d: 1.65 },
+          { floor: 2, role: "mattress", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 4.46, y: 0.38, z: 1.21, w: 1.90, h: 0.18, d: 1.53 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 1.33, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "bed_pillow", label: "Кровать 160×200 (Сп.2)", groupId: "grp_b2_bed", x: 5.95, y: 0.56, z: 2.03, w: 0.38, h: 0.14, d: 0.58 },
+          { floor: 2, role: "wood_mid", label: "Тумба левая Сп.2", x: 5.94, y: 0, z: 0.58, w: 0.48, h: 0.52, d: 0.48 },
+          { floor: 2, role: "wood_mid", label: "Тумба правая Сп.2", x: 5.94, y: 0, z: 2.88, w: 0.48, h: 0.52, d: 0.48 }
         );
       }
 
@@ -1745,7 +1766,7 @@
         furniture: defFurn,
         selectedFurnId: defFurn.find(f => f.role === "tv_screen")?.id || null,
         addFurnRoom: "Зал / Столовая",
-        dragObjectMode: false,
+        dragObjectMode: true,
         equipment: Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.id, e.def])),
         styleId: "japandi",
         palette603010: { base60: "#f6f3ec", sec30: "#c8a47e", acc10: "#3c352f" },
@@ -2439,11 +2460,11 @@
       save(); renderStep2();
     }
 
-    function addFurnitureFromCatalog(catId) {
+    function addFurnitureFromCatalog(catId, roomOverride) {
       const item = FURNITURE_CATALOG.find(c => c.id === catId);
       if (!item) return;
       const roomSel = document.getElementById("addFurnRoomSel");
-      const roomName = roomSel ? roomSel.value : (state.addFurnRoom || state.rooms[0]?.name);
+      const roomName = roomOverride || (roomSel ? roomSel.value : (state.addFurnRoom || state.rooms[0]?.name));
       state.addFurnRoom = roomName;
       const geo = getSceneGeometry();
       const z = geo.zones.find(r => r.name === roomName) || geo.zones[0];
@@ -2476,6 +2497,39 @@
       state.dragObjectMode = true;
       camTarget.tx = baseX + maxW / 2; camTarget.tz = baseZ + maxD / 2; camTarget.ty = 1.0;
       camTarget.dist = Math.min(camTarget.dist, 9.0);
+      if (window.Three3D?.isReady()) {
+        window.Three3D.invalidate();
+        if (z) window.Three3D.focusRoom(z);
+      }
+      save(); renderStep2();
+    }
+
+    function selectRoomToCustomize(roomId) {
+      state.activeRoomCustomId = roomId;
+      focusRoom3d(roomId);
+    }
+
+    function applyRoomPreset(roomId, presetId) {
+      const geo = getSceneGeometry();
+      const z = geo.zones.find(r => r.id === roomId) || geo.zones[0];
+      if (!z || typeof populateRoomWithPreset !== "function") return;
+      state.activeRoomCustomId = z.id;
+      state.addFurnRoom = z.name;
+      populateRoomWithPreset(z.name, z.floor, presetId);
+      state.floorView = String(z.floor);
+      if (window.Three3D?.isReady()) {
+        window.Three3D.invalidate();
+        window.Three3D.focusRoom(z);
+      }
+      save(); renderStep2();
+    }
+
+    function clearActiveRoom(roomId) {
+      const geo = getSceneGeometry();
+      const z = geo.zones.find(r => r.id === roomId) || geo.zones[0];
+      if (!z || typeof clearRoomFurniture !== "function") return;
+      clearRoomFurniture(z.name, z.floor);
+      if (window.Three3D?.invalidate) window.Three3D.invalidate();
       save(); renderStep2();
     }
 
@@ -2546,8 +2600,51 @@
         }).join("");
       }
 
+      const geoForS2 = getSceneGeometry();
+      const activeCustomRoom = geoForS2.zones.find(r => r.id === state.activeRoomCustomId)
+        || geoForS2.zones.find(r => isFlVis(r.floor) && r.type === "living")
+        || geoForS2.zones.find(r => isFlVis(r.floor))
+        || geoForS2.zones[0];
+      if (activeCustomRoom) state.activeRoomCustomId = activeCustomRoom.id;
+
+      const quickItems = [
+        ["bed_double", "🛏 180×200"], ["bed_160", "🛏 160×200"], ["bed_single", "🛌 120×200"],
+        ["nightstand", "🪵 Тумба"], ["wardrobe_big", "🚪 Шкаф"], ["sofa_3", "🛋 Диван"],
+        ["tv_zone", "📺 ТВ-зона"], ["desk_work", "💻 Стол"], ["vanity_desk", "🪞 Столик"],
+        ["dining_tbl", "🍽 Обеденный"], ["bathtub", "🛁 Ванна"], ["shower90", "🚿 Душ"],
+        ["vanity_sink", "🚰 Раковина"], ["toilet", "🚽 Унитаз"], ["laundry_col", "🧺 Колонна"]
+      ];
+
+      const roomCustomizerHtml = activeCustomRoom ? `
+        <div class="p-2.5 rounded-xl bg-[var(--surface)] border-2 border-[var(--primary)]/45 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">Наполнение комнаты</span>
+            <button onclick="clearActiveRoom('${activeCustomRoom.id}')" class="text-[10.5px] px-2 py-0.5 rounded-lg border border-[var(--err)]/40 text-[var(--err)] font-semibold hover:bg-[var(--err)]/10">Очистить</button>
+          </div>
+          <select onchange="selectRoomToCustomize(this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
+            ${geoForS2.zones.map(r => `<option value="${r.id}" ${r.id === activeCustomRoom.id ? 'selected' : ''}>${r.floor} эт. · ${r.name} (${r.area} м²)</option>`).join("")}
+          </select>
+          <div class="text-[10.5px] text-[var(--muted)]">Выберите готовый сценарий для <strong>${activeCustomRoom.name}</strong> или добавьте предметы вручную и двигайте их пальцем/мышкой в 3D:</div>
+          <div class="grid grid-cols-2 gap-1">
+            ${(typeof ROOM_FURNITURE_PRESETS !== "undefined" ? ROOM_FURNITURE_PRESETS : []).map(p => `
+              <button onclick="applyRoomPreset('${activeCustomRoom.id}','${p.id}')" class="text-left px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-[11px] font-medium truncate" title="${p.desc}">
+                ${p.icon} ${p.name}
+              </button>
+            `).join("")}
+          </div>
+          <div class="pt-1 border-t border-[var(--border)]">
+            <div class="text-[10.5px] font-semibold text-[var(--muted)] mb-1">+ Поставить в «${activeCustomRoom.name}»:</div>
+            <div class="flex flex-wrap gap-1">
+              ${quickItems.map(([cid, lbl]) => `
+                <button onclick="addFurnitureFromCatalog('${cid}','${activeCustomRoom.name.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px] font-medium">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      ` : "";
+
       if (state.isDemoLayout) {
-        document.getElementById("s2PanelLayout").innerHTML = LAYOUT_PROPOSALS.map(grp => `
+        document.getElementById("s2PanelLayout").innerHTML = roomCustomizerHtml + LAYOUT_PROPOSALS.map(grp => `
           <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
             <div class="text-xs font-bold flex justify-between gap-2">
               <span>${grp.title}</span>
@@ -2574,10 +2671,10 @@
           { id: "guests", name: "Гости и простор", desc: "Расширенная обеденная и диванная зона для приёма гостей." },
           { id: "work", name: "Работа из дома (кабинет)", desc: "Полноценное рабочее место у окна с дневным светом + LAN." }
         ];
-        document.getElementById("s2PanelLayout").innerHTML = `
+        document.getElementById("s2PanelLayout").innerHTML = roomCustomizerHtml + `
           <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
             <div class="text-xs font-bold flex justify-between gap-2">
-              <span>Авто-дизайнер расстановки</span>
+              <span>Общий авто-дизайнер</span>
               <span class="font-mono text-[11px] text-[var(--muted)]">${state.rooms.length} комн.</span>
             </div>
             <div class="space-y-1">
@@ -2585,17 +2682,6 @@
                 <button onclick="state.layouts.living='${o.id}';rebuildUniversalFurnitureAndMep('${o.id}');renderStep2();" class="w-full text-left p-2 rounded-lg border transition text-xs ${curVar === o.id ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-transparent hover:bg-[var(--card)]/60 text-[var(--muted)]'}">
                   <div>${curVar === o.id ? '● ' : '○ '}${o.name}</div>
                   <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5 leading-snug">${o.desc}</div>
-                </button>
-              `).join("")}
-            </div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
-            <div class="text-xs font-bold">Помещения вашего объекта</div>
-            <div class="space-y-1">
-              ${state.rooms.map(r => `
-                <button onclick="focusRoom('${r.name.replace(/'/g, "\\'")}', ${r.floor})" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-xs flex items-center justify-between gap-2">
-                  <span class="font-medium truncate">${r.name}</span>
-                  <span class="font-mono text-[10.5px] text-[var(--muted)] shrink-0">${r.area} м² · ${r.floor} эт.</span>
                 </button>
               `).join("")}
             </div>
@@ -4075,6 +4161,8 @@
       const geo = getSceneGeometry();
       const z = geo.zones.find(x => x.id === roomId);
       if (!z) return;
+      state.activeRoomCustomId = z.id;
+      state.addFurnRoom = z.name;
       state.floorView = String(z.floor);
       camTarget.tx = z.x + z.sx / 2; camTarget.ty = 1.2; camTarget.tz = z.z + z.sz / 2;
       camTarget.dist = 7.4; camTarget.pitch = 0.46;
@@ -4442,8 +4530,8 @@
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/engine-universal.js?v=1"></script>
-  <script src="/engine-three3d.js?v=1"></script>
+  <script src="/engine-universal.js?v=2"></script>
+  <script src="/engine-three3d.js?v=2"></script>
   <script src="/cad-sheets.js?v=7"></script>
   <script>
     if (window.Three3D) window.Three3D.init();
