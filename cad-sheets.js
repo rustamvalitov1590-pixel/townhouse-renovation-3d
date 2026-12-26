@@ -814,7 +814,7 @@ function renderRpAlbum() {
   });
 
   // ---- SHEET 04 & 05: Lighting Fixtures, Magnetic Tracks & Chandeliers (Floor 1 & Floor 2) ----
-  [1, 2].forEach(fl => {
+  (hasFloor2 ? [1, 2] : [1]).forEach(fl => {
     const flLights = state.points.filter(p => p.floor === fl && p.kind === "light");
     const meta = fl === 1 ? RP_SHEETS_META[3] : RP_SHEETS_META[4];
     sheets.push({
@@ -904,7 +904,7 @@ function renderRpAlbum() {
   });
 
   // ---- SHEET 07 & 08: Sockets, TV, AC & Sensors Floor 1 & Floor 2 ----
-  [1, 2].forEach(fl => {
+  (hasFloor2 ? [1, 2] : [1]).forEach(fl => {
     const flPts = state.points.filter(p => p.floor === fl && p.kind !== "light");
     const meta = fl === 1 ? RP_SHEETS_META[6] : RP_SHEETS_META[7];
     sheets.push({
@@ -1073,11 +1073,22 @@ function renderRpAlbum() {
     `
   });
 
+  const filterBarDyn = document.getElementById("rpSheetFilterBar");
+  if (filterBarDyn) {
+    filterBarDyn.innerHTML =
+      `<button onclick="setRpSheetFilter('all')" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${activeRpSheetFilter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">Весь альбом (${sheets.length} листов)</button>` +
+      sheets.map(s => `
+        <button onclick="setRpSheetFilter('${s.meta.num}')" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium border transition ${activeRpSheetFilter === s.meta.num ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-semibold' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">
+          Л.${s.meta.num} · ${s.meta.short}
+        </button>
+      `).join("");
+  }
+
   const visible = activeRpSheetFilter === "all"
     ? sheets
     : sheets.filter(s => s.meta.num === activeRpSheetFilter);
 
-  document.getElementById("projectAlbum").innerHTML = visible
+  document.getElementById("projectAlbum").innerHTML = (visible.length ? visible : sheets)
     .map((s, idx) => wrapRpSheet(s.meta, s.html, idx === 0))
     .join("");
 }

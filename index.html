@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ДомПлан 3D · От техпаспорта до готового дизайн-проекта</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #f7f5f0;
@@ -144,22 +145,22 @@
     <section id="step-1" class="step-section space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 1 ИЗ 6</div>
+          <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 1 ИЗ 6 · УНИВЕРСАЛЬНЫЙ ВВОД ЛЮБОЙ КВАРТИРЫ ИЛИ ДОМА</div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Загрузка техпаспорта и его цифровая копия</h1>
-          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Загрузите чёткое фото техпаспорта — система создаст точную векторную цифровую копию плана с размерами помещений для 3D-модели.</p>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Загрузите фото своего техпаспорта БТИ (AI-распознавание + 2D-конструктор поверх фото) или стартуйте с типовой квартиры / дома.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="loadDemoPassport()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
-            Загрузить демо-объект
-          </button>
-          <button onclick="clearToBlankProject()" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--surface)]">
-            Новый пустой проект
+          <button onclick="clearToBlankProject()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
+            ✨ Свой план с нуля
           </button>
         </div>
       </div>
 
+      <!-- Mass-Market Starter Templates Strip -->
+      <div id="planTemplatesBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Left: Upload + Photo vs Digital Copy Viewer -->
+        <!-- Left: Upload + Photo vs Digital Copy vs Interactive 2D Tracer -->
         <div class="lg:col-span-6 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
@@ -167,26 +168,29 @@
               <button id="tpFloor2Btn" onclick="setTpFloor(2)" class="px-2.5 sm:px-3 py-1 rounded-lg">2 этаж</button>
             </div>
             <div class="inline-flex flex-wrap max-w-full p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[11px] sm:text-xs font-semibold">
-              <button id="tpViewSplitBtn" onclick="setTpView('split')" class="px-2 sm:px-2.5 py-1 rounded-lg">Фото + Копия</button>
-              <button id="tpViewDigitalBtn" onclick="setTpView('digital')" class="px-2 sm:px-2.5 py-1 rounded-lg">Цифровая копия</button>
-              <button id="tpViewPhotoBtn" onclick="setTpView('photo')" class="px-2 sm:px-2.5 py-1 rounded-lg">Фото</button>
+              <button id="tpViewSplitBtn" onclick="setTpView('split')" class="px-2 py-1 rounded-lg">Фото + Копия</button>
+              <button id="tpViewTraceBtn" onclick="setTpView('trace')" class="px-2 py-1 rounded-lg">2D-конструктор</button>
+              <button id="tpViewDigitalBtn" onclick="setTpView('digital')" class="px-2 py-1 rounded-lg">Копия БТИ</button>
+              <button id="tpViewPhotoBtn" onclick="setTpView('photo')" class="px-2 py-1 rounded-lg">Фото</button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <label class="flex-1 min-w-[200px] border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl px-3 py-2 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+            <label class="flex-1 min-w-[185px] border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl px-3 py-2 text-center cursor-pointer bg-[var(--surface)]/60 transition">
               <input type="file" accept="image/*" class="hidden" onchange="handlePassportUpload(event)" />
               <div class="text-xs font-semibold break-words">+ Загрузить фото техпаспорта (<span id="tpUploadFloorLabel">1 этаж</span>)</div>
             </label>
-            <button id="tpMirrorBtn" onclick="toggleTpMirror()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">
+            <button id="tpMirrorBtn" onclick="toggleTpMirror()" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]">
               Зеркало ←→
             </button>
             <button onclick="runRecognition()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
-              Оцифровать
+              ✨ AI Оцифровать
             </button>
           </div>
 
-          <!-- Dual / Single Preview: Photo & Vector Digital Copy -->
+          <div id="aiScanStatus" class="hidden px-3 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--surface)]"></div>
+
+          <!-- Dual / Single / Interactive 2D Tracer Preview -->
           <div id="tpViewerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative">
             <div id="tpPhotoPane" class="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col">
               <div class="px-2.5 py-1.5 border-b border-[var(--border)] text-[11px] font-semibold flex items-center justify-between gap-2">
@@ -216,9 +220,12 @@
               </div>
             </div>
 
+            <!-- Interactive 2D Tracer Overlay Pane -->
+            <div id="tpTracePane" class="hidden min-w-0"></div>
+
             <div id="scanOverlay" class="hidden absolute inset-0 rounded-xl bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white gap-2 z-10 p-4 text-center">
               <div class="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              <div class="text-xs font-semibold">Считываем стены, окна, двери и размеры техпаспорта...</div>
+              <div class="text-xs font-semibold">AI анализирует техпаспорт: стены, окна, двери и размеры...</div>
             </div>
           </div>
         </div>
@@ -315,9 +322,12 @@
         <!-- 3D Architecture Viewport -->
         <div class="lg:col-span-7 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-1 rounded-lg border font-semibold transition"></button>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
+              <button onclick="setCamMode3d('orbit')" data-cm="orbit" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">🎥 3D</button>
+              <button onclick="setCamMode3d('walk')" data-cm="walk" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">🚶 Прогулка</button>
+              <button onclick="setCamMode3d('top')" data-cm="top" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">📐 Сверху</button>
+              <label class="inline-flex items-center gap-1 cursor-pointer ml-1">
                 <input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />
                 <span>Мебель</span>
               </label>
@@ -431,20 +441,27 @@
             </div>
           </div>
 
-          <!-- Optional References -->
+          <!-- References + Real CV K-Means Palette & Style Extractor -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <h2 class="text-sm font-bold">4. Ваши фото-референсы (по желанию)</h2>
-                <p class="text-xs text-[var(--muted)]">Попадут на Лист РП-01 готового альбома.</p>
+                <h2 class="text-sm font-bold">4. Ваши фото-референсы → авто-палитра 60/30/10</h2>
+                <p class="text-xs text-[var(--muted)]">Загрузите фото интерьеров — система сама считает цвета (k-means), подберёт стиль и предложит 3 палитры.</p>
               </div>
               <span id="refCountBadge" class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-mono bg-[var(--surface)] border border-[var(--border)]">0 фото</span>
             </div>
 
-            <label class="block border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 text-center cursor-pointer bg-[var(--surface)]/60 transition">
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
-              <div class="text-xs font-semibold">+ Загрузить фото-референсы (JPG / PNG / WebP)</div>
-            </label>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex-1 min-w-[180px] border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-2.5 text-center cursor-pointer bg-[var(--surface)]/60 transition">
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
+                <div class="text-xs font-semibold">+ Загрузить фото (JPG / PNG / WebP)</div>
+              </label>
+              <button onclick="analyzeUploadedReferences()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)] hover:opacity-90">
+                ✨ Считать палитру
+              </button>
+            </div>
+
+            <div id="refCvResultCard" class="hidden p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--primary)]/50 space-y-2 text-xs"></div>
 
             <div id="refGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
@@ -586,8 +603,12 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
+              <button onclick="setCamMode3d('orbit')" data-cm="orbit" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">🎥 3D</button>
+              <button onclick="setCamMode3d('walk')" data-cm="walk" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">🚶 Прогулка</button>
+              <button onclick="setCamMode3d('top')" data-cm="top" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">📐 Сверху</button>
+              <button onclick="resyncMepToFurniture()" title="Автоматически пересчитать розетки, ТВ, бра и выключатели под текущую расстановку мебели" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-500/25">⚡ К мебели</button>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sockets', this.checked)" class="accent-[var(--primary)]" />Розетки/ТВ/AC</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('switches', this.checked)" class="accent-[var(--primary)]" />Выкл.</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки</label>
@@ -1838,13 +1859,102 @@
     function setTpView(v) { state.tpView = v; save(); renderStep1(); }
     function toggleTpMirror() { state.tpMirrored = !state.tpMirrored; save(); renderStep1(); }
 
+    function loadPlanTemplate(tplId) {
+      if (typeof PLAN_TEMPLATES === "undefined" || !PLAN_TEMPLATES[tplId]) return;
+      const tpl = PLAN_TEMPLATES[tplId];
+      if (tpl.isDemoLayout) {
+        state = createDefaultState();
+        state.activeTemplate = "house_2f";
+        state.step = 1;
+        save(); renderAll();
+        if (window.Three3D?.isReady()) window.Three3D.resetCamera();
+        return;
+      }
+      state.activeTemplate = tplId;
+      state.isDemoLayout = false;
+      state.title = tpl.title;
+      state.h1 = tpl.h1; state.h2 = tpl.h2;
+      state.tpFloor = 1;
+      state.floorView = "1";
+      state.tpImgs = { 1: "", 2: "" };
+      state.rooms = JSON.parse(JSON.stringify(tpl.rooms));
+      state.selected2dRoomId = state.rooms[0]?.id || null;
+      state.tpView = "trace";
+      rebuildUniversalFurnitureAndMep();
+      save(); renderAll();
+      if (window.Three3D?.isReady()) window.Three3D.resetCamera();
+    }
+
+    function rebuildUniversalFurnitureAndMep(variant) {
+      if (state.isDemoLayout) {
+        syncFurnitureToLayout(true);
+        syncPointsToLayout();
+        return;
+      }
+      const geo = getSceneGeometry();
+      if (typeof autoDesignFurnitureForPlan === "function") {
+        state.furniture = autoDesignFurnitureForPlan(geo, variant || state.designerConcept || "family");
+        state.selectedFurnId = state.furniture.find(f => !f.locked)?.id || null;
+      }
+      if (typeof autoGenerateMepForPlan === "function") {
+        state.points = autoGenerateMepForPlan(geo, state.furniture, state.h1, state.h2);
+        state.selectedPointId = state.points[0]?.id || null;
+      }
+      if (window.Three3D?.invalidate) window.Three3D.invalidate();
+    }
+
+    function select2dRoom(roomId) {
+      state.selected2dRoomId = roomId;
+      renderStep1();
+    }
+    function setUnderlayOpacity(pct) {
+      state.tpUnderlayOpacity = Math.max(0, Math.min(0.85, (parseInt(pct, 10) || 0) / 100));
+      if (typeof renderInteractive2DPlanEditor === "function") renderInteractive2DPlanEditor("tpTracePane");
+    }
+    function nudge2dRoom(roomId, dx, dz) {
+      const r = state.rooms.find(x => x.id === roomId);
+      if (!r) return;
+      r.x = +Math.max(0, (r.x || 0) + dx).toFixed(2);
+      r.z = +Math.max(0, (r.z || 0) + dz).toFixed(2);
+      rebuildUniversalFurnitureAndMep();
+      save(); renderStep1();
+    }
+    function toggle2dRoomWindow(roomId, side) {
+      const r = state.rooms.find(x => x.id === roomId);
+      if (!r) return;
+      if (!Array.isArray(r.windows)) r.windows = [];
+      if (r.windows.includes(side)) r.windows = r.windows.filter(s => s !== side);
+      else r.windows.push(side);
+      rebuildUniversalFurnitureAndMep();
+      save(); renderStep1();
+    }
+    function set2dRoomDoorSide(roomId, side) {
+      const r = state.rooms.find(x => x.id === roomId);
+      if (!r) return;
+      r.doorSide = side;
+      rebuildUniversalFurnitureAndMep();
+      save(); renderStep1();
+    }
+
+    function setAiScanStatus(msg, tone = "info") {
+      const el = document.getElementById("aiScanStatus");
+      if (!el) return;
+      if (!msg) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+      const cls = tone === "ok"
+        ? "px-3 py-2 rounded-xl text-xs border border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--fg)]"
+        : "px-3 py-2 rounded-xl text-xs border border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--fg)]";
+      el.className = cls;
+      el.innerHTML = msg;
+    }
+
     function handlePassportUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         state.tpImgs[state.tpFloor] = ev.target.result;
-        state.tpView = "split";
+        state.tpView = "trace";
         save();
         renderStep1();
         runRecognition();
@@ -1852,42 +1962,91 @@
       reader.readAsDataURL(file);
     }
 
-    function runRecognition() {
+    async function runRecognition() {
       const ov = document.getElementById("scanOverlay");
       ov.classList.remove("hidden");
+      const imgData = state.tpImgs[state.tpFloor];
+      try {
+        if (imgData && imgData.startsWith("data:image")) {
+          const resp = await fetch("/api/parse-passport", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64: imgData, floor: state.tpFloor, mode: "passport" })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.configured && data.result && Array.isArray(data.result.rooms) && data.result.rooms.length) {
+              const res = data.result;
+              const otherFloor = state.isDemoLayout ? [] : state.rooms.filter(r => r.floor !== state.tpFloor);
+              const parsedRooms = res.rooms.map((rm, idx) => ({
+                id: `ai_${state.tpFloor}_${idx}_${Date.now()}`,
+                floor: state.tpFloor,
+                btiNum: idx + 1,
+                name: rm.name || `Комната ${idx + 1}`,
+                type: ["living","kitchen","bath","hall","wardrobe","tech"].includes(rm.type) ? rm.type : "living",
+                x: +(parseFloat(rm.x) || 0).toFixed(2),
+                z: +(parseFloat(rm.z) || 0).toFixed(2),
+                sx: +(Math.max(1.2, parseFloat(rm.sx) || 3.2)).toFixed(2),
+                sz: +(Math.max(1.2, parseFloat(rm.sz) || 3.4)).toFixed(2),
+                w: +(Math.max(1.2, parseFloat(rm.sx) || 3.2)).toFixed(2),
+                d: +(Math.max(1.2, parseFloat(rm.sz) || 3.4)).toFixed(2),
+                area: +(parseFloat(rm.area) || ((parseFloat(rm.sx)||3.2) * (parseFloat(rm.sz)||3.4))).toFixed(1),
+                windows: Array.isArray(rm.windows) ? rm.windows : [],
+                doorSide: rm.doorSide || "bottom",
+                isEntrance: rm.type === "hall"
+              }));
+              state.isDemoLayout = false;
+              state.activeTemplate = "custom";
+              if (res.title) state.title = res.title;
+              if (res.ceilingHeight) state[state.tpFloor === 2 ? "h2" : "h1"] = +res.ceilingHeight;
+              state.rooms = [...otherFloor, ...parsedRooms];
+              state.selected2dRoomId = parsedRooms[0]?.id || null;
+              state.tpView = "trace";
+              rebuildUniversalFurnitureAndMep();
+              ov.classList.add("hidden");
+              setAiScanStatus(`<strong>✓ AI распознал техпаспорт (${parsedRooms.length} помещений)!</strong> Проверьте стены/окна в 2D-конструкторе и переходите к 3D.`, "ok");
+              save(); renderStep1();
+              return;
+            }
+          }
+        }
+      } catch (err) {}
+
+      // Local / Offline graceful mode: open interactive 2D tracer over uploaded photo
       setTimeout(() => {
         ov.classList.add("hidden");
         if (!state.rooms.length) {
-          state.rooms = JSON.parse(JSON.stringify(DEMO_ROOMS));
-          state.isDemoLayout = true;
+          loadPlanTemplate("euro2_58");
+          return;
         }
+        state.tpView = "trace";
+        setAiScanStatus(`<strong>2D-конструктор открыт поверх вашего фото!</strong> Подгоните комнаты, окна и двери под план (для авто-AI добавьте <code>GEMINI_API_KEY</code> в настройках Vercel) — 3D, мебель и электрика построятся автоматически.`, "info");
         save();
         renderStep1();
-      }, 550);
+      }, 420);
     }
 
-    function loadDemoPassport() {
-      state = createDefaultState();
-      state.step = 1;
-      save();
-      renderAll();
-    }
+    function loadDemoPassport() { loadPlanTemplate("house_2f"); }
 
     function clearToBlankProject() {
-      state.title = "Новый объект";
+      state.title = "Моя квартира";
+      state.activeTemplate = "custom";
       state.tpImgs = { 1: "", 2: "" };
       state.isDemoLayout = false;
+      state.tpFloor = 1;
+      state.floorView = "1";
+      state.tpView = "trace";
       state.rooms = [
-        { id: "r1", floor: 1, name: "Гостиная", type: "living", w: 5.2, d: 4.5, area: 23.4 },
-        { id: "r2", floor: 1, name: "Кухня", type: "kitchen", w: 3.6, d: 4.0, area: 14.4 },
-        { id: "r3", floor: 1, name: "Санузел", type: "bath", w: 2.0, d: 2.3, area: 4.6 },
-        { id: "r4", floor: 1, name: "Прихожая", type: "hall", w: 2.5, d: 3.2, area: 8.0 }
+        { id: "r1", floor: 1, btiNum: 1, name: "Гостиная", type: "living", x: 0, z: 0, sx: 4.8, sz: 4.5, w: 4.8, d: 4.5, area: 21.6, windows: ["top"], doorSide: "bottom" },
+        { id: "r2", floor: 1, btiNum: 2, name: "Кухня", type: "kitchen", x: 4.8, z: 0, sx: 3.4, sz: 4.5, w: 3.4, d: 4.5, area: 15.3, windows: ["top"], doorSide: "bottom" },
+        { id: "r3", floor: 1, btiNum: 3, name: "Прихожая", type: "hall", x: 0, z: 4.5, sx: 4.8, sz: 2.3, w: 4.8, d: 2.3, area: 11.0, windows: [], doorSide: "bottom", isEntrance: true },
+        { id: "r4", floor: 1, btiNum: 4, name: "Санузел", type: "bath", x: 4.8, z: 4.5, sx: 3.4, sz: 2.3, w: 3.4, d: 2.3, area: 7.8, windows: [], doorSide: "left" }
       ];
-      state.points = [];
-      state.furniture = [];
-      state.selectedFurnId = null;
+      state.selected2dRoomId = "r1";
+      rebuildUniversalFurnitureAndMep();
       save();
       renderAll();
+      if (window.Three3D?.isReady()) window.Three3D.resetCamera();
     }
 
     function updateRoomField(idx, field, val) {
@@ -1895,17 +2054,30 @@
       if (!r) return;
       if (field === "w" || field === "d") {
         r[field] = Math.max(0.5, parseFloat(val) || 1);
+        if (field === "w") r.sx = r.w;
+        if (field === "d") r.sz = r.d;
         r.area = +(r.w * r.d).toFixed(1);
       } else if (field === "area") r.area = Math.max(0.5, parseFloat(val) || 1);
       else if (field === "floor") r.floor = parseInt(val, 10) || 1;
       else r[field] = val;
+      if (!state.isDemoLayout) rebuildUniversalFurnitureAndMep();
       save();
       renderStep1();
     }
 
     function addCustomRoom() {
-      state.rooms.push({ id: "r_" + Date.now(), floor: state.tpFloor, name: "Комната", type: "living", w: 3.5, d: 4.0, area: 14.0 });
+      const flRooms = state.rooms.filter(r => r.floor === state.tpFloor);
+      const maxX = flRooms.length ? Math.max(...flRooms.map(r => (r.x || 0) + (r.sx || r.w || 3))) : 0;
+      const newR = {
+        id: "r_" + Date.now(), floor: state.tpFloor, btiNum: state.rooms.length + 1,
+        name: "Спальня", type: "living", x: +maxX.toFixed(2), z: 0, sx: 3.4, sz: 4.0, w: 3.4, d: 4.0, area: 13.6,
+        windows: ["top"], doorSide: "bottom"
+      };
+      state.rooms.push(newR);
       state.isDemoLayout = false;
+      state.activeTemplate = "custom";
+      state.selected2dRoomId = newR.id;
+      rebuildUniversalFurnitureAndMep();
       save();
       renderStep1();
     }
@@ -1913,6 +2085,8 @@
     function deleteRoom(idx) {
       state.rooms.splice(idx, 1);
       state.isDemoLayout = false;
+      state.activeTemplate = "custom";
+      rebuildUniversalFurnitureAndMep();
       save();
       renderStep1();
     }
@@ -1938,6 +2112,20 @@
     }
 
     function renderStep1() {
+      // Render starter apartment & house template bar
+      const tplBar = document.getElementById("planTemplatesBar");
+      if (tplBar && typeof PLAN_TEMPLATES !== "undefined") {
+        const curTpl = state.activeTemplate || (state.isDemoLayout ? "house_2f" : "custom");
+        tplBar.innerHTML = Object.values(PLAN_TEMPLATES).map(t => {
+          const act = curTpl === t.id;
+          return `
+            <button onclick="loadPlanTemplate('${t.id}')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs border transition inline-flex items-center gap-1.5 ${act ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-semibold shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">
+              <span>${t.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full ${act ? 'bg-white/20' : 'bg-[var(--surface)] text-[var(--muted)]'}">${t.badge}</span>
+            </button>`;
+        }).join("");
+      }
+
       document.getElementById("projectTitleInput").value = state.title;
       document.getElementById("h1Input").value = state.h1;
       document.getElementById("h2Input").value = state.h2;
@@ -1947,22 +2135,31 @@
         document.getElementById(`tpFloor${f}Btn`).className = state.tpFloor === f
           ? "px-2.5 sm:px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2.5 sm:px-3 py-1 rounded-lg text-[var(--muted)]";
       });
-      [["split","tpViewSplitBtn"],["digital","tpViewDigitalBtn"],["photo","tpViewPhotoBtn"]].forEach(([v, id]) => {
-        document.getElementById(id).className = state.tpView === v
-          ? "px-2 sm:px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2 sm:px-2.5 py-1 rounded-lg text-[var(--muted)]";
+      [["split","tpViewSplitBtn"],["trace","tpViewTraceBtn"],["digital","tpViewDigitalBtn"],["photo","tpViewPhotoBtn"]].forEach(([v, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.className = state.tpView === v
+          ? "px-2 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)]" : "px-2 py-1 rounded-lg text-[var(--muted)]";
       });
 
       const grid = document.getElementById("tpViewerGrid");
       const photoPane = document.getElementById("tpPhotoPane");
       const digPane = document.getElementById("tpDigitalPane");
-      photoPane.classList.toggle("hidden", state.tpView === "digital");
-      digPane.classList.toggle("hidden", state.tpView === "photo");
+      const tracePane = document.getElementById("tpTracePane");
+      const isTrace = state.tpView === "trace";
+      photoPane.classList.toggle("hidden", state.tpView === "digital" || isTrace);
+      digPane.classList.toggle("hidden", state.tpView === "photo" || isTrace);
+      if (tracePane) {
+        tracePane.classList.toggle("hidden", !isTrace);
+        if (isTrace && typeof renderInteractive2DPlanEditor === "function") {
+          renderInteractive2DPlanEditor("tpTracePane");
+        }
+      }
       grid.className = state.tpView === "split" ? "grid grid-cols-1 sm:grid-cols-2 gap-3 relative" : "grid grid-cols-1 gap-3 relative";
 
       const mBtn = document.getElementById("tpMirrorBtn");
       mBtn.className = state.tpMirrored
-        ? "px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]"
-        : "px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]";
+        ? "px-2.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]"
+        : "px-2.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--surface)]";
       document.getElementById("tpMirrorTag").textContent = state.tpMirrored ? "Зеркало ←→" : "Оригинал";
 
       const img = document.getElementById("tpPreviewImg");
@@ -2049,13 +2246,29 @@
       }
     }
 
+    function getPlanBounds(floor) {
+      const geo = getSceneGeometry();
+      const zs = geo.zones.filter(z => z.floor === floor);
+      if (!zs.length) return { minX: 0.04, maxX: 6.46, minZ: 0.04, maxZ: 11.96 };
+      return {
+        minX: Math.min(...zs.map(z => z.x)) + 0.04,
+        maxX: Math.max(...zs.map(z => z.x + z.sx)) - 0.04,
+        minZ: Math.min(...zs.map(z => z.z)) + 0.04,
+        maxZ: Math.max(...zs.map(z => z.z + z.sz)) - 0.04
+      };
+    }
+
     function applyDesignerConcept(conceptId) {
       const c = DESIGNER_CONCEPTS.find(x => x.id === conceptId);
       if (!c) return;
       state.designerConcept = c.id;
       state.layouts = { ...c.layouts };
-      syncFurnitureToLayout(true);
-      syncPointsToLayout();
+      if (state.isDemoLayout) {
+        syncFurnitureToLayout(true);
+        syncPointsToLayout();
+      } else {
+        rebuildUniversalFurnitureAndMep(conceptId);
+      }
       save();
       renderStep2();
     }
@@ -2122,6 +2335,9 @@
         if (focusCam) {
           camTarget.tx = f.x + f.w / 2; camTarget.tz = f.z + f.d / 2; camTarget.ty = 1.0;
           camTarget.dist = Math.min(camTarget.dist, 8.5);
+          if (window.Three3D?.isReady()) {
+            window.Three3D.focusRoom({ floor: f.floor, x: f.x - 1, z: f.z - 1, sx: f.w + 2, sz: f.d + 2 });
+          }
         }
       }
       state.step2Tab = "editor";
@@ -2133,9 +2349,9 @@
       const members = getFurnGroupMembers(id);
       if (!members.length || members[0].locked) return;
       const bnd = getFurnGroupBounds(members);
-      const minX = 0.04, maxX = 6.46, minZ = 0.04, maxZ = 11.96;
-      const clampedDx = Math.max(minX - bnd.x, Math.min(maxX - (bnd.x + bnd.w), dx));
-      const clampedDz = Math.max(minZ - bnd.z, Math.min(maxZ - (bnd.z + bnd.d), dz));
+      const pb = getPlanBounds(members[0].floor);
+      const clampedDx = Math.max(pb.minX - bnd.x, Math.min(pb.maxX - (bnd.x + bnd.w), dx));
+      const clampedDz = Math.max(pb.minZ - bnd.z, Math.min(pb.maxZ - (bnd.z + bnd.d), dz));
       members.forEach(m => {
         m.x = +(m.x + clampedDx).toFixed(2);
         m.z = +(m.z + clampedDz).toFixed(2);
@@ -2198,6 +2414,7 @@
     function duplicateFurniture(id) {
       const members = getFurnGroupMembers(id);
       if (!members.length || members[0].locked) return;
+      const pb = getPlanBounds(members[0].floor);
       const stamp = Date.now();
       const newGroup = members.length > 1 ? `ugrp_${stamp}` : undefined;
       const clones = members.map((m, i) => ({
@@ -2205,8 +2422,8 @@
         id: `uf_${stamp}_${i}`,
         groupId: newGroup,
         userAdded: true,
-        x: +Math.min(6.46 - m.w, m.x + 0.35).toFixed(2),
-        z: +Math.min(11.96 - m.d, m.z + 0.35).toFixed(2)
+        x: +Math.min(pb.maxX - m.w, m.x + 0.35).toFixed(2),
+        z: +Math.min(pb.maxZ - m.d, m.z + 0.35).toFixed(2)
       }));
       state.furniture.push(...clones);
       state.selectedFurnId = clones[0].id;
@@ -2231,12 +2448,13 @@
       const geo = getSceneGeometry();
       const z = geo.zones.find(r => r.name === roomName) || geo.zones[0];
       const floor = z ? z.floor : 1;
-      const cx = z ? z.x + z.sx / 2 : 2.5;
-      const cz = z ? z.z + z.sz / 2 : 2.5;
+      const pb = getPlanBounds(floor);
+      const cx = z ? z.x + z.sx / 2 : (pb.minX + pb.maxX) / 2;
+      const cz = z ? z.z + z.sz / 2 : (pb.minZ + pb.maxZ) / 2;
       let maxW = 0, maxD = 0;
       item.parts.forEach(p => { maxW = Math.max(maxW, p.dx + p.w); maxD = Math.max(maxD, p.dz + p.d); });
-      const baseX = Math.max(0.06, Math.min(6.44 - maxW, cx - maxW / 2));
-      const baseZ = Math.max(0.06, Math.min(11.94 - maxD, cz - maxD / 2));
+      const baseX = Math.max(pb.minX + 0.02, Math.min(pb.maxX - maxW, cx - maxW / 2));
+      const baseZ = Math.max(pb.minZ + 0.02, Math.min(pb.maxZ - maxD, cz - maxD / 2));
       const stamp = Date.now();
       const gid = item.parts.length > 1 ? `ugrp_${stamp}` : undefined;
       const created = item.parts.map((p, i) => ({
@@ -2251,7 +2469,7 @@
         z: +(baseZ + p.dz).toFixed(2),
         w: p.w, h: p.h, d: p.d
       }));
-      if (!Array.isArray(state.furniture)) state.furniture = buildDynamicFurniture(state.layouts);
+      if (!Array.isArray(state.furniture)) state.furniture = state.isDemoLayout ? buildDynamicFurniture(state.layouts) : [];
       state.furniture.push(...created);
       state.selectedFurnId = created[0].id;
       state.floorView = String(floor);
@@ -2262,7 +2480,11 @@
     }
 
     function resetFurnitureToPreset() {
-      syncFurnitureToLayout(false);
+      if (!state.isDemoLayout && window.autoDesignFurnitureForPlan) {
+        rebuildUniversalFurnitureAndMep(state.layouts?.living || "a");
+      } else {
+        syncFurnitureToLayout(false);
+      }
       save(); renderStep2();
     }
 
@@ -2324,26 +2546,62 @@
         }).join("");
       }
 
-      document.getElementById("s2PanelLayout").innerHTML = LAYOUT_PROPOSALS.map(grp => `
-        <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
-          <div class="text-xs font-bold flex justify-between gap-2">
-            <span>${grp.title}</span>
-            <span class="font-mono text-[11px] text-[var(--muted)] shrink-0">${grp.floor} эт.</span>
+      if (state.isDemoLayout) {
+        document.getElementById("s2PanelLayout").innerHTML = LAYOUT_PROPOSALS.map(grp => `
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold flex justify-between gap-2">
+              <span>${grp.title}</span>
+              <span class="font-mono text-[11px] text-[var(--muted)] shrink-0">${grp.floor} эт.</span>
+            </div>
+            <div class="space-y-1">
+              ${grp.options.map(opt => {
+                const active = state.layouts[grp.zone] === opt.id;
+                return `
+                  <button onclick="setLayoutPreset('${grp.zone}','${opt.id}',${grp.floor})" class="w-full text-left p-2 rounded-lg border transition text-xs ${active ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-transparent hover:bg-[var(--card)]/60 text-[var(--muted)]'}">
+                    <div class="flex items-center justify-between">
+                      <span>${active ? '● ' : '○ '}${opt.name}</span>
+                    </div>
+                    <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5 leading-snug">${opt.desc}</div>
+                  </button>`;
+              }).join("")}
+            </div>
           </div>
-          <div class="space-y-1">
-            ${grp.options.map(opt => {
-              const active = state.layouts[grp.zone] === opt.id;
-              return `
-                <button onclick="setLayoutPreset('${grp.zone}','${opt.id}',${grp.floor})" class="w-full text-left p-2 rounded-lg border transition text-xs ${active ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-transparent hover:bg-[var(--card)]/60 text-[var(--muted)]'}">
-                  <div class="flex items-center justify-between">
-                    <span>${active ? '● ' : '○ '}${opt.name}</span>
-                  </div>
-                  <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5 leading-snug">${opt.desc}</div>
-                </button>`;
-            }).join("")}
+        `).join("");
+      } else {
+        const curVar = state.layouts?.living || "family";
+        const uOpts = [
+          { id: "family", name: "Семейный баланс", desc: "Уютная расстановка с широкими проходами ≥80 см и 0 коллизий дверей." },
+          { id: "guests", name: "Гости и простор", desc: "Расширенная обеденная и диванная зона для приёма гостей." },
+          { id: "work", name: "Работа из дома (кабинет)", desc: "Полноценное рабочее место у окна с дневным светом + LAN." }
+        ];
+        document.getElementById("s2PanelLayout").innerHTML = `
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold flex justify-between gap-2">
+              <span>Авто-дизайнер расстановки</span>
+              <span class="font-mono text-[11px] text-[var(--muted)]">${state.rooms.length} комн.</span>
+            </div>
+            <div class="space-y-1">
+              ${uOpts.map(o => `
+                <button onclick="state.layouts.living='${o.id}';rebuildUniversalFurnitureAndMep('${o.id}');renderStep2();" class="w-full text-left p-2 rounded-lg border transition text-xs ${curVar === o.id ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-transparent hover:bg-[var(--card)]/60 text-[var(--muted)]'}">
+                  <div>${curVar === o.id ? '● ' : '○ '}${o.name}</div>
+                  <div class="text-[11px] text-[var(--muted)] font-normal mt-0.5 leading-snug">${o.desc}</div>
+                </button>
+              `).join("")}
+            </div>
           </div>
-        </div>
-      `).join("");
+          <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold">Помещения вашего объекта</div>
+            <div class="space-y-1">
+              ${state.rooms.map(r => `
+                <button onclick="focusRoom('${r.name.replace(/'/g, "\\'")}', ${r.floor})" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition text-xs flex items-center justify-between gap-2">
+                  <span class="font-medium truncate">${r.name}</span>
+                  <span class="font-mono text-[10.5px] text-[var(--muted)] shrink-0">${r.area} м² · ${r.floor} эт.</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
 
       // ---- INTERACTIVE FURNITURE / TV / PLUMBING EDITOR PANEL ----
       const edEl = document.getElementById("s2PanelEditor");
@@ -2425,13 +2683,34 @@
       const auditEl = document.getElementById("s2PanelAudit");
       if (auditEl) {
         const audit = runEngineeringAudit();
+        const liveGeo = typeof runLiveGeometryAudit === "function" ? runLiveGeometryAudit(getSceneGeometry()) : { clashCount: 0, doorCount: audit.summary.doorsCount, clashes: [] };
+        const tabBtn = document.getElementById("s2TabAudit");
+        if (tabBtn) tabBtn.textContent = liveGeo.clashCount > 0 ? `⚠ Коллизии (${liveGeo.clashCount})` : "Аудит ✓";
+
         auditEl.innerHTML = `
-          <div class="p-2.5 rounded-xl border border-[var(--ok)]/40 bg-[var(--ok)]/10 text-xs flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-[var(--fg)]">✓ Инженерный аудит пройден (${audit.summary.passed}/${audit.summary.total})</div>
-              <div class="text-[11px] text-[var(--muted)]">0 коллизий дверей (${audit.summary.doorsCount}/9), стояки, электрика и свет увязаны.</div>
+          ${liveGeo.clashCount > 0 ? `
+            <div class="p-2.5 rounded-xl border-2 border-[var(--err)] bg-[var(--err)]/10 text-xs space-y-2">
+              <div class="font-bold text-[var(--err)]">⚠ Найдены коллизии дверей в 3D (${liveGeo.clashCount})!</div>
+              <div class="space-y-1.5">
+                ${liveGeo.clashes.map(cl => `
+                  <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--err)]/40 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-[var(--fg)]">${cl.label}</div>
+                      <div class="text-[11px] text-[var(--muted)]">${cl.detail}</div>
+                    </div>
+                    <button onclick="selectFurniture('${cl.furnId}', true)" class="shrink-0 px-2 py-1 rounded bg-[var(--err)] text-white text-[10.5px] font-semibold">В 3D</button>
+                  </div>
+                `).join("")}
+              </div>
             </div>
-          </div>
+          ` : `
+            <div class="p-2.5 rounded-xl border border-[var(--ok)]/40 bg-[var(--ok)]/10 text-xs flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-[var(--fg)]">✓ Живой 3D-аудит пройден (0 коллизий!)</div>
+                <div class="text-[11px] text-[var(--muted)]">Проверено дверей: ${liveGeo.doorCount} · ни один шкаф, диван или ТВ не мешает открыванию.</div>
+              </div>
+            </div>
+          `}
           ${audit.sections.map(sec => `
             <div class="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-1.5">
               <div class="text-xs font-bold">${sec.icon} ${sec.title}</div>
@@ -2462,7 +2741,9 @@
       }).join("");
     }
 
-    // ==================== STEP 3: 10 VISUAL STYLE SAMPLES + 60/30/10 COLOR RULE + KIDS PALETTE ====================
+    // ==================== STEP 3: 10 VISUAL STYLE SAMPLES + 60/30/10 COLOR RULE + REAL CV PHOTO PALETTE ====================
+    let lastCvPaletteResult = null;
+
     function setStyle(id) {
       state.styleId = id;
       const st = getStyle();
@@ -2494,8 +2775,67 @@
     }
     function setTier(id) { state.tierId = id; state.budgetOverrides = {}; save(); renderStep3(); }
 
+    async function analyzeUploadedReferences() {
+      const card = document.getElementById("refCvResultCard");
+      if (!state.refs.length) {
+        if (card) {
+          card.classList.remove("hidden");
+          card.innerHTML = `<div class="text-[var(--muted)]">Сначала загрузите 1–5 фото понравившихся интерьеров — алгоритм k-means сразу считает палитру 60/30/10 и подберёт стиль.</div>`;
+        }
+        return;
+      }
+      if (typeof extractPaletteFromImages !== "function") return;
+      const res = await extractPaletteFromImages(state.refs.map(r => r.dataUrl));
+      if (!res) return;
+      lastCvPaletteResult = res;
+      // Auto-apply extracted primary palette and matched style immediately for instant magic!
+      state.palette603010 = { ...res.primary };
+      state.styleId = res.matchedStyleId;
+      save();
+      renderStep3();
+    }
+
+    function applyCvProposal(idx) {
+      if (!lastCvPaletteResult || !lastCvPaletteResult.proposals[idx]) return;
+      const p = lastCvPaletteResult.proposals[idx];
+      state.palette603010 = { base60: p.base60, sec30: p.sec30, acc10: p.acc10 };
+      save(); renderStep3();
+    }
+
+    function renderCvPaletteCard() {
+      const card = document.getElementById("refCvResultCard");
+      if (!card) return;
+      if (!lastCvPaletteResult) { card.classList.add("hidden"); return; }
+      const r = lastCvPaletteResult;
+      card.classList.remove("hidden");
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-[var(--primary)]">✨ Считано с ваших фото (k-means CV):</div>
+          <span class="text-[11px] font-semibold">Стиль: <strong>${r.matchedStyleName}</strong></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10.5px] text-[var(--muted)]">Найденные оттенки:</span>
+          ${r.rawSwatches.map(hex => `<span class="w-4 h-4 rounded-full border border-black/20" title="${hex}" style="background:${hex}"></span>`).join("")}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          ${r.proposals.map((pr, idx) => `
+            <button onclick="applyCvProposal(${idx})" class="text-left p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">
+              <div class="flex h-4 rounded overflow-hidden border border-black/10 mb-1">
+                <span style="width:60%;background:${pr.base60}"></span>
+                <span style="width:30%;background:${pr.sec30}"></span>
+                <span style="width:10%;background:${pr.acc10}"></span>
+              </div>
+              <div class="text-[10.5px] font-semibold truncate">${pr.name}</div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function handleRefUpload(e) {
-      Array.from(e.target.files || []).forEach(file => {
+      const files = Array.from(e.target.files || []);
+      let left = files.length;
+      files.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
           const im = new Image();
@@ -2505,7 +2845,9 @@
             c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
             c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
             state.refs.push({ id: "ref_" + Date.now() + Math.random().toString(36).slice(2,5), dataUrl: c.toDataURL("image/jpeg", 0.78), caption: file.name.replace(/\.[^.]+$/, "").slice(0, 24) });
-            save(); renderStep3();
+            save();
+            if (--left === 0) analyzeUploadedReferences();
+            else renderStep3();
           };
           im.src = ev.target.result;
         };
@@ -2513,10 +2855,11 @@
       });
     }
     function updateRefCaption(i, v) { state.refs[i].caption = v; save(); }
-    function deleteRef(i) { state.refs.splice(i, 1); save(); renderStep3(); }
+    function deleteRef(i) { state.refs.splice(i, 1); if (!state.refs.length) lastCvPaletteResult = null; save(); renderStep3(); }
 
     function renderStep3() {
       const curStyle = getStyle();
+      renderCvPaletteCard();
       const pal = getPalette603010();
       document.getElementById("activeStyleBadge").textContent = curStyle.name;
       document.getElementById("styleNotesInput").value = state.styleNotes;
@@ -2907,26 +3250,12 @@
         if (!Array.isArray(state.furniture)) state.furniture = buildDynamicFurniture(state.layouts);
         return { zones, walls, furniture: state.furniture };
       }
-      const zones = [], walls = [];
       const furniture = Array.isArray(state.furniture) ? state.furniture : [];
-      [1, 2].forEach(fl => {
-        const flRooms = state.rooms.filter(r => r.floor === fl);
-        const h = fl === 1 ? state.h1 : state.h2;
-        let cx = 0, cz = 0, rowMaxD = 0;
-        flRooms.forEach(r => {
-          const rw = Math.max(1.2, parseFloat(r.w) || 3), rd = Math.max(1.2, parseFloat(r.d) || 3);
-          if (cx > 0 && cx + rw > 8.5) { cx = 0; cz += rowMaxD; rowMaxD = 0; }
-          zones.push({ ...r, x: cx, z: cz, sx: rw, sz: rd, mat: (r.type === "kitchen" || r.type === "bath" || r.type === "tech") ? "tile" : "wood" });
-          walls.push(
-            { floor: fl, x1: cx, z1: cz, x2: cx + rw, z2: cz, outer: true, nx: 0, nz: -1, h, openings: [] },
-            { floor: fl, x1: cx + rw, z1: cz, x2: cx + rw, z2: cz + rd, outer: true, nx: 1, nz: 0, h, openings: [] },
-            { floor: fl, x1: cx + rw, z1: cz + rd, x2: cx, z2: cz + rd, outer: true, nx: 0, nz: 1, h, openings: [] },
-            { floor: fl, x1: cx, z1: cz + rd, x2: cx, z2: cz, outer: true, nx: -1, nz: 0, h, openings: [] }
-          );
-          cx += rw; rowMaxD = Math.max(rowMaxD, rd);
-        });
-      });
-      return { zones, walls, furniture };
+      if (typeof buildUniversalWallsFromRooms === "function") {
+        const built = buildUniversalWallsFromRooms(state.rooms, state.h1, state.h2);
+        return { zones: built.zones, walls: built.walls, furniture };
+      }
+      return { zones: state.rooms, walls: [], furniture };
     }
 
     function isFlVis(fl) { return state.floorView === "both" || String(fl) === state.floorView; }
@@ -3684,18 +4013,36 @@
     });
     canvas.addEventListener("wheel", e => { e.preventDefault(); zoomCam(e.deltaY > 0 ? 1.09 : 0.91); }, { passive: false });
 
-    function zoomCam(f) { camTarget.dist = Math.max(3.6, Math.min(28, camTarget.dist * f)); }
-    function rotCam(d) { camTarget.yaw += d; }
+    function setCamMode3d(mode) {
+      if (window.Three3D?.isReady()) {
+        window.Three3D.setCameraMode(mode);
+      } else {
+        if (mode === "top") { camTarget.pitch = 1.42; camTarget.yaw = 0; }
+        else resetCam();
+      }
+    }
+    function zoomCam(f) {
+      camTarget.dist = Math.max(3.6, Math.min(28, camTarget.dist * f));
+      if (window.Three3D?.isReady()) window.Three3D.zoom(f);
+    }
+    function rotCam(d) {
+      camTarget.yaw += d;
+      if (window.Three3D?.isReady()) window.Three3D.rotate(d);
+    }
     function resetCam() {
-      camTarget.tx = 3.25; camTarget.ty = state.floorView === "both" ? 2.8 : 1.2; camTarget.tz = 6.0;
+      const pb = getPlanBounds(state.floorView === "2" ? 2 : 1);
+      camTarget.tx = (pb.minX + pb.maxX) / 2;
+      camTarget.ty = state.floorView === "both" ? 2.8 : 1.2;
+      camTarget.tz = (pb.minZ + pb.maxZ) / 2;
       camTarget.yaw = -0.62; camTarget.pitch = state.floorView === "both" ? 0.48 : 0.72;
       camTarget.dist = state.floorView === "both" ? 19.5 : 15.2;
+      if (window.Three3D?.isReady()) window.Three3D.resetCamera();
     }
     function set3dFloor(fv) { state.floorView = fv; resetCam(); renderStep2(); renderStep5(); }
-    function setWallMode(m) { state.wallMode = m; document.querySelectorAll(".wall-mode-sel").forEach(s => s.value = m); }
-    function toggleFurn(v) { state.showFurn = v; document.querySelectorAll(".chk-furn").forEach(c => c.checked = v); }
+    function setWallMode(m) { state.wallMode = m; document.querySelectorAll(".wall-mode-sel").forEach(s => s.value = m); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
+    function toggleFurn(v) { state.showFurn = v; document.querySelectorAll(".chk-furn").forEach(c => c.checked = v); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function setAtmosphere(a) { state.atmosphere = a; renderStep5(); }
-    function toggleElecLayer(k, v) { state.elecLayers[k] = v; }
+    function toggleElecLayer(k, v) { state.elecLayers[k] = v; if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function setElecTab(t) { state.elecTab = t; renderStep5(); }
     function toggleLightGroup(id) { state.lightsOn[id] = state.lightsOn[id] === false ? true : false; renderStep5(); }
     function setAllLights(v) { LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = v); renderStep5(); }
@@ -3712,6 +4059,18 @@
     }
     function masterOff() { LIGHT_GROUPS.forEach(g => state.lightsOn[g.id] = false); state.atmosphere = "night"; renderStep5(); }
 
+    function resyncMepToFurniture() {
+      if (typeof autoGenerateMepForPlan !== "function") return;
+      const geo = getSceneGeometry();
+      const userAdded = (state.points || []).filter(p => p.userAdded);
+      const fresh = autoGenerateMepForPlan(geo, geo.furniture, state.h1, state.h2);
+      state.points = [...fresh, ...userAdded];
+      state.selectedPointId = state.points[0]?.id || null;
+      save();
+      if (window.Three3D?.invalidate) window.Three3D.invalidate();
+      renderStep5();
+    }
+
     function focusRoom3d(roomId) {
       const geo = getSceneGeometry();
       const z = geo.zones.find(x => x.id === roomId);
@@ -3719,14 +4078,16 @@
       state.floorView = String(z.floor);
       camTarget.tx = z.x + z.sx / 2; camTarget.ty = 1.2; camTarget.tz = z.z + z.sz / 2;
       camTarget.dist = 7.4; camTarget.pitch = 0.46;
+      if (window.Three3D?.isReady()) window.Three3D.focusRoom(z);
       renderStep2(); renderStep5();
     }
 
     function moveElecPointBy(ptId, dx, dz, skipRender) {
       const p = state.points.find(x => x.id === ptId);
       if (!p) return;
-      const nx = +Math.max(0.04, Math.min(6.46, p.x + dx)).toFixed(2);
-      const nz = +Math.max(0.04, Math.min(11.96, p.z + dz)).toFixed(2);
+      const pb = getPlanBounds(p.floor);
+      const nx = +Math.max(pb.minX, Math.min(pb.maxX, p.x + dx)).toFixed(2);
+      const nz = +Math.max(pb.minZ, Math.min(pb.maxZ, p.z + dz)).toFixed(2);
       const rdx = +(nx - p.x).toFixed(2);
       const rdz = +(nz - p.z).toFixed(2);
       p.x = nx; p.z = nz;
@@ -3820,9 +4181,10 @@
       const hMm = Math.max(0, Math.min(ceilMm, Number.isFinite(hMmIn) ? hMmIn : (DEFAULT_ELEC_HEIGHTS[rawKind] ?? 300)));
       const cy = +(hMm / 1000).toFixed(2);
       const label = (labelIn || "").trim() || DEFAULT_ELEC_LABELS[rawKind] || FIXTURE_TYPES[rawKind] || "Новая точка";
+      const pb = getPlanBounds(fl);
       const jitter = ((state.points.length % 5) - 2) * 0.12;
-      const cx = +(Math.max(0.12, Math.min(6.38, (z ? z.x + z.sx * 0.5 : 2.0) + jitter))).toFixed(2);
-      const cz = +(Math.max(0.12, Math.min(11.88, (z ? z.z + z.sz * 0.5 : 2.0) + jitter))).toFixed(2);
+      const cx = +(Math.max(pb.minX + 0.08, Math.min(pb.maxX - 0.08, (z ? z.x + z.sx * 0.5 : (pb.minX + pb.maxX) * 0.5) + jitter))).toFixed(2);
+      const cz = +(Math.max(pb.minZ + 0.08, Math.min(pb.maxZ - 0.08, (z ? z.z + z.sz * 0.5 : (pb.minZ + pb.maxZ) * 0.5) + jitter))).toFixed(2);
 
       const pt = {
         id: "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
@@ -3833,8 +4195,8 @@
         isAc: rawKind === "ac" || (normKind === "power" && label.toLowerCase().includes("конд")),
         sensorType: normKind === "sensor" ? (rawKind === "sensor_gas" || label.toLowerCase().includes("газ") ? "gas" : "water") : undefined,
         lightType: isLightType ? rawKind : undefined,
-        trackSegs: rawKind === "track" ? [[Math.max(0.3, cx - 0.9), cy, cz, Math.min(6.2, cx + 0.9), cy, cz]] : undefined,
-        ledSegs: rawKind === "led" ? [[Math.max(0.3, cx - 0.9), cy, cz, Math.min(6.2, cx + 0.9), cy, cz]] : undefined,
+        trackSegs: rawKind === "track" ? [[Math.max(pb.minX + 0.15, cx - 0.9), cy, cz, Math.min(pb.maxX - 0.15, cx + 0.9), cy, cz]] : undefined,
+        ledSegs: rawKind === "led" ? [[Math.max(pb.minX + 0.15, cx - 0.9), cy, cz, Math.min(pb.maxX - 0.15, cx + 0.9), cy, cz]] : undefined,
         group: isLightType ? (fl === 2 ? "g10" : "g1") : undefined,
         kelvin: isLightType ? 3000 : undefined,
         label,
@@ -4070,15 +4432,21 @@
     }
 
     function loop() {
-      const k = 0.16;
-      cam.tx += (camTarget.tx - cam.tx) * k; cam.ty += (camTarget.ty - cam.ty) * k; cam.tz += (camTarget.tz - cam.tz) * k;
-      cam.yaw += (camTarget.yaw - cam.yaw) * k; cam.pitch += (camTarget.pitch - cam.pitch) * k; cam.dist += (camTarget.dist - cam.dist) * k;
-      draw3d();
+      const usedWebGL = window.Three3D && window.Three3D.isReady() && window.Three3D.renderFrame();
+      if (!usedWebGL) {
+        const k = 0.16;
+        cam.tx += (camTarget.tx - cam.tx) * k; cam.ty += (camTarget.ty - cam.ty) * k; cam.tz += (camTarget.tz - cam.tz) * k;
+        cam.yaw += (camTarget.yaw - cam.yaw) * k; cam.pitch += (camTarget.pitch - cam.pitch) * k; cam.dist += (camTarget.dist - cam.dist) * k;
+        draw3d();
+      }
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/cad-sheets.js?v=6"></script>
+  <script src="/engine-universal.js?v=1"></script>
+  <script src="/engine-three3d.js?v=1"></script>
+  <script src="/cad-sheets.js?v=7"></script>
   <script>
+    if (window.Three3D) window.Three3D.init();
     renderAll();
     loop();
   </script>
