@@ -562,6 +562,7 @@
 
       geo.furniture.forEach(f => {
         if (!isFlVis(f.floor)) return;
+        if (f.role === "stairs" || f.groupId === "grp_stairs") return;
         const yb = (state.floorView === "both" && f.floor === 2) ? FLOOR2_Y : 0;
         const isSel = !showElec && !f.locked && (f.id === state.selectedFurnId || (selG && f.groupId === selG));
         const isClash = !f.locked && (liveAudit.clashFurnIds.has(f.id) || (f.groupId && liveAudit.clashGroupIds.has(f.groupId)));

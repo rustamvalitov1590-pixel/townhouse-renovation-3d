@@ -1800,6 +1800,8 @@
           if (parsed.title === "Жилой дом (2 этажа)") parsed.title = "Мой дизайн-проект";
           if (!Array.isArray(parsed.furniture) || (!parsed.furniture.length && parsed.isDemoLayout)) {
             parsed.furniture = buildDynamicFurniture(parsed.layouts);
+          } else {
+            parsed.furniture = parsed.furniture.filter(f => f && f.role !== "stairs" && f.groupId !== "grp_stairs");
           }
           if (parsed.step2Tab === "rooms") parsed.step2Tab = "editor";
           return parsed;
@@ -4531,7 +4533,7 @@
     }
   </script>
   <script src="/engine-universal.js?v=2"></script>
-  <script src="/engine-three3d.js?v=2"></script>
+  <script src="/engine-three3d.js?v=3"></script>
   <script src="/cad-sheets.js?v=7"></script>
   <script>
     if (window.Three3D) window.Three3D.init();
