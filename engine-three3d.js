@@ -128,12 +128,12 @@
   function initThree() {
     if (typeof THREE === "undefined") return false;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.06;
       renderer.domElement.id = "threeScene3d";
       renderer.domElement.className = "block w-full h-full cursor-grab active:cursor-grabbing";
       renderer.domElement.style.touchAction = "none";
@@ -207,28 +207,38 @@
     const kidsCols = (state.kidsPaletteEnabled && state.kidsColors) ? state.kidsColors : [pal.sec30, pal.acc10];
     const liveAudit = typeof runLiveGeometryAudit === "function" ? runLiveGeometryAudit(geo) : { clashCount: 0, clashFurnIds: new Set(), clashGroupIds: new Set(), clashes: [] };
 
-    // Background sky / atmosphere
-    scene.background = new THREE.Color(isNight ? 0x0b1120 : (isDark ? 0x141a26 : 0xefeae0));
+    // Background sky / architectural atmosphere
+    scene.background = new THREE.Color(isNight ? 0x0c1322 : (isDark ? 0x141a26 : 0xf2ede3));
+    renderer.toneMappingExposure = isNight ? 1.15 : 1.04;
 
-    // Lighting rig
+    // Natural Daylight + Soft Twilight Lighting Rig
     const hemi = new THREE.HemisphereLight(
-      isNight ? 0x334155 : 0xfffcf5,
-      isNight ? 0x0f172a : 0xc4b59d,
-      isNight ? 0.38 : 1.05
+      isNight ? 0x3b4e70 : 0xfefcf8,
+      isNight ? 0x261e17 : 0xd3c4ae,
+      isNight ? 0.50 : 0.94
     );
     lightGroup.add(hemi);
 
-    const sun = new THREE.DirectionalLight(isNight ? 0x64748b : 0xfff7e6, isNight ? 0.22 : 1.05);
     const pc = getPlanCenter(geo);
-    sun.position.set(pc.cx + 9, 14, pc.cz - 8);
+    const sun = new THREE.DirectionalLight(isNight ? 0x7c93b8 : 0xfff4e0, isNight ? 0.18 : 1.15);
+    sun.position.set(pc.cx + 9.5, 13.5, pc.cz - 8.5);
     sun.target.position.set(pc.cx, 0, pc.cz);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
-    sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
-    sun.shadow.bias = -0.0008;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -13; sun.shadow.camera.right = 13;
+    sun.shadow.camera.top = 13; sun.shadow.camera.bottom = -13;
+    sun.shadow.bias = -0.0006;
     lightGroup.add(sun);
     lightGroup.add(sun.target);
+
+    // Subtle cool sky fill light from opposite side for realistic soft architectural daylight bounce
+    if (!isNight) {
+      const skyFill = new THREE.DirectionalLight(0xdbeafe, 0.28);
+      skyFill.position.set(pc.cx - 8, 8, pc.cz + 9);
+      skyFill.target.position.set(pc.cx, 0, pc.cz);
+      lightGroup.add(skyFill);
+      lightGroup.add(skyFill.target);
+    }
 
     // Subtle ground grid plane beneath the house
     const gridHelper = new THREE.GridHelper(32, 32, isNight ? 0x1e293b : 0xc8bfb0, isNight ? 0x111827 : 0xded6c8);
@@ -598,126 +608,311 @@
       });
     }
 
-    // 4. ELECTRICAL, MAGNETIC TRACKS, CHANDELIERS & REAL EVENING POINT LIGHTS (STEP 5)
-    if (showElec) {
-      let activePointLights = 0;
+    // 4. DESIGNER 3D LIGHTING FIXTURES (VISIBLE ON STEP 2 & STEP 5!) + ELECTRICAL POINTS (STEP 5)
+    const showLights3d = showElec ? !!state.elecLayers.lights : true;
+    const isWarmMetal = ["classic", "stone", "warm", "med", "boho"].includes(curStyle.vibe);
+    const metalFixtureMat = new THREE.MeshStandardMaterial({
+      color: isWarmMetal ? 0xc8a368 : 0x1f242c,
+      roughness: isWarmMetal ? 0.28 : 0.36,
+      metalness: isWarmMetal ? 0.78 : 0.62
+    });
+    const cableMat = new THREE.MeshBasicMaterial({ color: isNight ? 0x475569 : 0x64748b });
+    const kelvinToRealHex = (k) => {
+      if (k <= 2750) return 0xffb86c; // warm cozy amber 2700K
+      if (k <= 3100) return 0xffd7a1; // warm white 3000K
+      if (k <= 3600) return 0xffeed6; // soft neutral 3500K
+      return 0xf4f9ff;                // crisp daylight 4000K
+    };
 
-      state.points.forEach(p => {
-        if (!isFlVis(p.floor)) return;
-        if (p.kind === "light" && !state.elecLayers.lights) return;
+    const addLightCone = (parent, x, y, z, topR, botR, h, hex, opacity, flipUp) => {
+      const cMat = new THREE.MeshBasicMaterial({
+        color: hex, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+      });
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, h, 16, 1, true), cMat);
+      cone.position.set(x, flipUp ? y + h / 2 : y - h / 2, z);
+      if (flipUp) cone.rotation.z = Math.PI;
+      parent.add(cone);
+    };
+
+    let activePointLights = 0;
+
+    (state.points || []).forEach(p => {
+      if (!isFlVis(p.floor)) return;
+      const isLight = p.kind === "light";
+      if (!showElec && !isLight) return;
+      if (isLight && !showLights3d) return;
+      if (showElec && !isLight) {
         if (p.kind === "switch" && !state.elecLayers.switches) return;
         if (p.kind === "sensor" && !state.elecLayers.sensors) return;
         if (["socket", "ip44", "tv", "power"].includes(p.kind) && !state.elecLayers.sockets) return;
+      }
 
-        const yb = (state.floorView === "both" && p.floor === 2) ? FLOOR2_Y : 0;
-        const py = yb + p.y;
-        const isSel = p.id === state.selectedPointId;
+      const yb = (state.floorView === "both" && p.floor === 2) ? FLOOR2_Y : 0;
+      const ceilY = yb + (p.floor === 2 ? (state.h2 || 2.85) : (state.h1 || 2.85));
+      const py = yb + p.y;
+      const isSel = showElec && p.id === state.selectedPointId;
 
-        if (p.kind === "light") {
-          const on = state.lightsOn[p.group] !== false;
-          const kc = kelvinColor(p.kelvin);
-          const kHex = new THREE.Color(kc.fill);
-
-          // Track rails
-          if (p.trackSegs) {
-            p.trackSegs.forEach(s => {
-              const l = Math.hypot(s[3] - s[0], s[5] - s[2]);
-              const ang = -Math.atan2(s[5] - s[2], s[3] - s[0]);
-              const rail = new THREE.Mesh(
-                new THREE.BoxGeometry(l, 0.04, 0.05),
-                new THREE.MeshStandardMaterial({ color: isSel ? 0x38bdf8 : 0x111827, emissive: on ? kHex : 0x000000, emissiveIntensity: on ? 0.55 : 0 })
-              );
-              rail.position.set((s[0] + s[3]) / 2, yb + (s[1] + s[4]) / 2, (s[2] + s[5]) / 2);
-              rail.rotation.y = ang;
-              rail.userData = { pickType: "point", id: p.id };
-              worldGroup.add(rail);
-              pickMeshes.push(rail);
-            });
-          }
-
-          // LED strips
-          if (p.ledSegs) {
-            p.ledSegs.forEach(s => {
-              const l = Math.hypot(s[3] - s[0], s[5] - s[2]);
-              const ang = -Math.atan2(s[5] - s[2], s[3] - s[0]);
-              const strip = new THREE.Mesh(
-                new THREE.BoxGeometry(l, 0.025, 0.03),
-                new THREE.MeshBasicMaterial({ color: on ? kHex : 0x64748b })
-              );
-              strip.position.set((s[0] + s[3]) / 2, yb + (s[1] + s[4]) / 2, (s[2] + s[5]) / 2);
-              strip.rotation.y = ang;
-              strip.userData = { pickType: "point", id: p.id };
-              worldGroup.add(strip);
-              pickMeshes.push(strip);
-            });
-          }
-
-          // Fixture body (Ring / Linear / Cascade / Classic / Spot / Sconce / Mirror)
-          const fMat = new THREE.MeshStandardMaterial({
-            color: on ? kHex : 0x64748b,
-            emissive: on ? kHex : 0x000000,
-            emissiveIntensity: on ? (isNight ? 1.4 : 0.8) : 0,
-            roughness: 0.3
-          });
-          let mesh;
-          if (p.lightType === "chandelier_ring") {
-            mesh = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 10, 28), fMat);
-            mesh.rotation.x = Math.PI / 2;
-          } else if (p.lightType === "chandelier_linear") {
-            mesh = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.95), fMat);
-          } else if (p.lightType === "mirror") {
-            mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.65), fMat);
-          } else {
-            mesh = new THREE.Mesh(new THREE.SphereGeometry(p.lightType === "spot" ? 0.09 : 0.14, 14, 10), fMat);
-          }
-          mesh.position.set(p.x, py, p.z);
-          mesh.userData = { pickType: "point", id: p.id };
-          worldGroup.add(mesh);
-          pickMeshes.push(mesh);
-
-          // Real warm/neutral PointLight in Night mode (capped at 10 for 60fps mobile GPU)
-          if (on && isNight && activePointLights < 10 && (p.lightType !== "led" || p.group === "g_k_led")) {
-            const pl = new THREE.PointLight(kHex, 2.2, 6.2, 1.6);
-            pl.position.set(p.x, Math.max(yb + 0.4, py - 0.15), p.z);
-            lightGroup.add(pl);
-            activePointLights++;
-          }
-        } else {
-          // Electrical points (Sockets, IP44, TV+LAN, Switches, AC, Sensors)
-          const col = new THREE.Color(ptColor(p));
-          let geom;
-          if (p.isAc) geom = new THREE.BoxGeometry(0.75, 0.24, 0.20);
-          else if (p.kind === "tv") geom = new THREE.BoxGeometry(0.24, 0.14, 0.14);
-          else if (p.kind === "sensor") geom = new THREE.OctahedronGeometry(0.11);
-          else geom = new THREE.BoxGeometry(0.14, 0.14, 0.14);
-
-          const m = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
-            color: p.isAc ? 0xf8fafc : col,
-            emissive: isSel ? 0x38bdf8 : col,
-            emissiveIntensity: isSel ? 0.7 : 0.25,
-            roughness: 0.35
-          }));
-          m.position.set(p.x, py, p.z);
+      if (isLight) {
+        const on = state.lightsOn[p.group] !== false;
+        const realHex = kelvinToRealHex(p.kelvin || 3000);
+        const kCol = new THREE.Color(realHex);
+        const opalMat = new THREE.MeshStandardMaterial({
+          color: on ? 0xfffcf5 : 0xd6d3cd,
+          emissive: on ? kCol : 0x000000,
+          emissiveIntensity: on ? (isNight ? 1.55 : 0.45) : 0,
+          roughness: 0.22, metalness: 0.04
+        });
+        const selRingMat = isSel ? new THREE.MeshBasicMaterial({ color: 0x38bdf8 }) : null;
+        const fixGroup = new THREE.Group();
+        const markPick = (m) => {
           m.userData = { pickType: "point", id: p.id };
-          worldGroup.add(m);
-          pickMeshes.push(m);
+          if (showElec) pickMeshes.push(m);
+          return m;
+        };
 
-          if (isSel) {
-            const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-            wire.position.copy(m.position);
-            wire.scale.set(1.25, 1.25, 1.25);
-            worldGroup.add(wire);
+        // 1) MAGNETIC TRACK RAIL WITH ARTICULATED CYLINDRICAL SPOTS
+        if (p.trackSegs && p.trackSegs.length) {
+          const trackBodyMat = new THREE.MeshStandardMaterial({ color: isSel ? 0x38bdf8 : 0x161b22, roughness: 0.35, metalness: 0.65 });
+          p.trackSegs.forEach(s => {
+            const l = Math.hypot(s[3] - s[0], s[5] - s[2]);
+            const ang = -Math.atan2(s[5] - s[2], s[3] - s[0]);
+            const mx = (s[0] + s[3]) / 2, my = yb + (s[1] + s[4]) / 2, mz = (s[2] + s[5]) / 2;
+            const segGrp = new THREE.Group();
+            segGrp.position.set(mx, my, mz);
+            segGrp.rotation.y = ang;
+            const rail = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.042, 0.046), trackBodyMat));
+            segGrp.add(rail);
 
-            // Height vertical drop-line to floor
-            const lGeom = new THREE.BufferGeometry().setFromPoints([
-              new THREE.Vector3(p.x, yb + 0.02, p.z),
-              new THREE.Vector3(p.x, py, p.z)
-            ]);
-            worldGroup.add(new THREE.Line(lGeom, new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
-          }
+            // Continuous recessed linear LED module along rail center
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(l * 0.88, 0.012, 0.022), opalMat);
+            strip.position.y = -0.020;
+            segGrp.add(strip);
+
+            // Articulated cylindrical magnetic spotlights (every ~0.8m)
+            const nSpots = Math.max(2, Math.min(5, Math.round(l / 0.85)));
+            for (let i = 0; i < nSpots; i++) {
+              const lx = -l * 0.38 + (l * 0.76) * (nSpots > 1 ? i / (nSpots - 1) : 0.5);
+              const head = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.11, 12), trackBodyMat);
+              head.position.set(lx, -0.075, 0);
+              head.rotation.z = (i % 2 === 0 ? 0.22 : -0.22);
+              segGrp.add(head);
+              const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.01, 10), opalMat);
+              lens.position.set(lx + (i % 2 === 0 ? 0.01 : -0.01), -0.128, 0);
+              segGrp.add(lens);
+              if (on && isNight) addLightCone(segGrp, lx, -0.13, 0, 0.04, 0.52, 1.35, realHex, 0.085, false);
+            }
+            fixGroup.add(segGrp);
+          });
         }
-      });
-    }
+
+        // 2) HIDDEN CURTAIN COVE / KITCHEN APRON LED STRIPS + WALL-WASH GLOW
+        if (p.ledSegs && p.ledSegs.length) {
+          p.ledSegs.forEach(s => {
+            const l = Math.hypot(s[3] - s[0], s[5] - s[2]);
+            const ang = -Math.atan2(s[5] - s[2], s[3] - s[0]);
+            const mx = (s[0] + s[3]) / 2, my = yb + (s[1] + s[4]) / 2, mz = (s[2] + s[5]) / 2;
+            const segGrp = new THREE.Group();
+            segGrp.position.set(mx, my, mz);
+            segGrp.rotation.y = ang;
+            const strip = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.022, 0.028), opalMat));
+            segGrp.add(strip);
+            if (on && isNight) {
+              const washH = p.y > 2.2 ? 0.95 : 0.45;
+              const washMat = new THREE.MeshBasicMaterial({
+                color: realHex, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+              });
+              const wash = new THREE.Mesh(new THREE.PlaneGeometry(l, washH), washMat);
+              wash.position.set(0, -washH / 2, 0);
+              segGrp.add(wash);
+            }
+            fixGroup.add(segGrp);
+          });
+        }
+
+        // 3) DESIGNER FIXTURE BODIES (at main coords + extraCoords for sconces & spots!)
+        const allCoords = [[p.x, p.z], ...(Array.isArray(p.extraCoords) ? p.extraCoords : [])];
+
+        if (p.lightType === "chandelier_ring") {
+          const drop = Math.max(0.22, ceilY - py);
+          const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.035, 20), metalFixtureMat);
+          canopy.position.set(p.x, ceilY - 0.02, p.z);
+          fixGroup.add(canopy);
+          // 3 ultra-thin suspension cables
+          for (let k = 0; k < 3; k++) {
+            const a = (k / 3) * Math.PI * 2;
+            const cx = p.x + Math.cos(a) * 0.34, cz = p.z + Math.sin(a) * 0.34;
+            const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, drop, 6), cableMat);
+            wire.position.set(cx, py + drop / 2, cz);
+            fixGroup.add(wire);
+          }
+          // Outer brushed-metal rim + glowing inner diffuser ring
+          const outerRim = markPick(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.028, 12, 36), metalFixtureMat));
+          outerRim.rotation.x = Math.PI / 2; outerRim.position.set(p.x, py, p.z);
+          fixGroup.add(outerRim);
+          const outerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.018, 10, 36), opalMat);
+          outerGlow.rotation.x = Math.PI / 2; outerGlow.position.set(p.x, py - 0.016, p.z);
+          fixGroup.add(outerGlow);
+          // Second concentric suspended LED ring
+          const innerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.020, 10, 32), opalMat);
+          innerGlow.rotation.x = Math.PI / 2; innerGlow.position.set(p.x, py - 0.13, p.z);
+          fixGroup.add(innerGlow);
+          if (on && isNight) addLightCone(fixGroup, p.x, py - 0.05, p.z, 0.34, 1.35, 1.85, realHex, 0.075, false);
+
+        } else if (p.lightType === "chandelier_cascade") {
+          const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 24), metalFixtureMat);
+          canopy.position.set(p.x, ceilY - 0.02, p.z);
+          fixGroup.add(canopy);
+          // 5 staggered frosted opal glass globes on thin cables (luxury stairwell cascade!)
+          const globes = [
+            [0, 0, 0.85, 0.105], [0.16, 0.10, 0.55, 0.088], [-0.15, 0.12, 1.10, 0.095],
+            [0.10, -0.16, 0.35, 0.082], [-0.13, -0.14, 0.72, 0.090]
+          ];
+          globes.forEach(([ox, oz, len, rad], idx) => {
+            const gy = Math.max(yb + 1.55, ceilY - len);
+            const cLen = ceilY - gy;
+            const cbl = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, cLen, 6), cableMat);
+            cbl.position.set(p.x + ox, gy + cLen / 2, p.z + oz);
+            fixGroup.add(cbl);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.045, 10), metalFixtureMat);
+            cap.position.set(p.x + ox, gy + rad + 0.015, p.z + oz);
+            fixGroup.add(cap);
+            const gMesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), opalMat);
+            gMesh.position.set(p.x + ox, gy, p.z + oz);
+            if (idx === 0) markPick(gMesh);
+            fixGroup.add(gMesh);
+          });
+
+        } else if (p.lightType === "chandelier_linear") {
+          const drop = Math.max(0.25, ceilY - py);
+          [-0.36, 0.36].forEach(oz => {
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, drop, 6), metalFixtureMat);
+            rod.position.set(p.x, py + drop / 2, p.z + oz);
+            fixGroup.add(rod);
+          });
+          const body = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 1.12), metalFixtureMat));
+          body.position.set(p.x, py, p.z);
+          fixGroup.add(body);
+          const diff = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.020, 1.06), opalMat);
+          diff.position.set(p.x, py - 0.028, p.z);
+          fixGroup.add(diff);
+          if (on && isNight) addLightCone(fixGroup, p.x, py - 0.04, p.z, 0.25, 0.95, 1.35, realHex, 0.085, false);
+
+        } else if (p.lightType === "chandelier_classic") {
+          const drop = Math.max(0.18, ceilY - py);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, drop, 8), metalFixtureMat);
+          stem.position.set(p.x, py + drop / 2, p.z);
+          fixGroup.add(stem);
+          const hub = markPick(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), metalFixtureMat));
+          hub.position.set(p.x, py, p.z);
+          fixGroup.add(hub);
+          // 6-globe designer Sputnik brass + opal glass arms
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2;
+            const rx = Math.cos(a) * 0.28, rz = Math.sin(a) * 0.28;
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 6), metalFixtureMat);
+            arm.position.set(p.x + rx / 2, py, p.z + rz / 2);
+            arm.rotation.z = Math.PI / 2;
+            arm.rotation.y = -a;
+            fixGroup.add(arm);
+            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 10), opalMat);
+            globe.position.set(p.x + rx, py + (k % 2 === 0 ? 0.04 : -0.02), p.z + rz);
+            fixGroup.add(globe);
+          }
+          if (on && isNight) addLightCone(fixGroup, p.x, py - 0.08, p.z, 0.25, 1.25, 1.75, realHex, 0.065, false);
+
+        } else if (p.lightType === "sconce") {
+          // Architectural Up-Down Brass/Black Wall Sconce + Dual Wall-Wash Light Cones!
+          allCoords.forEach(([sx, sz], idx) => {
+            const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.24, 14), metalFixtureMat);
+            tube.position.set(sx, py, sz);
+            if (idx === 0) markPick(tube);
+            fixGroup.add(tube);
+            const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.015, 12), opalMat);
+            capTop.position.set(sx, py + 0.125, sz);
+            fixGroup.add(capTop);
+            const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.015, 12), opalMat);
+            capBot.position.set(sx, py - 0.125, sz);
+            fixGroup.add(capBot);
+            if (on && isNight) {
+              addLightCone(fixGroup, sx, py + 0.13, sz, 0.035, 0.28, 0.58, realHex, 0.14, true);
+              addLightCone(fixGroup, sx, py - 0.13, sz, 0.035, 0.30, 0.65, realHex, 0.14, false);
+            }
+          });
+
+        } else if (p.lightType === "mirror") {
+          const halo = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.72, 0.88), opalMat));
+          halo.position.set(p.x, py, p.z);
+          fixGroup.add(halo);
+          const mGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.80), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.08, metalness: 0.85 }));
+          mGlass.position.set(p.x, py, p.z);
+          fixGroup.add(mGlass);
+
+        } else if (p.lightType === "spot") {
+          allCoords.forEach(([sx, sz], idx) => {
+            const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 16), metalFixtureMat);
+            bezel.position.set(sx, py, sz);
+            if (idx === 0) markPick(bezel);
+            fixGroup.add(bezel);
+            const optic = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.012, 14), opalMat);
+            optic.position.set(sx, py - 0.012, sz);
+            fixGroup.add(optic);
+            if (on && isNight) addLightCone(fixGroup, sx, py - 0.02, sz, 0.05, 0.45, 1.25, realHex, 0.055, false);
+          });
+        }
+
+        if (isSel && selRingMat) {
+          const haloSel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.018, 8, 24), selRingMat);
+          haloSel.rotation.x = Math.PI / 2;
+          haloSel.position.set(p.x, py, p.z);
+          fixGroup.add(haloSel);
+        }
+
+        worldGroup.add(fixGroup);
+
+        // Real physically-attenuated warm/neutral PointLight in Evening mode (up to 16 lights!)
+        if (on && isNight && activePointLights < 16) {
+          const isMain = ["chandelier_ring", "chandelier_linear", "chandelier_cascade", "chandelier_classic", "track"].includes(p.lightType);
+          const intensity = isMain ? 2.5 : (p.lightType === "sconce" || p.lightType === "mirror" ? 1.55 : 1.75);
+          const dist = isMain ? 6.8 : 4.6;
+          const pl = new THREE.PointLight(realHex, intensity, dist, 1.65);
+          pl.position.set(p.x, Math.max(yb + 0.45, py - 0.16), p.z);
+          lightGroup.add(pl);
+          activePointLights++;
+        }
+      } else {
+        // Electrical points (Sockets, IP44, TV+LAN, Switches, AC, Sensors — Step 5)
+        const col = new THREE.Color(ptColor(p));
+        let geom;
+        if (p.isAc) geom = new THREE.BoxGeometry(0.75, 0.24, 0.20);
+        else if (p.kind === "tv") geom = new THREE.BoxGeometry(0.24, 0.14, 0.14);
+        else if (p.kind === "sensor") geom = new THREE.OctahedronGeometry(0.11);
+        else geom = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+
+        const m = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
+          color: p.isAc ? 0xf8fafc : col,
+          emissive: isSel ? 0x38bdf8 : col,
+          emissiveIntensity: isSel ? 0.75 : 0.25,
+          roughness: 0.32
+        }));
+        m.position.set(p.x, py, p.z);
+        m.userData = { pickType: "point", id: p.id };
+        worldGroup.add(m);
+        pickMeshes.push(m);
+
+        if (isSel) {
+          const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+          wire.position.copy(m.position);
+          wire.scale.set(1.25, 1.25, 1.25);
+          worldGroup.add(wire);
+
+          const lGeom = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(p.x, yb + 0.02, p.z),
+            new THREE.Vector3(p.x, py, p.z)
+          ]);
+          worldGroup.add(new THREE.Line(lGeom, new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+        }
+      }
+    });
 
     // Update Floating HUD Banner
     updateHud(geo, showElec, liveAudit);
@@ -752,12 +947,16 @@
       rightBadge = `<div class="px-2.5 py-1 rounded-xl bg-red-600 text-white text-[11px] font-bold shadow">
         ⚠ ${liveAudit.clashes[0].label}
       </div>`;
+    } else if (window._lastDragSnapped && (dragKind === "dragFurn" || dragKind === "dragPoint")) {
+      rightBadge = `<div class="px-2.5 py-1 rounded-xl text-white text-[11px] font-bold shadow" style="background:rgba(5,150,105,0.92)">
+        🧲 Прижато к стене (0 мм)
+      </div>`;
     } else if (tCam.mode === "walk") {
       rightBadge = `<div class="px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold shadow" style="background:rgba(4,120,87,0.9)">
         🚶 Режим прогулки (глаза 1.65 м) · крутите обзор мышкой, идите WASD / стрелками
       </div>`;
     } else {
-      rightBadge = `<div class="px-2 py-0.5 rounded-lg text-slate-100 text-[10px] font-mono" style="background:rgba(15,23,42,0.72)">WebGL 3D · 0 коллизий ✓</div>`;
+      rightBadge = `<div class="px-2 py-0.5 rounded-lg text-slate-100 text-[10px] font-mono" style="background:rgba(15,23,42,0.72)">WebGL 3D · ${state.wallSnapEnabled === false ? 'свободно' : '🧲 стены'} · 0 коллизий ✓</div>`;
     }
 
     hudEl.innerHTML = leftBadge + rightBadge;
@@ -1088,7 +1287,7 @@
     }
 
     const showElec = state.step === 5;
-    const isNight = showElec && state.atmosphere === "night";
+    const isNight = state.atmosphere === "night";
     const isDark = document.documentElement.classList.contains("dark");
     const pal = getPalette603010();
     const geo = getSceneGeometry();
@@ -1096,12 +1295,13 @@
     // Cutaway wall refresh bucketed by yaw quadrant + state hash
     const yawQ = Math.round(tCam.yaw * 2);
     const furnHash = (geo.furniture || []).map(f => `${f.id}:${f.x},${f.z},${f.w},${f.d}`).join("|");
-    const ptsHash = showElec ? state.points.map(p => `${p.id}:${p.x},${p.z},${p.hMm},${p.lightType||''}`).join("|") : "";
+    const ptsHash = (state.points || []).map(p => `${p.id}:${p.x},${p.z},${p.hMm},${p.lightType||''},${p.kelvin||''}`).join("|");
     const sig = [
       state.step, state.floorView, state.wallMode, state.showFurn, state.atmosphere,
-      isDark, state.styleId, pal.base60, pal.sec30, pal.acc10, state.kidsPaletteEnabled,
-      (state.kidsColors || []).join(","), state.selectedFurnId, state.selectedPointId,
-      state.dragObjectMode, tCam.mode, yawQ, JSON.stringify(state.elecLayers), JSON.stringify(state.lightsOn),
+      state.wallSnapEnabled, isDark, state.styleId, pal.base60, pal.sec30, pal.acc10,
+      state.kidsPaletteEnabled, (state.kidsColors || []).join(","), state.selectedFurnId,
+      state.selectedPointId, state.dragObjectMode, tCam.mode, yawQ, window._lastDragSnapped,
+      JSON.stringify(state.elecLayers), JSON.stringify(state.lightsOn),
       geo.zones.length, furnHash, ptsHash
     ].join(";");
 
@@ -1114,10 +1314,17 @@
     return true;
   }
 
+  function captureSnapshot() {
+    if (!webglReady || !renderer) return null;
+    renderer.render(scene, camera);
+    try { return renderer.domElement.toDataURL("image/png"); } catch (e) { return null; }
+  }
+
   window.Three3D = {
     init: initThree,
     isReady: () => webglReady,
     renderFrame,
+    captureSnapshot,
     setCameraMode,
     getCameraMode: () => tCam.mode,
     resetCamera,

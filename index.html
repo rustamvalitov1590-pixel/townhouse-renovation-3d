@@ -324,9 +324,12 @@
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
+              <button onclick="toggleWallSnap()" class="wall-snap-btn px-2 py-0.5 rounded-lg border font-semibold transition" title="Магнитное прилипание к стенам и физические коллизии">🧲 Стены</button>
               <button onclick="setCamMode3d('orbit')" data-cm="orbit" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">🎥 3D</button>
               <button onclick="setCamMode3d('walk')" data-cm="walk" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">🚶 Прогулка</button>
               <button onclick="setCamMode3d('top')" data-cm="top" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">📐 Сверху</button>
+              <button onclick="setAtmosphere(state.atmosphere === 'night' ? 'day' : 'night')" class="atmo-toggle-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-semibold" title="Переключить естественный дневной / вечерний свет">☀ День</button>
+              <button onclick="openPhotoRenderModal()" class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold hover:opacity-95" title="Сделать фотореалистичный рендер или HD-снимок текущего ракурса">📸 Фото-рендер</button>
               <label class="inline-flex items-center gap-1 cursor-pointer ml-1">
                 <input type="checkbox" checked onchange="toggleFurn(this.checked)" class="chk-furn accent-[var(--primary)]" />
                 <span>Мебель</span>
@@ -605,10 +608,12 @@
           <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
+              <button onclick="toggleWallSnap()" class="wall-snap-btn px-2 py-0.5 rounded-lg border font-semibold transition" title="Магнитное прилипание электроточек к стенам">🧲 Стены</button>
               <button onclick="setCamMode3d('orbit')" data-cm="orbit" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">🎥 3D</button>
               <button onclick="setCamMode3d('walk')" data-cm="walk" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">🚶 Прогулка</button>
               <button onclick="setCamMode3d('top')" data-cm="top" class="cam-mode-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]">📐 Сверху</button>
               <button onclick="resyncMepToFurniture()" title="Автоматически пересчитать розетки, ТВ, бра и выключатели под текущую расстановку мебели" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-500/25">⚡ К мебели</button>
+              <button onclick="openPhotoRenderModal()" class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold hover:opacity-95" title="Сделать фотореалистичный рендер текущего ракурса">📸 Фото-рендер</button>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('sockets', this.checked)" class="accent-[var(--primary)]" />Розетки/ТВ/AC</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('switches', this.checked)" class="accent-[var(--primary)]" />Выкл.</label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked onchange="toggleElecLayer('lights', this.checked)" class="accent-[var(--primary)]" />Люстры/Треки</label>
@@ -761,6 +766,46 @@
       </div>
     </section>
 
+  <!-- Photorealistic AI Render & HD 3D Snapshot Modal -->
+  <div id="photoRenderModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">📸 Фото-рендер текущего 3D-ракурса</h3>
+          <div id="prMetaText" class="text-[11px] text-[var(--muted)]">Сохраняет точную геометрию стен, мебели и светильников из вашей 3D-камеры</div>
+        </div>
+        <button onclick="closePhotoRenderModal()" class="px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-bold">✕ Закрыть</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold text-[var(--muted)]">1. Снимок вашей 3D-камеры (точная геометрия)</div>
+          <div class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] aspect-video flex items-center justify-center">
+            <img id="prOrigImg" alt="3D снимок" class="w-full h-full object-contain" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold text-[var(--muted)]">2. Фотореалистичный AI-рендер интерьера</div>
+          <div id="prResultBox" class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] aspect-video flex flex-col items-center justify-center p-3 text-center gap-2">
+            <div class="text-xs text-[var(--muted)]">Нажмите кнопку ниже, чтобы превратить этот ракурс в фотореалистичный интерьер с вашим стилем и светом.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="prStatusMsg" class="text-xs text-[var(--muted)] bg-[var(--surface)] border border-[var(--border)] rounded-xl p-2.5 hidden"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="runAiPhotoRender('day')" class="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] text-xs font-semibold">☀ AI-рендер (День)</button>
+          <button onclick="runAiPhotoRender('night')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">🌙 AI-рендер (Вечерний свет)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="downloadCurrentRender('orig')" class="px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">⬇ Скачать 3D PNG</button>
+          <button id="prDownloadAiBtn" onclick="downloadCurrentRender('ai')" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">⬇ Скачать AI-фото</button>
+        </div>
+      </div>
+    </div>
+  </div>
   </main>
 
   <script>
@@ -2320,6 +2365,8 @@
           btn.className = "drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition bg-[var(--surface)] border-[var(--border)] hover:border-[var(--primary)]";
         }
       });
+      if (typeof syncWallSnapButtons === "function") syncWallSnapButtons();
+      if (typeof syncAtmoToggleButtons === "function") syncAtmoToggleButtons();
     }
     function toggleDragObjectMode(forceVal) {
       state.dragObjectMode = typeof forceVal === "boolean" ? forceVal : !state.dragObjectMode;
@@ -2368,16 +2415,27 @@
       renderStep2();
     }
 
-    function moveFurnitureBy(id, dx, dz, skipRender) {
+    function moveFurnitureBy(id, dx, dz, skipRender, opts) {
       const members = getFurnGroupMembers(id);
       if (!members.length || members[0].locked) return;
       const bnd = getFurnGroupBounds(members);
       const pb = getPlanBounds(members[0].floor);
-      const clampedDx = Math.max(pb.minX - bnd.x, Math.min(pb.maxX - (bnd.x + bnd.w), dx));
-      const clampedDz = Math.max(pb.minZ - bnd.z, Math.min(pb.maxZ - (bnd.z + bnd.d), dz));
+      let finalDx = Math.max(pb.minX - bnd.x, Math.min(pb.maxX - (bnd.x + bnd.w), dx));
+      let finalDz = Math.max(pb.minZ - bnd.z, Math.min(pb.maxZ - (bnd.z + bnd.d), dz));
+
+      const usePhysics = !(opts && opts.free) && state.wallSnapEnabled !== false && typeof resolveFurniturePhysics === "function";
+      if (usePhysics) {
+        const res = resolveFurniturePhysics(getSceneGeometry(), members, bnd, dx, dz, pb, { snap: !(opts && opts.noSnap) });
+        finalDx = res.dx;
+        finalDz = res.dz;
+        window._lastDragSnapped = !!res.snapped;
+      } else {
+        window._lastDragSnapped = false;
+      }
+
       members.forEach(m => {
-        m.x = +(m.x + clampedDx).toFixed(2);
-        m.z = +(m.z + clampedDz).toFixed(2);
+        m.x = +(m.x + finalDx).toFixed(2);
+        m.z = +(m.z + finalDz).toFixed(2);
       });
       if (!skipRender) { save(); renderStep2(); }
     }
@@ -4129,7 +4187,123 @@
     function set3dFloor(fv) { state.floorView = fv; resetCam(); renderStep2(); renderStep5(); }
     function setWallMode(m) { state.wallMode = m; document.querySelectorAll(".wall-mode-sel").forEach(s => s.value = m); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function toggleFurn(v) { state.showFurn = v; document.querySelectorAll(".chk-furn").forEach(c => c.checked = v); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
-    function setAtmosphere(a) { state.atmosphere = a; renderStep5(); }
+    function syncWallSnapButtons() {
+      const on = state.wallSnapEnabled !== false;
+      document.querySelectorAll(".wall-snap-btn").forEach(b => {
+        b.textContent = on ? "🧲 Стены: ВКЛ" : "🧲 Стены: выкл";
+        b.className = on
+          ? "wall-snap-btn px-2 py-0.5 rounded-lg border border-emerald-500/60 bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 font-semibold transition"
+          : "wall-snap-btn px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] font-medium transition";
+      });
+    }
+
+    function toggleWallSnap() {
+      state.wallSnapEnabled = state.wallSnapEnabled === false ? true : false;
+      syncWallSnapButtons();
+      if (window.Three3D?.invalidate) window.Three3D.invalidate();
+      save();
+    }
+
+    function syncAtmoToggleButtons() {
+      const isNight = state.atmosphere === "night";
+      document.querySelectorAll(".atmo-toggle-btn").forEach(b => {
+        b.textContent = isNight ? "🌙 Вечер (свет)" : "☀ День";
+        b.className = isNight
+          ? "atmo-toggle-btn px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-semibold border border-indigo-500"
+          : "atmo-toggle-btn px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-semibold";
+      });
+    }
+
+    function setAtmosphere(a) {
+      state.atmosphere = a;
+      syncAtmoToggleButtons();
+      if (window.Three3D?.invalidate) window.Three3D.invalidate();
+      renderStep2();
+      renderStep5();
+    }
+
+    let _prOrigDataUrl = null, _prAiDataUrl = null;
+    function openPhotoRenderModal() {
+      const snap = window.Three3D?.isReady()
+        ? window.Three3D.captureSnapshot()
+        : (document.getElementById("scene3d")?.toDataURL?.("image/png") || null);
+      if (!snap) { alert("Сначала откройте 3D-сцену на шаге 2 или 5."); return; }
+      _prOrigDataUrl = snap;
+      _prAiDataUrl = null;
+      const modal = document.getElementById("photoRenderModal");
+      const origImg = document.getElementById("prOrigImg");
+      const resBox = document.getElementById("prResultBox");
+      const stMsg = document.getElementById("prStatusMsg");
+      const dlAi = document.getElementById("prDownloadAiBtn");
+      const st = getStyle();
+      const pal = getPalette603010();
+      if (origImg) origImg.src = snap;
+      if (dlAi) dlAi.classList.add("hidden");
+      if (stMsg) { stMsg.classList.add("hidden"); stMsg.innerHTML = ""; }
+      document.getElementById("prMetaText").textContent = `Стиль: ${st.name} · Палитра ${pal.base60} / ${pal.sec30} / ${pal.acc10} · ${state.atmosphere === "night" ? "Вечерний свет" : "Дневной свет"}`;
+      if (resBox) resBox.innerHTML = `<div class="text-xs text-[var(--muted)]">Нажмите <strong>«☀ AI-рендер (День)»</strong> или <strong>«🌙 AI-рендер (Вечерний свет)»</strong>, чтобы превратить этот ракурс в фотореалистичную визуализацию, или скачайте HD 3D PNG.</div>`;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closePhotoRenderModal() {
+      const modal = document.getElementById("photoRenderModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function runAiPhotoRender(atmo) {
+      if (!_prOrigDataUrl) return;
+      const resBox = document.getElementById("prResultBox");
+      const stMsg = document.getElementById("prStatusMsg");
+      const dlAi = document.getElementById("prDownloadAiBtn");
+      if (dlAi) dlAi.classList.add("hidden");
+      if (resBox) resBox.innerHTML = `<div class="text-xs font-semibold text-[var(--primary)] animate-pulse">✨ Генерация фотореалистичного рендера (${atmo === "night" ? "вечерний свет" : "естественный день"})...</div><div class="text-[11px] text-[var(--muted)]">Сохраняем точные стены, мебель и светильники вашего кадра</div>`;
+      if (stMsg) stMsg.classList.add("hidden");
+
+      const st = getStyle();
+      const pal = getPalette603010();
+      const lights = (state.points || []).filter(p => p.kind === "light" && isFlVis(p.floor)).slice(0, 8).map(p => p.label).join(", ");
+      try {
+        const resp = await fetch("/api/render-view", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: _prOrigDataUrl,
+            mimeType: "image/png",
+            styleName: st.name,
+            palette: pal,
+            materials: st.materials || {},
+            atmosphere: atmo,
+            roomName: state.addFurnRoom || state.title || "Интерьер",
+            fixturesSummary: lights
+          })
+        });
+        const data = await resp.json();
+        if (data && data.imageDataUrl) {
+          _prAiDataUrl = data.imageDataUrl;
+          if (resBox) resBox.innerHTML = `<img src="${data.imageDataUrl}" alt="AI фото-рендер" class="w-full h-full object-contain" />`;
+          if (dlAi) dlAi.classList.remove("hidden");
+          if (stMsg) { stMsg.classList.remove("hidden"); stMsg.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Готово!</span> Сгенерировано моделью <code>${data.model || "Gemini"}</code> с сохранением вашей 3D-геометрии.`; }
+        } else {
+          const safePrompt = (data.prompt || "").replace(/</g, "&lt;");
+          if (resBox) resBox.innerHTML = `<div class="text-xs font-semibold text-amber-600 dark:text-amber-400">API-ключ Gemini ещё не подключён в Vercel</div><div class="text-[11px] text-[var(--muted)]">Добавьте <code>GEMINI_API_KEY</code> в Vercel → Environment Variables, чтобы фото-рендер работал прямо здесь в 1 клик. А пока можно скачать HD 3D-снимок и скопировать готовый промпт ниже.</div>`;
+          if (stMsg && safePrompt) {
+            stMsg.classList.remove("hidden");
+            stMsg.innerHTML = `<div class="flex items-center justify-between gap-2 mb-1"><span class="font-semibold">Готовый промпт для Gemini / Midjourney:</span><button onclick="navigator.clipboard?.writeText(this.dataset.p);this.textContent='✓ Скопировано';" data-p="${safePrompt.replace(/"/g, '&quot;')}" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold">Копировать</button></div><div class="text-[10.5px] font-mono break-words opacity-85">${safePrompt.slice(0, 320)}...</div>`;
+          }
+        }
+      } catch (e) {
+        if (resBox) resBox.innerHTML = `<div class="text-xs text-[var(--muted)]">Локальный режим (без серверного API): скачайте HD 3D-снимок PNG или откройте на Vercel с <code>GEMINI_API_KEY</code>.</div>`;
+      }
+    }
+
+    function downloadCurrentRender(kind) {
+      const url = kind === "ai" ? _prAiDataUrl : _prOrigDataUrl;
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = kind === "ai" ? "domplan-ai-render.png" : "domplan-3d-view.png";
+      a.click();
+    }
     function toggleElecLayer(k, v) { state.elecLayers[k] = v; if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function setElecTab(t) { state.elecTab = t; renderStep5(); }
     function toggleLightGroup(id) { state.lightsOn[id] = state.lightsOn[id] === false ? true : false; renderStep5(); }
@@ -4176,8 +4350,13 @@
       const p = state.points.find(x => x.id === ptId);
       if (!p) return;
       const pb = getPlanBounds(p.floor);
-      const nx = +Math.max(pb.minX, Math.min(pb.maxX, p.x + dx)).toFixed(2);
-      const nz = +Math.max(pb.minZ, Math.min(pb.maxZ, p.z + dz)).toFixed(2);
+      let nx = +Math.max(pb.minX, Math.min(pb.maxX, p.x + dx)).toFixed(2);
+      let nz = +Math.max(pb.minZ, Math.min(pb.maxZ, p.z + dz)).toFixed(2);
+      if (state.wallSnapEnabled !== false && typeof resolvePointWallSnap === "function") {
+        const sn = resolvePointWallSnap(getSceneGeometry(), p, nx, nz);
+        nx = sn.x; nz = sn.z;
+        window._lastDragSnapped = !!sn.snapped;
+      }
       const rdx = +(nx - p.x).toFixed(2);
       const rdz = +(nz - p.z).toFixed(2);
       p.x = nx; p.z = nz;
@@ -4532,8 +4711,8 @@
       requestAnimationFrame(loop);
     }
   </script>
-  <script src="/engine-universal.js?v=2"></script>
-  <script src="/engine-three3d.js?v=3"></script>
+  <script src="/engine-universal.js?v=3"></script>
+  <script src="/engine-three3d.js?v=4"></script>
   <script src="/cad-sheets.js?v=7"></script>
   <script>
     if (window.Three3D) window.Three3D.init();

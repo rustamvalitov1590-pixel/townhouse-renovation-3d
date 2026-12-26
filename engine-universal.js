@@ -1164,3 +1164,192 @@ function getStairwellInfo(geo) {
   };
 }
 
+// ==================== 9. REAL-TIME SOLID COLLISION & MAGNETIC WALL-SNAP PHYSICS ====================
+function getSolidWallSegments(geo, floor) {
+  const segs = [];
+  (geo.walls || []).forEach(w => {
+    if (w.floor !== floor) return;
+    const ht = w.outer ? 0.07 : 0.045;
+    const isVert = Math.abs(w.x1 - w.x2) < 0.05;
+    const isHoriz = Math.abs(w.z1 - w.z2) < 0.05;
+    if (!isVert && !isHoriz) return;
+    const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
+    if (len < 0.08) return;
+
+    // Split around wide open portals so furniture can pass through open archways/portals
+    const portals = (w.openings || []).filter(o => o.kind === "portal").sort((a, b) => a.t0 - b.t0);
+    const spans = [];
+    let cur = 0;
+    portals.forEach(p => {
+      if (p.t0 > cur + 0.02) spans.push([cur, p.t0]);
+      cur = Math.max(cur, p.t1);
+    });
+    if (cur < 0.98) spans.push([cur, 1]);
+
+    spans.forEach(([t0, t1]) => {
+      if (isVert) {
+        const zA = w.z1 + (w.z2 - w.z1) * t0;
+        const zB = w.z1 + (w.z2 - w.z1) * t1;
+        segs.push({ orient: "v", coord: w.x1, min: Math.min(zA, zB), max: Math.max(zA, zB), ht, outer: !!w.outer });
+      } else {
+        const xA = w.x1 + (w.x2 - w.x1) * t0;
+        const xB = w.x1 + (w.x2 - w.x1) * t1;
+        segs.push({ orient: "h", coord: w.z1, min: Math.min(xA, xB), max: Math.max(xA, xB), ht, outer: !!w.outer });
+      }
+    });
+  });
+  return segs;
+}
+
+function resolveFurniturePhysics(geo, members, bnd, dx, dz, pb, opts = {}) {
+  const floor = members[0].floor;
+  const isRug = members.every(m => m.role === "rug" || m.role === "kids_rug");
+  const snapDist = opts.snap === false ? 0 : (opts.snapDist ?? 0.13);
+  const segs = getSolidWallSegments(geo, floor);
+  const memberIds = new Set(members.map(m => m.id));
+
+  // Build other solid furniture obstacles on the same floor with overlapping Y height
+  const obstacles = [];
+  if (!isRug) {
+    const by0 = bnd.y, by1 = bnd.y + bnd.h;
+    const isChair = members.every(m => m.role === "chair");
+    (geo.furniture || []).forEach(f => {
+      if (f.floor !== floor || memberIds.has(f.id)) return;
+      if (f.role === "rug" || f.role === "kids_rug" || f.role === "stairs") return;
+      if (isChair && f.role === "table_top") return; // allow tucking chair under table
+      const fy0 = f.y, fy1 = f.y + f.h;
+      if (fy1 <= by0 + 0.08 || fy0 >= by1 - 0.08) return; // vertically clear (e.g. TV over console)
+      obstacles.push({ x0: f.x, x1: f.x + f.w, z0: f.z, z1: f.z + f.d, label: f.label });
+    });
+  }
+
+  let x0 = bnd.x, x1 = bnd.x + bnd.w;
+  let z0 = bnd.z, z1 = bnd.z + bnd.d;
+  let snappedX = false, snappedZ = false, blocked = false;
+
+  // --- AXIS 1: RESOLVE X ---
+  let tx0 = Math.max(pb.minX, Math.min(pb.maxX - bnd.w, x0 + dx));
+  let tx1 = tx0 + bnd.w;
+
+  // Solid vertical wall barrier (cannot pass through walls!)
+  segs.forEach(s => {
+    if (s.orient !== "v") return;
+    if (z1 <= s.min + 0.05 || z0 >= s.max - 0.05) return;
+    const leftFace = s.coord - s.ht;
+    const rightFace = s.coord + s.ht;
+    if (x1 <= leftFace + 0.04 && tx1 > leftFace) {
+      tx1 = leftFace; tx0 = tx1 - bnd.w; blocked = true; snappedX = true;
+    } else if (x0 >= rightFace - 0.04 && tx0 < rightFace) {
+      tx0 = rightFace; tx1 = tx0 + bnd.w; blocked = true; snappedX = true;
+    }
+  });
+
+  // Solid furniture-to-furniture barrier along X
+  obstacles.forEach(o => {
+    if (z1 <= o.z0 + 0.04 || z0 >= o.z1 - 0.04) return;
+    if (x1 <= o.x0 + 0.04 && tx1 > o.x0) {
+      tx1 = o.x0; tx0 = tx1 - bnd.w; blocked = true;
+    } else if (x0 >= o.x1 - 0.04 && tx0 < o.x1) {
+      tx0 = o.x1; tx1 = tx0 + bnd.w; blocked = true;
+    }
+  });
+
+  // Magnetic wall-snap along X when user drags close to a wall face!
+  if (snapDist > 0 && Math.abs(dx) > 0.001 && !snappedX) {
+    let bestDelta = Infinity, bestX0 = tx0;
+    segs.forEach(s => {
+      if (s.orient !== "v") return;
+      if (z1 <= s.min + 0.05 || z0 >= s.max - 0.05) return;
+      const leftFace = s.coord - s.ht;
+      const rightFace = s.coord + s.ht;
+      // Only snap in direction of travel or very close
+      const dRight = Math.abs(leftFace - tx1);
+      if (dx > 0 && dRight <= snapDist && tx1 <= leftFace + 0.02 && dRight < bestDelta) {
+        bestDelta = dRight; bestX0 = leftFace - bnd.w;
+      }
+      const dLeft = Math.abs(tx0 - rightFace);
+      if (dx < 0 && dLeft <= snapDist && tx0 >= rightFace - 0.02 && dLeft < bestDelta) {
+        bestDelta = dLeft; bestX0 = rightFace;
+      }
+    });
+    if (bestDelta < Infinity) { tx0 = bestX0; tx1 = tx0 + bnd.w; snappedX = true; }
+  }
+
+  x0 = tx0; x1 = tx1;
+
+  // --- AXIS 2: RESOLVE Z ---
+  let tz0 = Math.max(pb.minZ, Math.min(pb.maxZ - bnd.d, z0 + dz));
+  let tz1 = tz0 + bnd.d;
+
+  // Solid horizontal wall barrier
+  segs.forEach(s => {
+    if (s.orient !== "h") return;
+    if (x1 <= s.min + 0.05 || x0 >= s.max - 0.05) return;
+    const topFace = s.coord - s.ht;
+    const botFace = s.coord + s.ht;
+    if (z1 <= topFace + 0.04 && tz1 > topFace) {
+      tz1 = topFace; tz0 = tz1 - bnd.d; blocked = true; snappedZ = true;
+    } else if (z0 >= botFace - 0.04 && tz0 < botFace) {
+      tz0 = botFace; tz1 = tz0 + bnd.d; blocked = true; snappedZ = true;
+    }
+  });
+
+  // Solid furniture-to-furniture barrier along Z
+  obstacles.forEach(o => {
+    if (x1 <= o.x0 + 0.04 || x0 >= o.x1 - 0.04) return;
+    if (z1 <= o.z0 + 0.04 && tz1 > o.z0) {
+      tz1 = o.z0; tz0 = tz1 - bnd.d; blocked = true;
+    } else if (z0 >= o.z1 - 0.04 && tz0 < o.z1) {
+      tz0 = o.z1; tz1 = tz0 + bnd.d; blocked = true;
+    }
+  });
+
+  // Magnetic wall-snap along Z
+  if (snapDist > 0 && Math.abs(dz) > 0.001 && !snappedZ) {
+    let bestDelta = Infinity, bestZ0 = tz0;
+    segs.forEach(s => {
+      if (s.orient !== "h") return;
+      if (x1 <= s.min + 0.05 || x0 >= s.max - 0.05) return;
+      const topFace = s.coord - s.ht;
+      const botFace = s.coord + s.ht;
+      const dBot = Math.abs(topFace - tz1);
+      if (dz > 0 && dBot <= snapDist && tz1 <= topFace + 0.02 && dBot < bestDelta) {
+        bestDelta = dBot; bestZ0 = topFace - bnd.d;
+      }
+      const dTop = Math.abs(tz0 - botFace);
+      if (dz < 0 && dTop <= snapDist && tz0 >= botFace - 0.02 && dTop < bestDelta) {
+        bestDelta = dTop; bestZ0 = botFace;
+      }
+    });
+    if (bestDelta < Infinity) { tz0 = bestZ0; tz1 = tz0 + bnd.d; snappedZ = true; }
+  }
+
+  return {
+    dx: +(x0 - bnd.x).toFixed(3),
+    dz: +(tz0 - bnd.z).toFixed(3),
+    snapped: snappedX || snappedZ,
+    blocked
+  };
+}
+
+function resolvePointWallSnap(geo, pt, nx, nz) {
+  // Snap wall-mounted points (sockets, switches, TV, sconces, mirrors, AC) neatly onto nearest wall face within 14cm
+  const isWallMounted = pt.kind !== "light" || pt.lightType === "sconce" || pt.lightType === "mirror";
+  if (!isWallMounted) return { x: nx, z: nz, snapped: false };
+  const segs = getSolidWallSegments(geo, pt.floor);
+  let bestD = 0.14, bx = nx, bz = nz, snapped = false;
+  segs.forEach(s => {
+    if (s.orient === "v" && nz >= s.min - 0.05 && nz <= s.max + 0.05) {
+      const fL = s.coord - s.ht - 0.01, fR = s.coord + s.ht + 0.01;
+      if (Math.abs(nx - fL) < bestD) { bestD = Math.abs(nx - fL); bx = fL; bz = nz; snapped = true; }
+      if (Math.abs(nx - fR) < bestD) { bestD = Math.abs(nx - fR); bx = fR; bz = nz; snapped = true; }
+    } else if (s.orient === "h" && nx >= s.min - 0.05 && nx <= s.max + 0.05) {
+      const fT = s.coord - s.ht - 0.01, fB = s.coord + s.ht + 0.01;
+      if (Math.abs(nz - fT) < bestD) { bestD = Math.abs(nz - fT); bx = nx; bz = fT; snapped = true; }
+      if (Math.abs(nz - fB) < bestD) { bestD = Math.abs(nz - fB); bx = nx; bz = fB; snapped = true; }
+    }
+  });
+  return { x: +bx.toFixed(2), z: +bz.toFixed(2), snapped };
+}
+
+
