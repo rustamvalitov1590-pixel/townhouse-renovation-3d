@@ -145,15 +145,15 @@
       scene.add(worldGroup);
       scene.add(lightGroup);
 
-      // Floating HTML HUD badge (selected object / clash alert / walkthrough hint)
+      // Floating HTML HUD badge (bottom thumb zone on mobile, top bar on desktop!)
       hudEl = document.createElement("div");
       hudEl.id = "threeHudBadge";
-      hudEl.className = "pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 z-10";
+      hudEl.className = "pointer-events-none absolute bottom-2 left-2 right-14 lg:top-2.5 lg:bottom-auto lg:left-2.5 lg:right-2.5 flex flex-wrap items-center justify-between gap-1.5 z-10";
 
-      // On-screen First-Person Walk Control Pad (great on mobile & desktop!)
+      // On-screen First-Person Walk Control Pad (left side on mobile so right FAB rail stays clear!)
       walkPadEl = document.createElement("div");
       walkPadEl.id = "threeWalkPad";
-      walkPadEl.className = "hidden absolute bottom-3 right-3 z-10 bg-slate-900/80 backdrop-blur text-white p-2 rounded-2xl border border-white/15 shadow-lg select-none";
+      walkPadEl.className = "hidden absolute bottom-14 left-2.5 lg:bottom-3 lg:left-auto lg:right-3 z-20 bg-slate-900/80 backdrop-blur text-white p-2 rounded-2xl border border-white/15 shadow-lg select-none";
       walkPadEl.innerHTML = `
         <div class="text-[10px] text-center text-sky-300 font-semibold mb-1">Прогулка (WASD)</div>
         <div class="grid grid-cols-3 gap-1 w-28">

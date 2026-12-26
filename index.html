@@ -46,6 +46,61 @@
     .mirror-x { transform: scaleX(-1); }
     canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
+    /* Mobile Thumb-Zone Bottom Sheet & Floating 3D Controls (< 1024px) */
+    @media (max-width: 1023px) {
+      .mobile-sheet {
+        position: fixed !important;
+        left: 0; right: 0; bottom: 56px;
+        z-index: 44;
+        max-height: 70svh;
+        overflow-y: auto;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.28);
+        padding: 10px 12px 14px !important;
+        transform: translateY(125%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      }
+      .mobile-sheet.sheet-open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .mobile-sheet > div { border: none !important; padding: 0 !important; background: transparent !important; }
+    }
+    .mob-fab {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .mob-fab:active { transform: scale(0.92); }
+    .mob-fab-active {
+      background: #0284c7 !important;
+      border-color: #38bdf8 !important;
+      color: #ffffff !important;
+    }
+    .mob-fab-night {
+      background: #4f46e5 !important;
+      border-color: #818cf8 !important;
+      color: #ffffff !important;
+    }
+    .mob-fab-snap {
+      background: #059669 !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+    }
+
     /* Print mode: strict single-page A3 landscape per RP sheet — zero hanging elements or page overflows */
     @page { size: A3 landscape; margin: 6mm; }
     @media print {
@@ -113,33 +168,33 @@
 </head>
 <body class="antialiased">
 
-  <!-- TOP HEADER + 6-STEP PROGRESS -->
+  <!-- TOP HEADER + DESKTOP 6-STEP PROGRESS (on mobile, 6 steps live in the Bottom Thumb Bar!) -->
   <header class="no-print sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center font-bold text-sm shrink-0">3D</div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 sm:py-2.5 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">3D</div>
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base tracking-tight truncate">ДомПлан 3D</div>
-          <div id="headerSubtitle" class="text-[11px] text-[var(--muted)] truncate">Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП</div>
+          <div class="font-bold text-sm sm:text-base tracking-tight truncate leading-tight">ДомПлан 3D</div>
+          <div id="headerSubtitle" class="hidden sm:block text-[11px] text-[var(--muted)] truncate">Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="resetToDemo()" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
-          Демо-объект
+        <button onclick="resetToDemo()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
+          Демо
         </button>
-        <button id="themeBtn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
+        <button id="themeBtn" onclick="toggleTheme()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium border border-[var(--border)] bg-[var(--surface)] hover:opacity-85">
           ☾ Тёмная
         </button>
       </div>
     </div>
 
-    <div class="border-t border-[var(--border)] bg-[var(--card)]">
+    <div class="hidden lg:block border-t border-[var(--border)] bg-[var(--card)]">
       <nav id="stepperBar" class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-5 pt-2.5 sm:pt-5 pb-24 lg:pb-6 space-y-3.5 sm:space-y-5">
 
     <!-- ==================== STEP 1: TECH PASSPORT UPLOAD & DIGITAL COPY ==================== -->
     <section id="step-1" class="step-section space-y-4">
@@ -292,7 +347,7 @@
 
     <!-- ==================== STEP 2: INTERIOR DESIGNER CONCEPTS + 3D MODEL ==================== -->
     <section id="step-2" class="step-section hidden space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div class="hidden lg:flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div class="min-w-0">
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 2 ИЗ 6 · ПЛАНИРОВОЧНЫЕ РЕШЕНИЯ ДИЗАЙНЕРА</div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Дизайнерская расстановка мебели, техники и сантехники в 3D</h1>
@@ -312,16 +367,17 @@
         </div>
       </div>
 
-      <!-- 3 Full-House Designer Proposals -->
-      <div id="designerConceptsBar" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      <!-- 3 Full-House Designer Proposals (Desktop grid; hidden above 3D on mobile so 3D opens instantly!) -->
+      <div id="designerConceptsBar" class="hidden lg:grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
 
-      <!-- Quick Room Camera Bar (frees up a dedicated Редактор tab!) -->
+      <!-- Quick Room Camera Bar (1 compact horizontal strip) -->
       <div id="archCamBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-start">
         <!-- 3D Architecture Viewport -->
         <div class="lg:col-span-7 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
-          <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <!-- Desktop Full Toolbar -->
+          <div class="hidden lg:flex px-3 py-2 border-b border-[var(--border)] flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
               <button onclick="toggleWallSnap()" class="wall-snap-btn px-2 py-0.5 rounded-lg border font-semibold transition" title="Магнитное прилипание к стенам и физические коллизии">🧲 Стены</button>
@@ -343,15 +399,60 @@
               <button onclick="resetCam()" class="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)]">Сброс</button>
             </div>
           </div>
-          <div id="archCanvasHost" class="relative w-full h-[380px] sm:h-[550px] bg-[var(--surface)]"></div>
-          <div class="px-3 py-1.5 border-t border-[var(--border)] text-[11px] text-[var(--muted)] flex flex-wrap items-center justify-between gap-1">
-            <span>Кликните по мебели/ТВ в 3D, чтобы выбрать · включите <strong>«🖐 Двигать»</strong> и тяните прямо по полу</span>
+
+          <!-- 3D Viewport with Mobile Floating Edge Controls (Zero Scrolling!) -->
+          <div id="archCanvasHost" class="relative w-full h-[60svh] min-h-[390px] lg:h-[550px] bg-[var(--surface)]">
+            <!-- Mobile Floating Top-Left Floor Switcher -->
+            <div class="lg:hidden absolute top-2 left-2 z-20 inline-flex p-0.5 rounded-xl border border-white/15 text-[11px] font-bold shadow-lg" style="background:rgba(15,23,42,0.78);backdrop-filter:blur(8px);">
+              <button onclick="set3dFloor('1')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-white" data-f="1">1 эт</button>
+              <button onclick="set3dFloor('2')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-slate-300" data-f="2">2 эт</button>
+              <button onclick="set3dFloor('both')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-slate-300" data-f="both">Оба</button>
+            </div>
+
+            <!-- Mobile Floating Right-Edge Thumb Rail -->
+            <div class="lg:hidden absolute right-2 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+              <button onclick="toggleDragObjectMode()" class="mob-fab mob-drag-fab" title="Двигать мебель / Камера">🖐</button>
+              <button onclick="toggleWallSnap()" class="mob-fab mob-snap-fab" title="Магнит стен">🧲</button>
+              <button onclick="setAtmosphere(state.atmosphere === 'night' ? 'day' : 'night')" class="mob-fab mob-atmo-fab" title="День / Вечер">☀</button>
+              <button onclick="toggleWalkQuick()" class="mob-fab mob-walk-fab" title="Прогулка 1.65м / 3D">🚶</button>
+              <button onclick="openPhotoRenderModal()" class="mob-fab" title="Фото-рендер" style="background:rgba(217,119,6,0.92);border-color:rgba(251,191,36,0.6);">📸</button>
+              <button onclick="resetCam()" class="mob-fab" title="Сброс камеры">↺</button>
+            </div>
+          </div>
+
+          <!-- Mobile Bottom Thumb Action Dock (opens slide-up Bottom Sheet right under the thumb!) -->
+          <div class="lg:hidden p-2 border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+            <button onclick="openMobileSheet('s2','layout')" class="py-2 px-1 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex flex-col items-center gap-0.5 leading-tight shadow-sm">
+              <span class="text-sm">🛋</span><span>Комнаты</span>
+            </button>
+            <button onclick="openMobileSheet('s2','editor')" class="py-2 px-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">➕</span><span>Мебель</span>
+            </button>
+            <button onclick="openMobileSheet('s2','audit')" class="py-2 px-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">✓</span><span>Аудит</span>
+            </button>
+            <button onclick="openMobileSheet('s2','equip')" class="py-2 px-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">⚙</span><span>Техника</span>
+            </button>
+          </div>
+
+          <div class="hidden lg:flex px-3 py-1.5 border-t border-[var(--border)] text-[11px] text-[var(--muted)] flex-wrap items-center justify-between gap-1">
+            <span>Кликните по мебели/ТВ в 3D, чтобы выбрать · тяните мышкой или пальцем прямо по полу</span>
             <button onclick="setStep2Tab('editor')" class="text-[var(--primary)] font-semibold hover:underline">+ Добавить мебель / ТВ</button>
           </div>
         </div>
 
-        <!-- Right: Designer Proposals + Interactive Furniture/TV Editor + Live Audit + Appliances -->
-        <div class="lg:col-span-5 min-w-0 space-y-3">
+        <!-- Right Column (Desktop Side Panel / Mobile Slide-Up Bottom Sheet Drawer!) -->
+        <div id="s2RightCol" class="mobile-sheet lg:col-span-5 min-w-0 space-y-3">
+          <!-- Mobile Bottom Sheet Drag Handle + Done Button -->
+          <div class="lg:hidden flex items-center justify-between gap-2 pb-2 mb-1 border-b border-[var(--border)]">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-1 rounded-full bg-[var(--border)] inline-block"></span>
+              <span class="text-xs font-bold">Настройка 3D-комнаты</span>
+            </div>
+            <button onclick="closeMobileSheets()" class="px-3 py-1 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] text-xs font-bold">✕ В 3D</button>
+          </div>
+
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[11px] font-semibold">
               <button id="s2TabLayout" onclick="setStep2Tab('layout')" class="py-1.5 px-1 rounded-lg truncate">Комнаты</button>
@@ -360,13 +461,13 @@
               <button id="s2TabEquip" onclick="setStep2Tab('equip')" class="py-1.5 px-1 rounded-lg truncate">Техника</button>
             </div>
 
-            <div id="s2PanelLayout" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelEditor" class="hidden space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelAudit" class="hidden space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
-            <div id="s2PanelEquip" class="hidden space-y-2 max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelLayout" class="space-y-2.5 max-h-[50svh] lg:max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelEditor" class="hidden space-y-2.5 max-h-[50svh] lg:max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelAudit" class="hidden space-y-2.5 max-h-[50svh] lg:max-h-[450px] overflow-y-auto pr-1"></div>
+            <div id="s2PanelEquip" class="hidden space-y-2 max-h-[50svh] lg:max-h-[450px] overflow-y-auto pr-1"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="hidden lg:flex flex-wrap items-center justify-between gap-2">
             <button onclick="goStep(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">← Техпаспорт</button>
             <button onclick="goStep(3)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Далее: Стиль и палитра 60/30/10 →</button>
           </div>
@@ -575,8 +676,8 @@
     </section>
 
     <!-- ==================== STEP 5: REALISTIC DESIGN-SYNCED 3D ELECTRICAL, TRACKS & LIGHTS ==================== -->
-    <section id="step-5" class="step-section hidden space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2">
+    <section id="step-5" class="step-section hidden space-y-3 lg:space-y-4">
+      <div class="hidden lg:flex flex-col lg:flex-row lg:items-end justify-between gap-2">
         <div class="min-w-0">
           <div class="text-xs font-mono font-semibold text-[var(--primary)]">ШАГ 5 ИЗ 6 · 3D-ПРЕВЬЮ В ВАШЕМ ДИЗАЙНЕ И ПАЛИТРЕ</div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 break-words">Реалистичная 3D-модель с вашим стилем, мебелью, светом и розетками</h1>
@@ -603,9 +704,9 @@
 
       <div id="elecCamBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-start">
         <div class="lg:col-span-8 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
-          <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="hidden lg:flex px-3 py-2 border-b border-[var(--border)] flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <button onclick="toggleDragObjectMode()" class="drag-mode-btn px-2.5 py-0.5 rounded-lg border font-semibold transition"></button>
               <button onclick="toggleWallSnap()" class="wall-snap-btn px-2 py-0.5 rounded-lg border font-semibold transition" title="Магнитное прилипание электроточек к стенам">🧲 Стены</button>
@@ -629,21 +730,62 @@
             </div>
           </div>
 
-          <div id="elecCanvasHost" class="relative w-full h-[380px] sm:h-[560px] bg-[var(--surface)]">
+          <div id="elecCanvasHost" class="relative w-full h-[60svh] min-h-[390px] lg:h-[560px] bg-[var(--surface)]">
             <canvas id="scene3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+            <!-- Mobile Floating Top-Left Floor Switcher -->
+            <div class="lg:hidden absolute top-2 left-2 z-20 inline-flex p-0.5 rounded-xl border border-white/15 text-[11px] font-bold shadow-lg" style="background:rgba(15,23,42,0.78);backdrop-filter:blur(8px);">
+              <button onclick="set3dFloor('1')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-white" data-f="1">1 эт</button>
+              <button onclick="set3dFloor('2')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-slate-300" data-f="2">2 эт</button>
+              <button onclick="set3dFloor('both')" class="f3d-mob-btn px-2.5 py-1 rounded-lg text-slate-300" data-f="both">Оба</button>
+            </div>
+            <!-- Mobile Floating Right-Edge Thumb Rail -->
+            <div class="lg:hidden absolute right-2 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+              <button onclick="toggleDragObjectMode()" class="mob-fab mob-drag-fab" title="Двигать точки / Камера">🖐</button>
+              <button onclick="toggleWallSnap()" class="mob-fab mob-snap-fab" title="Магнит стен">🧲</button>
+              <button onclick="setAtmosphere(state.atmosphere === 'night' ? 'day' : 'night')" class="mob-fab mob-atmo-fab" title="День / Вечер">☀</button>
+              <button onclick="toggleWalkQuick()" class="mob-fab mob-walk-fab" title="Прогулка 1.65м / 3D">🚶</button>
+              <button onclick="openPhotoRenderModal()" class="mob-fab" title="Фото-рендер" style="background:rgba(217,119,6,0.92);border-color:rgba(251,191,36,0.6);">📸</button>
+              <button onclick="resetCam()" class="mob-fab" title="Сброс камеры">↺</button>
+            </div>
           </div>
-          <div class="px-2.5 py-2 border-t border-[var(--border)] bg-[var(--card)] flex flex-wrap gap-1.5">
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f59e0b"></span>220V</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#06b6d4"></span>IP44</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6366f1"></span>ТВ+LAN</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#10b981"></span>Выкл.</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f43f5e"></span>Силовой/AC</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-3 h-1 inline-block bg-slate-800 border border-amber-400"></span>Трек</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 inline-block" style="background:#9333ea"></span>Датчики</span>
+
+          <!-- Mobile Bottom Thumb Action Dock for Electrical & Lighting -->
+          <div class="lg:hidden p-2 border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+            <button onclick="openMobileSheet('s5','lights')" class="py-2 px-1 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex flex-col items-center gap-0.5 leading-tight shadow-sm">
+              <span class="text-sm">💡</span><span>Свет</span>
+            </button>
+            <button onclick="openMobileSheet('s5','add')" class="py-2 px-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">➕</span><span>Точка</span>
+            </button>
+            <button onclick="openMobileSheet('s5','inspect')" class="py-2 px-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">⚙</span><span>Свойства</span>
+            </button>
+            <button onclick="resyncMepToFurniture()" class="py-2 px-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 flex flex-col items-center gap-0.5 leading-tight">
+              <span class="text-sm">⚡</span><span>К мебели</span>
+            </button>
+          </div>
+
+          <div class="px-2.5 py-1.5 border-t border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f59e0b"></span>220V</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#06b6d4"></span>IP44</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6366f1"></span>ТВ+LAN</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#10b981"></span>Выкл.</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#f43f5e"></span>Силовой/AC</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-3 h-1 inline-block bg-slate-800 border border-amber-400"></span>Трек</span>
+            <span class="shrink-0 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-[var(--surface)] border border-[var(--border)] inline-flex items-center gap-1"><span class="w-2 h-2 rotate-45 inline-block" style="background:#9333ea"></span>Датчики</span>
           </div>
         </div>
 
-        <div class="lg:col-span-4 min-w-0 space-y-3">
+        <div id="s5RightCol" class="mobile-sheet lg:col-span-4 min-w-0 space-y-3">
+          <!-- Mobile Bottom Sheet Drag Handle + Done Button -->
+          <div class="lg:hidden flex items-center justify-between gap-2 pb-2 mb-1 border-b border-[var(--border)]">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-1 rounded-full bg-[var(--border)] inline-block"></span>
+              <span class="text-xs font-bold">Свет и электрика</span>
+            </div>
+            <button onclick="closeMobileSheets()" class="px-3 py-1 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] text-xs font-bold">✕ В 3D</button>
+          </div>
+
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
             <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold">
               <button id="eTabInspect" onclick="setElecTab('inspect')" class="py-1.5 rounded-lg">Точка</button>
@@ -663,7 +805,7 @@
                   <button onclick="masterOff()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">Мастер ВЫКЛ</button>
                 </div>
               </div>
-              <div id="lightGroupsWrap" class="space-y-1.5 max-h-[410px] overflow-y-auto pr-1"></div>
+              <div id="lightGroupsWrap" class="space-y-1.5 max-h-[45svh] lg:max-h-[410px] overflow-y-auto pr-1"></div>
             </div>
 
             <div id="ePanelAdd" class="hidden space-y-2.5 text-xs">
@@ -807,6 +949,12 @@
     </div>
   </div>
   </main>
+
+  <!-- Mobile Bottom Sheet Backdrop (tap outside to close drawer) -->
+  <div id="mobileSheetBackdrop" onclick="closeMobileSheets()" class="hidden lg:hidden fixed inset-0 z-[43] bg-black/45 backdrop-blur-[1px] no-print"></div>
+
+  <!-- Fixed Thumb-Zone Bottom 6-Step Navigation Bar (Mobile & Tablet < 1024px) -->
+  <nav id="mobileBottomNav" class="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-6 gap-0.5 shadow-[0_-6px_20px_rgba(0,0,0,0.08)]"></nav>
 
   <script>
     // ==================== 1. STEPS & CASCADING GEOGRAPHY (COUNTRY -> REGION -> CITY) ====================
@@ -1891,15 +2039,78 @@
       localStorage.setItem("domplan_theme", dark ? "dark" : "light");
       document.getElementById("themeBtn").textContent = dark ? "☀ Светлая" : "☾ Тёмная";
     }
-    function goStep(n) { state.step = n; save(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    function resetToDemo() { state = createDefaultState(); save(); renderAll(); }
+    const MOBILE_NAV_ITEMS = [
+      { n: 1, icon: "📄", short: "План" },
+      { n: 2, icon: "🏠", short: "3D" },
+      { n: 3, icon: "🎨", short: "Стиль" },
+      { n: 4, icon: "💰", short: "Смета" },
+      { n: 5, icon: "💡", short: "Свет" },
+      { n: 6, icon: "📐", short: "Альбом" }
+    ];
+
+    function openMobileSheet(which, tab) {
+      closeMobileSheets();
+      if (which === "s2" && tab) setStep2Tab(tab);
+      if (which === "s5" && tab) setElecTab(tab);
+      const col = document.getElementById(which === "s2" ? "s2RightCol" : "s5RightCol");
+      const bd = document.getElementById("mobileSheetBackdrop");
+      if (col) col.classList.add("sheet-open");
+      if (bd) bd.classList.remove("hidden");
+    }
+
+    function closeMobileSheets() {
+      ["s2RightCol", "s5RightCol"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("sheet-open");
+      });
+      const bd = document.getElementById("mobileSheetBackdrop");
+      if (bd) bd.classList.add("hidden");
+    }
+
+    function toggleWalkQuick() {
+      const cur = window.Three3D?.getCameraMode ? window.Three3D.getCameraMode() : "orbit";
+      setCamMode3d(cur === "walk" ? "orbit" : "walk");
+      syncMobileFabs();
+    }
+
+    function syncMobileFabs() {
+      document.querySelectorAll(".f3d-mob-btn").forEach(b => {
+        const act = b.dataset.f === state.floorView;
+        b.className = act
+          ? "f3d-mob-btn px-2.5 py-1 rounded-lg bg-[#0284c7] text-white font-bold shadow"
+          : "f3d-mob-btn px-2.5 py-1 rounded-lg text-slate-300 font-semibold";
+      });
+      document.querySelectorAll(".mob-drag-fab").forEach(b => {
+        b.textContent = state.dragObjectMode ? "🖐" : "🔄";
+        b.classList.toggle("mob-fab-active", !!state.dragObjectMode);
+      });
+      document.querySelectorAll(".mob-snap-fab").forEach(b => {
+        b.classList.toggle("mob-fab-snap", state.wallSnapEnabled !== false);
+      });
+      document.querySelectorAll(".mob-atmo-fab").forEach(b => {
+        const isNight = state.atmosphere === "night";
+        b.textContent = isNight ? "🌙" : "☀";
+        b.classList.toggle("mob-fab-night", isNight);
+      });
+      const isWalk = window.Three3D?.getCameraMode && window.Three3D.getCameraMode() === "walk";
+      document.querySelectorAll(".mob-walk-fab").forEach(b => {
+        b.textContent = isWalk ? "🎥" : "🚶";
+        b.classList.toggle("mob-fab-snap", !!isWalk);
+      });
+    }
+
+    function goStep(n) { closeMobileSheets(); state.step = n; save(); renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function resetToDemo() { closeMobileSheets(); state = createDefaultState(); save(); renderAll(); }
     function updateMeta(k, v) { state[k] = v; save(); renderStepper(); if (state.step === 1) renderDigitalPassportCopy(); }
 
     function renderStepper() {
       document.getElementById("themeBtn").textContent = document.documentElement.classList.contains("dark") ? "☀ Светлая" : "☾ Тёмная";
-      document.getElementById("headerSubtitle").textContent = window.innerWidth < 640
-        ? "3D-дизайн, смета и альбом РП"
-        : "Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП";
+      const subEl = document.getElementById("headerSubtitle");
+      if (subEl) {
+        subEl.textContent = window.innerWidth < 640
+          ? "3D-дизайн, смета и альбом РП"
+          : "Техпаспорт → 3D-модель → Расстановка → Смета → Электрика → Альбом РП";
+      }
 
       document.getElementById("stepperBar").innerHTML = STEPS.map(s => {
         const active = s.n === state.step, passed = s.n < state.step;
@@ -1909,6 +2120,18 @@
           : "bg-transparent text-[var(--muted)] border-transparent hover:bg-[var(--surface)]";
         return `<button onclick="goStep(${s.n})" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs border transition ${cls}">${s.label}</button>`;
       }).join("");
+
+      const mobNav = document.getElementById("mobileBottomNav");
+      if (mobNav) {
+        mobNav.innerHTML = MOBILE_NAV_ITEMS.map(item => {
+          const active = item.n === state.step;
+          return `
+            <button onclick="goStep(${item.n})" class="flex flex-col items-center justify-center py-1 rounded-xl transition ${active ? 'bg-[var(--primary)] text-[var(--primary-fg)] font-bold shadow-sm' : 'text-[var(--muted)] hover:text-[var(--fg)]'}">
+              <span class="text-base leading-none">${item.icon}</span>
+              <span class="text-[10px] leading-tight mt-0.5 truncate max-w-full">${item.short}</span>
+            </button>`;
+        }).join("");
+      }
 
       document.querySelectorAll(".step-section").forEach(el => el.classList.toggle("hidden", el.id !== "step-" + state.step));
 
@@ -1920,6 +2143,7 @@
         const h5 = document.getElementById("elecCanvasHost");
         if (canvas.parentElement !== h5) h5.prepend(canvas);
       }
+      syncMobileFabs();
     }
 
     // ==================== STEP 1: TECH PASSPORT & VECTOR DIGITAL COPY ====================
@@ -2367,6 +2591,7 @@
       });
       if (typeof syncWallSnapButtons === "function") syncWallSnapButtons();
       if (typeof syncAtmoToggleButtons === "function") syncAtmoToggleButtons();
+      if (typeof syncMobileFabs === "function") syncMobileFabs();
     }
     function toggleDragObjectMode(forceVal) {
       state.dragObjectMode = typeof forceVal === "boolean" ? forceVal : !state.dragObjectMode;
@@ -2561,6 +2786,7 @@
         window.Three3D.invalidate();
         if (z) window.Three3D.focusRoom(z);
       }
+      if (window.innerWidth < 1024) closeMobileSheets();
       save(); renderStep2();
     }
 
@@ -2581,6 +2807,7 @@
         window.Three3D.invalidate();
         window.Three3D.focusRoom(z);
       }
+      if (window.innerWidth < 1024) closeMobileSheets();
       save(); renderStep2();
     }
 
@@ -4184,7 +4411,7 @@
       camTarget.dist = state.floorView === "both" ? 19.5 : 15.2;
       if (window.Three3D?.isReady()) window.Three3D.resetCamera();
     }
-    function set3dFloor(fv) { state.floorView = fv; resetCam(); renderStep2(); renderStep5(); }
+    function set3dFloor(fv) { state.floorView = fv; resetCam(); renderStep2(); renderStep5(); if (typeof syncMobileFabs === "function") syncMobileFabs(); }
     function setWallMode(m) { state.wallMode = m; document.querySelectorAll(".wall-mode-sel").forEach(s => s.value = m); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function toggleFurn(v) { state.showFurn = v; document.querySelectorAll(".chk-furn").forEach(c => c.checked = v); if (window.Three3D?.invalidate) window.Three3D.invalidate(); }
     function syncWallSnapButtons() {
@@ -4200,6 +4427,7 @@
     function toggleWallSnap() {
       state.wallSnapEnabled = state.wallSnapEnabled === false ? true : false;
       syncWallSnapButtons();
+      if (typeof syncMobileFabs === "function") syncMobileFabs();
       if (window.Three3D?.invalidate) window.Three3D.invalidate();
       save();
     }
@@ -4480,6 +4708,7 @@
       state.elecTab = "inspect";
       camTarget.tx = cx; camTarget.tz = cz; camTarget.ty = 1.2;
       camTarget.dist = Math.min(camTarget.dist, 9.0);
+      if (window.innerWidth < 1024) closeMobileSheets();
       save(); renderStep5();
     }
 
@@ -4712,7 +4941,7 @@
     }
   </script>
   <script src="/engine-universal.js?v=3"></script>
-  <script src="/engine-three3d.js?v=4"></script>
+  <script src="/engine-three3d.js?v=5"></script>
   <script src="/cad-sheets.js?v=7"></script>
   <script>
     if (window.Three3D) window.Three3D.init();
