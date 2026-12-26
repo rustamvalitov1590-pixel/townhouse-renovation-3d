@@ -4733,10 +4733,59 @@
       createCustomElecPoint(roomName, rawKind, hMm, label);
     }
 
+    function rotateElecPoint(ptId, deg = 90) {
+      const p = state.points.find(x => x.id === ptId);
+      if (!p) return;
+      p.rot = ((p.rot || 0) + deg + 360) % 360;
+      const rad = (deg * Math.PI) / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const pb = getPlanBounds(p.floor);
+      const rotPt = (x, z) => {
+        const dx = x - p.x, dz = z - p.z;
+        const rx = p.x + dx * cos - dz * sin;
+        const rz = p.z + dx * sin + dz * cos;
+        return [
+          +(Math.max(pb.minX + 0.04, Math.min(pb.maxX - 0.04, rx))).toFixed(2),
+          +(Math.max(pb.minZ + 0.04, Math.min(pb.maxZ - 0.04, rz))).toFixed(2)
+        ];
+      };
+      if (Array.isArray(p.trackSegs)) {
+        p.trackSegs = p.trackSegs.map(s => {
+          const [x1, z1] = rotPt(s[0], s[2]);
+          const [x2, z2] = rotPt(s[3], s[5]);
+          return [x1, s[1], z1, x2, s[4], z2];
+        });
+      }
+      if (Array.isArray(p.ledSegs)) {
+        p.ledSegs = p.ledSegs.map(s => {
+          const [x1, z1] = rotPt(s[0], s[2]);
+          const [x2, z2] = rotPt(s[3], s[5]);
+          return [x1, s[1], z1, x2, s[4], z2];
+        });
+      }
+      if (Array.isArray(p.extraCoords)) {
+        p.extraCoords = p.extraCoords.map(([ex, ez]) => rotPt(ex, ez));
+      }
+      save();
+      if (window.Three3D) window.Three3D.invalidate();
+      if (state.step === 5) renderStep5();
+      else if (state.step === 2) renderStep2();
+      else if (state.step === 6) renderStep6();
+    }
+
     function deleteElecPoint(id) {
       state.points = state.points.filter(p => p.id !== id);
-      state.selectedPointId = state.points[0]?.id || null;
-      save(); renderStep5();
+      if (state.step === 5) {
+        const nextVis = state.points.find(p => isFlVis(p.floor)) || state.points[0] || null;
+        state.selectedPointId = nextVis ? nextVis.id : null;
+      } else {
+        state.selectedPointId = null;
+      }
+      save();
+      if (window.Three3D) window.Three3D.invalidate();
+      if (state.step === 5) renderStep5();
+      else if (state.step === 2) renderStep2();
+      else if (state.step === 6) renderStep6();
     }
 
     function renderStep5() {
@@ -4790,11 +4839,18 @@
                 <div class="text-[var(--muted)]">${p.floor} этаж · ${p.room}</div>
                 <input type="text" value="${p.label}" onchange="updateElecPointProp('${p.id}','label',this.value)" class="mt-0.5 w-full px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] font-bold text-xs" />
               </div>
-              <button onclick="deleteElecPoint('${p.id}')" class="shrink-0 text-[11px] text-[var(--err)] hover:underline pt-1">Удалить</button>
+              <button onclick="deleteElecPoint('${p.id}')" class="shrink-0 px-2 py-1 mt-4 rounded-lg text-[11px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20">🗑 Удалить</button>
             </div>
 
-            <!-- Move point with arrows or drag in 3D -->
+            <!-- Rotate & Move point with buttons or drag in 3D -->
             <div class="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--border)]">
+                <span class="font-semibold text-[11px]">Поворот: <span class="font-mono text-[var(--primary)]">${p.rot || 0}°</span></span>
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="rotateElecPoint('${p.id}', 45)" class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold text-[11px] hover:border-[var(--primary)]">↻ 45°</button>
+                  <button onclick="rotateElecPoint('${p.id}', 90)" class="px-2.5 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-[11px]">↻ Повернуть 90°</button>
+                </div>
+              </div>
               <div class="flex items-center justify-between gap-1">
                 <span class="font-semibold text-[11px]">Перемещение (шаг 10 см)</span>
                 <div class="inline-flex items-center gap-1">
@@ -4950,8 +5006,8 @@
     }
   </script>
   <script src="/engine-universal.js?v=3"></script>
-  <script src="/engine-three3d.js?v=6"></script>
-  <script src="/cad-sheets.js?v=9"></script>
+  <script src="/engine-three3d.js?v=7"></script>
+  <script src="/cad-sheets.js?v=10"></script>
   <script>
     if (window.Three3D) window.Three3D.init();
     renderAll();

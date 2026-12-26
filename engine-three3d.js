@@ -688,7 +688,10 @@
       const yb = (state.floorView === "both" && p.floor === 2) ? FLOOR2_Y : 0;
       const ceilY = yb + (p.floor === 2 ? (state.h2 || 2.85) : (state.h1 || 2.85));
       const py = yb + p.y;
-      const isSel = showElec && p.id === state.selectedPointId;
+      const isMirror = p.lightType === "mirror";
+      const canPickHere = showElec || isMirror;
+      const isSel = canPickHere && p.id === state.selectedPointId;
+      const rotRad = ((p.rot || 0) * Math.PI) / 180;
 
       if (isLight) {
         const on = state.lightsOn[p.group] !== false;
@@ -703,8 +706,8 @@
         const selRingMat = isSel ? new THREE.MeshBasicMaterial({ color: 0x38bdf8 }) : null;
         const fixGroup = new THREE.Group();
         const markPick = (m) => {
-          m.userData = { pickType: "point", id: p.id };
-          if (showElec) pickMeshes.push(m);
+          m.userData = { pickType: "point", id: p.id, isMirror };
+          if (canPickHere) pickMeshes.push(m);
           return m;
         };
 
@@ -718,19 +721,19 @@
             const segGrp = new THREE.Group();
             segGrp.position.set(mx, my, mz);
             segGrp.rotation.y = ang;
-            const rail = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.042, 0.046), trackBodyMat));
+            const rail = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.048, 0.056), trackBodyMat));
             segGrp.add(rail);
 
             // Continuous recessed linear LED module along rail center
-            const strip = new THREE.Mesh(new THREE.BoxGeometry(l * 0.88, 0.012, 0.022), opalMat);
-            strip.position.y = -0.020;
+            const strip = markPick(new THREE.Mesh(new THREE.BoxGeometry(l * 0.88, 0.012, 0.022), opalMat));
+            strip.position.y = -0.022;
             segGrp.add(strip);
 
             // Articulated cylindrical magnetic spotlights (every ~0.8m)
             const nSpots = Math.max(2, Math.min(5, Math.round(l / 0.85)));
             for (let i = 0; i < nSpots; i++) {
               const lx = -l * 0.38 + (l * 0.76) * (nSpots > 1 ? i / (nSpots - 1) : 0.5);
-              const head = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.11, 12), trackBodyMat);
+              const head = markPick(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.11, 12), trackBodyMat));
               head.position.set(lx, -0.075, 0);
               head.rotation.z = (i % 2 === 0 ? 0.22 : -0.22);
               segGrp.add(head);
@@ -746,28 +749,41 @@
         // 2) HIDDEN CURTAIN COVE / KITCHEN APRON LED STRIPS + WALL-WASH GLOW
         if (p.ledSegs && p.ledSegs.length) {
           p.ledSegs.forEach(s => {
-            const l = Math.hypot(s[3] - s[0], s[5] - s[2]);
-            const ang = -Math.atan2(s[5] - s[2], s[3] - s[0]);
+            const dx = s[3] - s[0], dy = s[4] - s[1], dz = s[5] - s[2];
+            const len3 = Math.hypot(dx, dy, dz);
             const mx = (s[0] + s[3]) / 2, my = yb + (s[1] + s[4]) / 2, mz = (s[2] + s[5]) / 2;
             const segGrp = new THREE.Group();
             segGrp.position.set(mx, my, mz);
-            segGrp.rotation.y = ang;
-            const strip = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.022, 0.028), opalMat));
-            segGrp.add(strip);
-            if (on && isNight) {
-              const washH = p.y > 2.2 ? 0.95 : 0.45;
-              const washMat = new THREE.MeshBasicMaterial({
-                color: realHex, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
-              });
-              const wash = new THREE.Mesh(new THREE.PlaneGeometry(l, washH), washMat);
-              wash.position.set(0, -washH / 2, 0);
-              segGrp.add(wash);
+            if (Math.hypot(dx, dz) < 0.05 && Math.abs(dy) > 0.05) {
+              // Vertical LED strip (e.g. TV panel side or full-height hallway mirror)
+              const strip = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.045, Math.abs(dy), 0.045), opalMat));
+              segGrp.add(strip);
+            } else {
+              const l = Math.max(0.08, Math.hypot(dx, dz));
+              const ang = -Math.atan2(dz, dx);
+              segGrp.rotation.y = ang;
+              const strip = markPick(new THREE.Mesh(new THREE.BoxGeometry(l, 0.032, 0.042), opalMat));
+              segGrp.add(strip);
+              if (on && isNight) {
+                const washH = p.y > 2.2 ? 0.95 : 0.45;
+                const washMat = new THREE.MeshBasicMaterial({
+                  color: realHex, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+                });
+                const wash = new THREE.Mesh(new THREE.PlaneGeometry(l, washH), washMat);
+                wash.position.set(0, -washH / 2, 0);
+                segGrp.add(wash);
+              }
             }
             fixGroup.add(segGrp);
           });
+        } else if (p.lightType === "led" || p.lightType === "led_steps") {
+          const ledBar = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.04), opalMat));
+          ledBar.position.set(p.x, py, p.z);
+          ledBar.rotation.y = -rotRad;
+          fixGroup.add(ledBar);
         }
 
-        // 3) DESIGNER FIXTURE BODIES (at main coords + extraCoords for sconces & spots!)
+        // 3) DESIGNER FIXTURE BODIES (with full 3D rotation p.rot & complete pickability!)
         const allCoords = [[p.x, p.z], ...(Array.isArray(p.extraCoords) ? p.extraCoords : [])];
 
         if (p.lightType === "chandelier_ring") {
@@ -775,130 +791,163 @@
           const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.035, 20), metalFixtureMat);
           canopy.position.set(p.x, ceilY - 0.02, p.z);
           fixGroup.add(canopy);
-          // 3 ultra-thin suspension cables
           for (let k = 0; k < 3; k++) {
-            const a = (k / 3) * Math.PI * 2;
+            const a = (k / 3) * Math.PI * 2 + rotRad;
             const cx = p.x + Math.cos(a) * 0.34, cz = p.z + Math.sin(a) * 0.34;
             const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, drop, 6), cableMat);
             wire.position.set(cx, py + drop / 2, cz);
             fixGroup.add(wire);
           }
-          // Outer brushed-metal rim + glowing inner diffuser ring
-          const outerRim = markPick(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.028, 12, 36), metalFixtureMat));
+          const outerRim = markPick(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.030, 12, 36), metalFixtureMat));
           outerRim.rotation.x = Math.PI / 2; outerRim.position.set(p.x, py, p.z);
           fixGroup.add(outerRim);
-          const outerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.018, 10, 36), opalMat);
+          const outerGlow = markPick(new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.020, 10, 36), opalMat));
           outerGlow.rotation.x = Math.PI / 2; outerGlow.position.set(p.x, py - 0.016, p.z);
           fixGroup.add(outerGlow);
-          // Second concentric suspended LED ring
-          const innerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.020, 10, 32), opalMat);
+          const innerGlow = markPick(new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.022, 10, 32), opalMat));
           innerGlow.rotation.x = Math.PI / 2; innerGlow.position.set(p.x, py - 0.13, p.z);
           fixGroup.add(innerGlow);
           if (on && isNight) addLightCone(fixGroup, p.x, py - 0.05, p.z, 0.34, 1.35, 1.85, realHex, 0.075, false);
 
         } else if (p.lightType === "chandelier_cascade") {
+          const casGrp = new THREE.Group();
+          casGrp.position.set(p.x, 0, p.z);
+          casGrp.rotation.y = -rotRad;
           const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 24), metalFixtureMat);
-          canopy.position.set(p.x, ceilY - 0.02, p.z);
-          fixGroup.add(canopy);
-          // 5 staggered frosted opal glass globes on thin cables (luxury stairwell cascade!)
+          canopy.position.set(0, ceilY - 0.02, 0);
+          casGrp.add(canopy);
           const globes = [
             [0, 0, 0.85, 0.105], [0.16, 0.10, 0.55, 0.088], [-0.15, 0.12, 1.10, 0.095],
             [0.10, -0.16, 0.35, 0.082], [-0.13, -0.14, 0.72, 0.090]
           ];
-          globes.forEach(([ox, oz, len, rad], idx) => {
+          globes.forEach(([ox, oz, len, rad]) => {
             const gy = Math.max(yb + 1.55, ceilY - len);
             const cLen = ceilY - gy;
             const cbl = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, cLen, 6), cableMat);
-            cbl.position.set(p.x + ox, gy + cLen / 2, p.z + oz);
-            fixGroup.add(cbl);
+            cbl.position.set(ox, gy + cLen / 2, oz);
+            casGrp.add(cbl);
             const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.045, 10), metalFixtureMat);
-            cap.position.set(p.x + ox, gy + rad + 0.015, p.z + oz);
-            fixGroup.add(cap);
-            const gMesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), opalMat);
-            gMesh.position.set(p.x + ox, gy, p.z + oz);
-            if (idx === 0) markPick(gMesh);
-            fixGroup.add(gMesh);
+            cap.position.set(ox, gy + rad + 0.015, oz);
+            casGrp.add(cap);
+            const gMesh = markPick(new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), opalMat));
+            gMesh.position.set(ox, gy, oz);
+            casGrp.add(gMesh);
           });
+          fixGroup.add(casGrp);
 
         } else if (p.lightType === "chandelier_linear") {
           const drop = Math.max(0.25, ceilY - py);
+          const linGrp = new THREE.Group();
+          linGrp.position.set(p.x, 0, p.z);
+          linGrp.rotation.y = -rotRad;
           [-0.36, 0.36].forEach(oz => {
             const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, drop, 6), metalFixtureMat);
-            rod.position.set(p.x, py + drop / 2, p.z + oz);
-            fixGroup.add(rod);
+            rod.position.set(0, py + drop / 2, oz);
+            linGrp.add(rod);
           });
           const body = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 1.12), metalFixtureMat));
-          body.position.set(p.x, py, p.z);
-          fixGroup.add(body);
-          const diff = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.020, 1.06), opalMat);
-          diff.position.set(p.x, py - 0.028, p.z);
-          fixGroup.add(diff);
-          if (on && isNight) addLightCone(fixGroup, p.x, py - 0.04, p.z, 0.25, 0.95, 1.35, realHex, 0.085, false);
+          body.position.set(0, py, 0);
+          linGrp.add(body);
+          const diff = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.020, 1.06), opalMat));
+          diff.position.set(0, py - 0.028, 0);
+          linGrp.add(diff);
+          if (on && isNight) addLightCone(linGrp, 0, py - 0.04, 0, 0.25, 0.95, 1.35, realHex, 0.085, false);
+          fixGroup.add(linGrp);
 
         } else if (p.lightType === "chandelier_classic") {
           const drop = Math.max(0.18, ceilY - py);
+          const clsGrp = new THREE.Group();
+          clsGrp.position.set(p.x, 0, p.z);
+          clsGrp.rotation.y = -rotRad;
           const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, drop, 8), metalFixtureMat);
-          stem.position.set(p.x, py + drop / 2, p.z);
-          fixGroup.add(stem);
+          stem.position.set(0, py + drop / 2, 0);
+          clsGrp.add(stem);
           const hub = markPick(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), metalFixtureMat));
-          hub.position.set(p.x, py, p.z);
-          fixGroup.add(hub);
-          // 6-globe designer Sputnik brass + opal glass arms
+          hub.position.set(0, py, 0);
+          clsGrp.add(hub);
           for (let k = 0; k < 6; k++) {
             const a = (k / 6) * Math.PI * 2;
             const rx = Math.cos(a) * 0.28, rz = Math.sin(a) * 0.28;
             const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 6), metalFixtureMat);
-            arm.position.set(p.x + rx / 2, py, p.z + rz / 2);
+            arm.position.set(rx / 2, py, rz / 2);
             arm.rotation.z = Math.PI / 2;
             arm.rotation.y = -a;
-            fixGroup.add(arm);
-            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 10), opalMat);
-            globe.position.set(p.x + rx, py + (k % 2 === 0 ? 0.04 : -0.02), p.z + rz);
-            fixGroup.add(globe);
+            clsGrp.add(arm);
+            const globe = markPick(new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 10), opalMat));
+            globe.position.set(rx, py + (k % 2 === 0 ? 0.04 : -0.02), rz);
+            clsGrp.add(globe);
           }
-          if (on && isNight) addLightCone(fixGroup, p.x, py - 0.08, p.z, 0.25, 1.25, 1.75, realHex, 0.065, false);
+          if (on && isNight) addLightCone(clsGrp, 0, py - 0.08, 0, 0.25, 1.25, 1.75, realHex, 0.065, false);
+          fixGroup.add(clsGrp);
+
+        } else if (p.lightType === "pendant") {
+          const drop = Math.max(0.25, ceilY - py);
+          allCoords.forEach(([sx, sz]) => {
+            const cbl = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, drop, 6), cableMat);
+            cbl.position.set(sx, py + drop / 2, sz);
+            fixGroup.add(cbl);
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.06, 12), metalFixtureMat);
+            cap.position.set(sx, py + 0.13, sz);
+            fixGroup.add(cap);
+            const shade = markPick(new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), opalMat));
+            shade.position.set(sx, py, sz);
+            fixGroup.add(shade);
+            if (on && isNight) addLightCone(fixGroup, sx, py - 0.08, sz, 0.08, 0.65, 1.35, realHex, 0.08, false);
+          });
 
         } else if (p.lightType === "sconce") {
-          // Architectural Up-Down Brass/Black Wall Sconce + Dual Wall-Wash Light Cones!
-          allCoords.forEach(([sx, sz], idx) => {
-            const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.24, 14), metalFixtureMat);
-            tube.position.set(sx, py, sz);
-            if (idx === 0) markPick(tube);
-            fixGroup.add(tube);
+          // Architectural Up-Down Brass/Black Wall Sconce + Dual Wall-Wash Light Cones (rotatable!)
+          allCoords.forEach(([sx, sz]) => {
+            const scGrp = new THREE.Group();
+            scGrp.position.set(sx, py, sz);
+            scGrp.rotation.y = -rotRad;
+            const plate = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.16, 0.075), metalFixtureMat));
+            plate.position.set(-0.025, 0, 0);
+            scGrp.add(plate);
+            const tube = markPick(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.24, 14), metalFixtureMat));
+            tube.position.set(0.02, 0, 0);
+            scGrp.add(tube);
             const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.015, 12), opalMat);
-            capTop.position.set(sx, py + 0.125, sz);
-            fixGroup.add(capTop);
+            capTop.position.set(0.02, 0.125, 0);
+            scGrp.add(capTop);
             const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.015, 12), opalMat);
-            capBot.position.set(sx, py - 0.125, sz);
-            fixGroup.add(capBot);
+            capBot.position.set(0.02, -0.125, 0);
+            scGrp.add(capBot);
             if (on && isNight) {
-              addLightCone(fixGroup, sx, py + 0.13, sz, 0.035, 0.28, 0.58, realHex, 0.14, true);
-              addLightCone(fixGroup, sx, py - 0.13, sz, 0.035, 0.30, 0.65, realHex, 0.14, false);
+              addLightCone(scGrp, 0.02, 0.13, 0, 0.035, 0.28, 0.58, realHex, 0.14, true);
+              addLightCone(scGrp, 0.02, -0.13, 0, 0.035, 0.30, 0.65, realHex, 0.14, false);
             }
+            fixGroup.add(scGrp);
           });
 
         } else if (p.lightType === "mirror") {
-          const halo = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.72, 0.88), opalMat));
-          halo.position.set(p.x, py, p.z);
-          fixGroup.add(halo);
-          const mGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.80), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.08, metalness: 0.85 }));
-          mGlass.position.set(p.x, py, p.z);
-          fixGroup.add(mGlass);
+          // Backlit Mirror — BOTH halo AND glass are pickable & rotatable (on Step 2 AND Step 5!)
+          const mirGrp = new THREE.Group();
+          mirGrp.position.set(p.x, py, p.z);
+          mirGrp.rotation.y = -rotRad;
+          const halo = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.72, 0.88), opalMat));
+          mirGrp.add(halo);
+          const mGlass = markPick(new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.64, 0.80), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.08, metalness: 0.85 })));
+          mirGrp.add(mGlass);
+          if (isSel) {
+            const mWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.06, 0.76, 0.92)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+            mirGrp.add(mWire);
+          }
+          fixGroup.add(mirGrp);
 
         } else if (p.lightType === "spot") {
-          allCoords.forEach(([sx, sz], idx) => {
-            const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 16), metalFixtureMat);
+          allCoords.forEach(([sx, sz]) => {
+            const bezel = markPick(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 16), metalFixtureMat));
             bezel.position.set(sx, py, sz);
-            if (idx === 0) markPick(bezel);
             fixGroup.add(bezel);
-            const optic = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.012, 14), opalMat);
+            const optic = markPick(new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.012, 14), opalMat));
             optic.position.set(sx, py - 0.012, sz);
             fixGroup.add(optic);
             if (on && isNight) addLightCone(fixGroup, sx, py - 0.02, sz, 0.05, 0.45, 1.25, realHex, 0.055, false);
           });
         }
 
-        if (isSel && selRingMat) {
+        if (isSel && selRingMat && !isMirror) {
           const haloSel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.018, 8, 24), selRingMat);
           haloSel.rotation.x = Math.PI / 2;
           haloSel.position.set(p.x, py, p.z);
@@ -918,7 +967,7 @@
           activePointLights++;
         }
       } else {
-        // Electrical points (Sockets, IP44, TV+LAN, Switches, AC, Sensors — Step 5)
+        // Electrical points (Sockets, IP44, TV+LAN, Switches, AC, Sensors — Step 5, rotatable!)
         const col = new THREE.Color(ptColor(p));
         let geom;
         if (p.isAc) geom = new THREE.BoxGeometry(0.75, 0.24, 0.20);
@@ -933,13 +982,15 @@
           roughness: 0.32
         }));
         m.position.set(p.x, py, p.z);
-        m.userData = { pickType: "point", id: p.id };
+        m.rotation.y = -rotRad;
+        m.userData = { pickType: "point", id: p.id, isMirror: false };
         worldGroup.add(m);
         pickMeshes.push(m);
 
         if (isSel) {
           const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geom), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
           wire.position.copy(m.position);
+          wire.rotation.copy(m.rotation);
           wire.scale.set(1.25, 1.25, 1.25);
           worldGroup.add(wire);
 
@@ -959,6 +1010,7 @@
   function updateHud(geo, showElec, liveAudit) {
     if (!hudEl) return;
     let leftBadge = "";
+    const selPt = state.selectedPointId ? (state.points || []).find(p => p.id === state.selectedPointId) : null;
     if (!showElec && state.selectedFurnId) {
       const members = getFurnGroupMembers(state.selectedFurnId);
       if (members.length) {
@@ -971,13 +1023,12 @@
           <button onclick="deleteFurniture('${sid}');if(window.Three3D)window.Three3D.invalidate();" class="px-1.5 py-0.5 rounded bg-red-500/80 hover:bg-red-500 text-[10.5px] font-bold" title="Удалить">✕</button>
         </div>`;
       }
-    } else if (showElec && state.selectedPointId) {
-      const pt = state.points.find(p => p.id === state.selectedPointId);
-      if (pt) {
-        leftBadge = `<div class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.86)">
-          <span>${pt.label} · H=${pt.hMm} мм · 🖐 тяните</span>
-        </div>`;
-      }
+    } else if (selPt && (showElec || selPt.lightType === "mirror")) {
+      leftBadge = `<div class="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl text-white text-[11px] font-semibold border border-sky-400/70 shadow" style="background:rgba(15,23,42,0.86)">
+        <span>${selPt.label} · H=${selPt.hMm} мм${selPt.rot ? ' · ' + selPt.rot + '°' : ''} · 🖐 тяните</span>
+        <button onclick="rotateElecPoint('${selPt.id}', 90)" class="px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/30 text-[10.5px] font-bold" title="Повернуть 90°">↻ 90°</button>
+        <button onclick="deleteElecPoint('${selPt.id}')" class="px-1.5 py-0.5 rounded bg-red-500/80 hover:bg-red-500 text-[10.5px] font-bold" title="Удалить">✕</button>
+      </div>`;
     }
 
     let rightBadge = "";
@@ -1067,6 +1118,7 @@
           const isAlreadySelected = f && selMembers.some(m => m.id === f.id);
           if (f && !f.locked && (state.dragObjectMode || e.altKey || isAlreadySelected)) {
             state.selectedFurnId = f.id;
+            state.selectedPointId = null;
             const py = ((state.floorView === "both" && f.floor === 2) ? FLOOR2_Y : 0) + Math.max(0.02, f.y);
             dragKind = "dragFurn";
             dragInfo = { x: e.clientX, y: e.clientY, moved: false, targetId: f.id, planeY: py, lastW: raycastFloor(e.clientX, e.clientY, py) };
@@ -1074,10 +1126,11 @@
             lastSceneSig = "";
             return;
           }
-        } else if (hit && hit.pickType === "point" && state.step === 5) {
+        } else if (hit && hit.pickType === "point" && (state.step === 5 || (state.step === 2 && hit.isMirror))) {
           const p = state.points.find(it => it.id === hit.id);
           const isAlreadySelected = p && state.selectedPointId === p.id;
           if (p && (state.dragObjectMode || e.altKey || isAlreadySelected)) {
+            if (state.step === 2) state.selectedFurnId = null;
             state.selectedPointId = p.id;
             const py = ((state.floorView === "both" && p.floor === 2) ? FLOOR2_Y : 0) + p.y;
             dragKind = "dragPoint";
@@ -1162,7 +1215,7 @@
 
       if (tCam.mode !== "walk") {
         const hit = raycastPick(e.clientX, e.clientY);
-        if (hit && ((hit.pickType === "furn" && state.step === 2) || (hit.pickType === "point" && state.step === 5))) {
+        if (hit && ((hit.pickType === "furn" && state.step === 2) || (hit.pickType === "point" && (state.step === 5 || (state.step === 2 && hit.isMirror))))) {
           dom.style.cursor = "move";
         } else {
           dom.style.cursor = "grab";
@@ -1183,14 +1236,23 @@
         save(); state.step2Tab = "editor"; renderStep2(); lastSceneSig = ""; return;
       }
       if (prev === "dragPoint") {
-        save(); state.elecTab = "inspect"; renderStep5(); lastSceneSig = ""; return;
+        save();
+        if (state.step === 5) { state.elecTab = "inspect"; renderStep5(); }
+        else if (state.step === 2) { renderStep2(); }
+        lastSceneSig = ""; return;
       }
       if (click && tCam.mode !== "walk") {
         const hit = raycastPick(e.clientX, e.clientY);
         if (hit && hit.pickType === "furn" && state.step === 2) {
-          state.selectedFurnId = hit.id; state.step2Tab = "editor"; save(); renderStep2(); lastSceneSig = "";
-        } else if (hit && hit.pickType === "point" && state.step === 5) {
-          state.selectedPointId = hit.id; state.elecTab = "inspect"; renderStep5(); lastSceneSig = "";
+          state.selectedFurnId = hit.id; state.selectedPointId = null; state.step2Tab = "editor"; save(); renderStep2(); lastSceneSig = "";
+        } else if (hit && hit.pickType === "point" && (state.step === 5 || (state.step === 2 && hit.isMirror))) {
+          if (state.step === 2) {
+            state.selectedFurnId = null;
+            state.selectedPointId = hit.id;
+            save(); renderStep2(); lastSceneSig = "";
+          } else {
+            state.selectedPointId = hit.id; state.elecTab = "inspect"; renderStep5(); lastSceneSig = "";
+          }
         }
       }
     };
@@ -1333,7 +1395,7 @@
     // Cutaway wall refresh bucketed by yaw quadrant + state hash
     const yawQ = Math.round(tCam.yaw * 2);
     const furnHash = (geo.furniture || []).map(f => `${f.id}:${f.x},${f.z},${f.w},${f.d}`).join("|");
-    const ptsHash = (state.points || []).map(p => `${p.id}:${p.x},${p.z},${p.hMm},${p.lightType||''},${p.kelvin||''}`).join("|");
+    const ptsHash = (state.points || []).map(p => `${p.id}:${p.x},${p.z},${p.hMm},${p.rot||0},${p.lightType||''},${p.kelvin||''},${p.trackSegs?p.trackSegs.length:''},${p.ledSegs?p.ledSegs.length:''}`).join("|");
     const sig = [
       state.step, state.floorView, state.wallMode, state.showFurn, state.atmosphere,
       state.wallSnapEnabled, isDark, state.styleId, pal.base60, pal.sec30, pal.acc10,

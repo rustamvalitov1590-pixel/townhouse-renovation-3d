@@ -231,6 +231,72 @@ function normRoomKey(name) {
     .trim();
 }
 
+const WIRING_COLORS = ["#2563eb", "#059669", "#dc2626", "#7c3aed", "#d97706", "#0891b2", "#be123c"];
+const SHORT_GRP_CODES = {
+  g1: "1", g1_track: "Т1", g_tv_led: "ТВ", g_curtain1: "Ш1", g2: "2",
+  g3: "3", g3a: "3А", g_k_main: "ТК", g_k_led: "Ф", g_hall: "ТХ",
+  g_b1: "С1", g_a2: "А2", g7: "7", g7_bra: "Б1", g8: "8", g8_bra: "Б2",
+  g10: "10", g10_bra: "БМ", g_curtain2: "Ш2", g9: "9", g11: "11"
+};
+
+function shortGroupCode(g, fallbackIdx) {
+  return SHORT_GRP_CODES[g.id] || String(g.code || (fallbackIdx + 1)).replace(/^Гр\.\s*/i, "");
+}
+
+// Clean exact mapping between switches (S1..Sn, M) and lighting groups on a floor
+function buildWiringModelForFloor(floor, lights, switches) {
+  let sNum = 1;
+  const swEntries = switches.map(sw => ({
+    sw,
+    code: sw.isMaster ? "M" : `S${sNum++}`,
+    groups: []
+  }));
+
+  const isTerraceSw = (sw) => /террас|улиц|а2/i.test(sw.label || "");
+  const flGroups = LIGHT_GROUPS.filter(g => g.floor === floor);
+  const grpModels = [];
+  const grpById = {};
+
+  flGroups.forEach((g, gi) => {
+    const gLights = lights.filter(l => l.group === g.id);
+    if (!gLights.length) return;
+    const col = WIRING_COLORS[gi % WIRING_COLORS.length];
+    const shortCode = shortGroupCode(g, gi);
+    const targetRoom = gLights[0].room;
+    const targetKey = normRoomKey(targetRoom);
+
+    let matchedSe = null;
+    if (g.id === "g_a2") {
+      matchedSe = swEntries.find(se => isTerraceSw(se.sw)) || null;
+    } else {
+      const candidates = swEntries.filter(se => !isTerraceSw(se.sw));
+      matchedSe =
+        candidates.find(se => se.sw.room === targetRoom && !se.sw.isMaster)
+        || candidates.find(se => se.sw.room === targetRoom)
+        || candidates.find(se => normRoomKey(se.sw.room) === targetKey && !se.sw.isMaster)
+        || candidates.find(se => normRoomKey(se.sw.room) === targetKey)
+        || candidates.find(se => targetKey && normRoomKey(se.sw.room).includes(targetKey.split(" ")[0]))
+        || null;
+    }
+
+    const gm = { g, col, shortCode, lights: gLights, switchCode: matchedSe ? matchedSe.code : "—" };
+    grpModels.push(gm);
+    grpById[g.id] = gm;
+    if (matchedSe) matchedSe.groups.push(gm);
+  });
+
+  // Floor 2 stairwell pass-through switch (p38) links cleanly to Gr. 3 from floor 1
+  if (floor === 2) {
+    const stairSw = swEntries.find(se => /лестниц/i.test(se.sw.room || "") || /лестниц/i.test(se.sw.label || ""));
+    if (stairSw && !stairSw.groups.length) {
+      const g3 = LIGHT_GROUPS.find(g => g.id === "g3");
+      if (g3) stairSw.groups.push({ g: g3, col: WIRING_COLORS[5], shortCode: "3", lights: [], switchCode: stairSw.code });
+    }
+  }
+
+  return { swEntries, grpModels, grpById };
+}
+
 // Architectural CAD base floor plan + overlay modes:
 // "passport" | "furniture" | "floors" | "lighting" | "wiring" | "sockets" | "engineering"
 function drawCadPlanSvg(floor, mode) {
@@ -245,7 +311,7 @@ function drawCadPlanSvg(floor, mode) {
     maxX = Math.max(4, ...zones.map(z => z.x + z.sx));
     maxZ = Math.max(4, ...zones.map(z => z.z + z.sz));
   }
-  const extraRight = (mode === "sockets" || mode === "lighting") ? 132 : (mode === "passport" ? 86 : 112);
+  const extraRight = (mode === "sockets" || mode === "lighting" || mode === "wiring") ? 132 : (mode === "passport" ? 86 : 112);
   const vbW = Math.round(cadX(maxX) + extraRight);
   const vbH = Math.round(cadY(maxZ) + 54);
   const labelBounds = { minX: 12, maxX: vbW - 10, minY: 16, maxY: vbH - 12 };
@@ -447,57 +513,65 @@ function drawCadPlanSvg(floor, mode) {
     const lights = pts.filter(p => p.kind === "light");
     const switches = pts.filter(p => p.kind === "switch");
 
-    if (mode === "wiring") {
-      const grpCols = ["#2563eb", "#059669", "#dc2626", "#7c3aed", "#d97706", "#0891b2", "#be123c"];
-      const flGroups = LIGHT_GROUPS.filter(g => g.floor === floor);
-      flGroups.forEach((g, gi) => {
-        const col = grpCols[gi % grpCols.length];
-        const gLights = lights.filter(l => l.group === g.id);
-        if (!gLights.length) return;
-        const targetKey = normRoomKey(gLights[0].room);
-        // STRICT same-room switch matching — NEVER fall back to switches[0] across the house!
-        const sw = switches.find(s => s.room === gLights[0].room)
-          || switches.find(s => normRoomKey(s.room) === targetKey)
-          || switches.find(s => targetKey && normRoomKey(s.room).includes(targetKey.split(" ")[0]))
-          || null;
+    const wiringModel = mode === "wiring" ? buildWiringModelForFloor(floor, lights, switches) : null;
 
-        if (sw) {
-          const sx = cadX(sw.x), sy = cadY(sw.z);
-          gLights.forEach((gl, li) => {
-            const lx = cadX(gl.x), ly = cadY(gl.z);
-            const dist = Math.hypot(lx - sx, ly - sy);
-            // Guard against accidental cross-building arcs (> 5.5m)
-            if (dist < 245) {
-              const bend = ((gi + li) % 2 === 0 ? 1 : -1) * Math.min(20, dist * 0.14);
-              const mx = (sx + lx) / 2 + bend;
-              const my = (sy + ly) / 2 - bend * 0.6;
-              out += `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.25" stroke-dasharray="4 2.5" opacity="0.88" />`;
-            }
-          });
-        }
-        gLights.forEach(gl => {
-          if (!gl.extraCoords) return;
-          let prev = [cadX(gl.x), cadY(gl.z)];
-          gl.extraCoords.forEach(([ex, ez]) => {
-            const cur = [cadX(ex), cadY(ez)];
-            out += `<line x1="${prev[0]}" y1="${prev[1]}" x2="${cur[0]}" y2="${cur[1]}" stroke="${col}" stroke-width="1" stroke-dasharray="3 2" />`;
-            prev = cur;
-          });
+    if (mode === "wiring" && wiringModel) {
+      // 1. Clean orthogonal L-trunks ONLY for primary ceiling lights (max 2 per switch — ZERO spaghetti!)
+      wiringModel.swEntries.forEach(se => {
+        const sx = cadX(se.sw.x), sy = cadY(se.sw.z);
+        const primaryTargets = [];
+        se.groups.forEach(gm => {
+          // Skip perimeter/local/cove groups from cross-room wires (linked cleanly by colored group badges!)
+          if (["g_curtain1", "g_curtain2", "g_tv_led", "g3a", "g7_bra", "g8_bra", "g10_bra"].includes(gm.g.id)) return;
+          const mainLight = gm.lights.find(l => ["chandelier_ring", "chandelier_linear", "chandelier_classic", "chandelier_cascade", "track", "spot", "pendant", "sconce"].includes(l.lightType)) || gm.lights[0];
+          if (mainLight) primaryTargets.push({ gm, light: mainLight });
+        });
+
+        primaryTargets.slice(0, 2).forEach((t, ti) => {
+          const lx = cadX(t.light.x), ly = cadY(t.light.z);
+          const dist = Math.hypot(lx - sx, ly - sy);
+          if (dist < 250) {
+            // Orthogonal 2-segment L-path with gentle lane offset so parallel lines never overlap
+            const lane = (ti === 0 ? -4 : 4);
+            const horizFirst = Math.abs(lx - sx) >= Math.abs(ly - sy);
+            const midX = horizFirst ? lx : sx + lane;
+            const midY = horizFirst ? sy + lane : ly;
+            out += `<polyline points="${sx.toFixed(1)},${sy.toFixed(1)} ${midX.toFixed(1)},${midY.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="${t.gm.col}" stroke-width="1.3" stroke-dasharray="4.5 2.5" stroke-linejoin="round" opacity="0.86" />`;
+          }
         });
       });
 
-      switches.forEach(sw => {
-        const sx = cadX(sw.x), sy = cadY(sw.z);
-        out += `<rect x="${(sx - 6).toFixed(1)}" y="${(sy - 6).toFixed(1)}" width="12" height="12" rx="2" fill="${sw.isMaster ? '#059669' : '#eff6ff'}" stroke="${sw.isMaster ? '#064e3b' : '#2563eb'}" stroke-width="1.4" />`;
-        out += `<text x="${sx.toFixed(1)}" y="${(sy + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-family="ui-monospace, monospace" font-weight="700" fill="${sw.isMaster ? '#ffffff' : '#1d4ed8'}">${sw.isMaster ? 'M' : 'S'}</text>`;
+      // 2. Clean non-crossing perimeter chain for multi-spot groups (sorted around centroid so NO X-crossings!)
+      wiringModel.grpModels.forEach(gm => {
+        gm.lights.forEach(gl => {
+          if (!gl.extraCoords || !gl.extraCoords.length) return;
+          if (gl.lightType !== "spot") return;
+          const all = [[cadX(gl.x), cadY(gl.z)], ...gl.extraCoords.map(([ex, ez]) => [cadX(ex), cadY(ez)])];
+          const cx = all.reduce((s, a) => s + a[0], 0) / all.length;
+          const cy = all.reduce((s, a) => s + a[1], 0) / all.length;
+          all.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+          const ptsStr = all.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+          out += `<polyline points="${ptsStr}" fill="none" stroke="${gm.col}" stroke-width="0.95" stroke-dasharray="2.5 2" opacity="0.65" />`;
+        });
+      });
+
+      // 3. Crisp numbered switch symbols (S1, S2, ..., M)
+      wiringModel.swEntries.forEach(se => {
+        const sx = cadX(se.sw.x), sy = cadY(se.sw.z);
+        const isM = !!se.sw.isMaster;
+        out += `<rect x="${(sx - 7).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="14" height="13" rx="2.5" fill="${isM ? '#059669' : '#1d4ed8'}" stroke="#ffffff" stroke-width="1.1" />`;
+        out += `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7" font-family="ui-monospace, monospace" font-weight="800" fill="#ffffff">${se.code}</text>`;
       });
     }
 
     const lightLabels = [];
+    const wiringPills = [];
+
     lights.forEach((l, li) => {
       const lx = cadX(l.x), ly = cadY(l.z);
       const col = l.kelvin >= 4000 ? "#0284c7" : "#b91c1c";
       const lCode = `L${li + 1}`;
+      const rotDeg = l.rot || 0;
 
       if (l.trackSegs && l.trackSegs.length) {
         l.trackSegs.forEach(seg => {
@@ -514,8 +588,9 @@ function drawCadPlanSvg(floor, mode) {
       }
 
       if (l.ledSegs && l.ledSegs.length) {
+        const gmCol = wiringModel ? (wiringModel.grpById[l.group]?.col || col) : col;
         l.ledSegs.forEach(seg => {
-          out += `<line x1="${cadX(seg[0])}" y1="${cadY(seg[2])}" x2="${cadX(seg[3])}" y2="${cadY(seg[5])}" stroke="${col}" stroke-width="2.2" stroke-dasharray="5 3" />`;
+          out += `<line x1="${cadX(seg[0])}" y1="${cadY(seg[2])}" x2="${cadX(seg[3])}" y2="${cadY(seg[5])}" stroke="${gmCol}" stroke-width="2.1" stroke-dasharray="5 3" />`;
         });
       }
 
@@ -524,10 +599,12 @@ function drawCadPlanSvg(floor, mode) {
         out += `<rect x="${(lx - 5.5).toFixed(1)}" y="${(ly - 5.5).toFixed(1)}" width="11" height="11" rx="2" fill="#1e242b" stroke="#fbbf24" stroke-width="1.15" />`;
         out += `<text x="${lx}" y="${(ly + 2.8).toFixed(1)}" text-anchor="middle" font-size="7" font-family="ui-monospace, monospace" font-weight="700" fill="#fbbf24">T</text>`;
       } else if (l.lightType === "chandelier_linear") {
+        out += `<g transform="rotate(${rotDeg} ${lx} ${ly})">`;
         out += `<rect x="${(lx - 4).toFixed(1)}" y="${(ly - 16).toFixed(1)}" width="8" height="32" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />`;
         out += `<circle cx="${lx}" cy="${(ly - 9).toFixed(1)}" r="1.8" fill="#d97706" />`;
         out += `<circle cx="${lx}" cy="${ly}" r="1.8" fill="#d97706" />`;
         out += `<circle cx="${lx}" cy="${(ly + 9).toFixed(1)}" r="1.8" fill="#d97706" />`;
+        out += `</g>`;
       } else {
         allPts.forEach(([px, py]) => {
           if (l.lightType === "chandelier_ring") {
@@ -550,8 +627,10 @@ function drawCadPlanSvg(floor, mode) {
             out += `<circle cx="${px}" cy="${py}" r="5.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.3" />`;
             out += `<line x1="${(px - 4).toFixed(1)}" y1="${py}" x2="${(px + 4).toFixed(1)}" y2="${py}" stroke="#b45309" stroke-width="1" />`;
           } else if (l.lightType === "mirror") {
-            out += `<rect x="${(px - 5).toFixed(1)}" y="${(py - 5).toFixed(1)}" width="10" height="10" rx="1.5" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3" />`;
-            out += `<circle cx="${px}" cy="${py}" r="2" fill="#0891b2" />`;
+            out += `<g transform="rotate(${rotDeg} ${px} ${py})">`;
+            out += `<rect x="${(px - 3).toFixed(1)}" y="${(py - 7).toFixed(1)}" width="6" height="14" rx="1.5" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3" />`;
+            out += `<circle cx="${px}" cy="${py}" r="1.6" fill="#0891b2" />`;
+            out += `</g>`;
           } else if (l.lightType === "led_steps") {
             for (let k = 0; k < 4; k++) {
               const sx = cadX(0.6 + k * 0.72);
@@ -583,8 +662,56 @@ function drawCadPlanSvg(floor, mode) {
           border: isTrack ? "#d97706" : col,
           leader: isTrack ? "#b45309" : col
         });
+      } else if (mode === "wiring" && wiringModel) {
+        const gm = wiringModel.grpById[l.group];
+        if (gm) {
+          const text = gm.shortCode;
+          const w = Math.max(16, text.length * 4.8 + 8);
+          const prefX = l.x > maxX * 0.78 ? cadX(maxX) + 22 : lx + 12;
+          const prefY = ly - 10;
+          wiringPills.push({
+            ax: lx, ay: ly,
+            x: prefX, y: prefY,
+            prefX, prefY,
+            w, h: 11.5,
+            text,
+            fontSize: 6.9,
+            color: gm.col,
+            bg: "#ffffff",
+            border: gm.col,
+            leader: gm.col
+          });
+        }
       }
     });
+
+    if (mode === "wiring" && wiringModel) {
+      // Add crisp switch-key pills (e.g. "S2: 1·Т1·2") so every switch's exact keys are unmistakable!
+      wiringModel.swEntries.forEach(se => {
+        if (!se.groups.length && !se.sw.isMaster) return;
+        const sx = cadX(se.sw.x), sy = cadY(se.sw.z);
+        const keys = se.groups.map(gm => gm.shortCode).join("·");
+        const text = se.sw.isMaster ? (keys ? `M: ${keys}+ALL` : "M: ALL OFF") : `${se.code}: ${keys}`;
+        const w = text.length * 4.4 + 9;
+        const prefX = se.sw.x > maxX * 0.72 ? cadX(maxX) + 12 + w / 2 : (se.sw.x < 0.8 ? cadX(0) + 12 + w / 2 : sx + 14 + w / 2);
+        const prefY = se.sw.z > maxZ - 0.8 ? sy - 16 : (se.sw.z < 0.6 ? sy + 16 : sy + 14);
+        wiringPills.push({
+          ax: sx, ay: sy,
+          x: prefX, y: prefY,
+          prefX, prefY,
+          w, h: 12.5,
+          text,
+          fontSize: 6.8,
+          color: se.sw.isMaster ? "#065f46" : "#1e3a8a",
+          bg: se.sw.isMaster ? "#ecfdf5" : "#eff6ff",
+          border: se.sw.isMaster ? "#059669" : "#2563eb",
+          leader: se.sw.isMaster ? "#059669" : "#2563eb"
+        });
+      });
+      if (wiringPills.length) {
+        out += renderResolvedCadPills(resolveCadLabels(wiringPills, labelBounds));
+      }
+    }
 
     if (mode === "lighting" && lightLabels.length) {
       out += renderResolvedCadPills(resolveCadLabels(lightLabels, labelBounds));
@@ -1112,45 +1239,48 @@ function renderRpAlbum() {
 
   // ---- SHEET 06: Lighting Wiring & Switches (1 & 2 Floor) ----
   const swAll = state.points.filter(p => p.kind === "switch");
-  const grpPalette = ["#2563eb", "#059669", "#dc2626", "#7c3aed", "#d97706", "#0891b2", "#be123c"];
+  const wm1 = buildWiringModelForFloor(1, state.points.filter(p => p.floor === 1 && p.kind === "light"), state.points.filter(p => p.floor === 1 && p.kind === "switch"));
+  const wm2 = hasFloor2 ? buildWiringModelForFloor(2, state.points.filter(p => p.floor === 2 && p.kind === "light"), state.points.filter(p => p.floor === 2 && p.kind === "switch")) : null;
+  const allGrpModels = [...wm1.grpModels, ...(wm2 ? wm2.grpModels : [])];
+
   sheets.push({
     meta: RP_SHEETS_META[5],
     html: `
       <div class="rp-print-split-wide grid grid-cols-1 lg:grid-cols-12 gap-3 items-start min-w-0">
         <div class="lg:col-span-8 min-w-0 rp-print-2col grid grid-cols-1 ${hasFloor2 ? 'sm:grid-cols-2' : ''} gap-2.5">
           <div class="rp-svg-box border border-[#cbd5e1] rounded-lg overflow-hidden bg-white min-w-0">
-            <div class="bg-[#f8fafc] border-b border-[#e2e8f0] px-2.5 py-1 text-[11px] font-bold text-center text-[#1e242b]">1 ЭТАЖ — Привязка групп к выключателям</div>
+            <div class="bg-[#f8fafc] border-b border-[#e2e8f0] px-2.5 py-1 text-[11px] font-bold text-center text-[#1e242b]">1 ЭТАЖ — Привязка групп к выключателям (S1–S${wm1.swEntries.filter(s=>!s.sw.isMaster).length}, M)</div>
             <div class="p-1.5">${drawCadPlanSvg(1, "wiring")}</div>
           </div>
           ${hasFloor2 ? `
           <div class="rp-svg-box border border-[#cbd5e1] rounded-lg overflow-hidden bg-white min-w-0">
-            <div class="bg-[#f8fafc] border-b border-[#e2e8f0] px-2.5 py-1 text-[11px] font-bold text-center text-[#1e242b]">2 ЭТАЖ — Привязка групп к выключателям</div>
+            <div class="bg-[#f8fafc] border-b border-[#e2e8f0] px-2.5 py-1 text-[11px] font-bold text-center text-[#1e242b]">2 ЭТАЖ — Привязка групп к выключателям (S1–S${wm2.swEntries.filter(s=>!s.sw.isMaster).length})</div>
             <div class="p-1.5">${drawCadPlanSvg(2, "wiring")}</div>
           </div>` : ''}
         </div>
-        <div class="lg:col-span-4 min-w-0 space-y-2.5 text-[9.8px]">
+        <div class="lg:col-span-4 min-w-0 space-y-2.5 text-[9.5px]">
           <div class="border border-[#cbd5e1] rounded-lg overflow-hidden bg-white min-w-0">
             <div class="bg-[#f8fafc] border-b border-[#cbd5e1] px-2.5 py-1.5 font-extrabold uppercase text-[#1e242b] flex justify-between">
-              <span>Группы освещения</span>
-              <span class="font-mono text-[#8b5e34]">${LIGHT_GROUPS.filter(g => hasFloor2 || g.floor === 1).length} гр.</span>
+              <span>Ведомость групп и клавиш</span>
+              <span class="font-mono text-[#8b5e34]">${allGrpModels.length} гр.</span>
             </div>
             <div class="p-2 rp-scroll-unclip rp-print-groups-2col space-y-1 max-h-[460px] overflow-y-auto">
-              ${LIGHT_GROUPS.filter(g => hasFloor2 || g.floor === 1).map((g, gi) => `
-                <div class="flex items-start justify-between gap-1.5 border-b border-[#f1f5f9] pb-1 leading-tight">
+              ${allGrpModels.map(gm => `
+                <div class="flex items-start justify-between gap-1 border-b border-[#f1f5f9] pb-1 leading-tight">
                   <div class="min-w-0 break-words flex items-start gap-1.5">
-                    <span class="w-2 h-2 rounded-full shrink-0 mt-1" style="background:${grpPalette[gi % grpPalette.length]}"></span>
-                    <div><strong class="font-mono text-[#1e242b]">${g.code}</strong> <span class="text-[#64748b]">(${g.floor}э)</span> · ${g.name}</div>
+                    <span class="inline-block px-1 py-0.2 rounded font-mono font-extrabold text-[8.5px] shrink-0 border" style="color:${gm.col};border-color:${gm.col};background:#ffffff;">${gm.shortCode}</span>
+                    <div><strong class="font-mono text-[#1d4ed8]">${gm.switchCode}</strong> <span class="text-[#64748b]">(${gm.g.floor}э)</span> · ${gm.g.name}</div>
                   </div>
-                  <span class="shrink-0 font-mono text-[8.8px] text-[#475569]">${g.kelvin}K</span>
+                  <span class="shrink-0 font-mono text-[8.5px] text-[#475569]">${gm.g.kelvin}K</span>
                 </div>
               `).join("")}
             </div>
           </div>
           <div class="border border-[#d8cfc4] bg-[#faf8f5] p-2.5 rounded-lg break-words leading-snug space-y-1">
-            <div class="font-extrabold uppercase text-[#1e242b]">Выключатели и драйверы</div>
-            <p class="text-[#334155]">• <strong>[S]</strong> Основные посты — H = 900 мм, 150 мм от наличника со стороны ручки. Всего постов на планах: <strong>${swAll.length}</strong> + дубли у прикроватных тумб (H = 650 мм).</p>
-            <p class="text-[#334155]">• <strong>[M]</strong> Мастер-выключатель у входа (H = 1200 мм) отключает весь свет, кроме неотключаемых линий (холодильник, котёл, роутер, датчики).</p>
-            <p class="text-[#334155]">• Блоки питания 48V треков и 24V LED разместить с ревизией в щите/гардеробе.</p>
+            <div class="font-extrabold uppercase text-[#1e242b]">Как читать схему (без пересечений)</div>
+            <p class="text-[#334155]">• <strong>[S1..S6]</strong> — выключатели (H = 900 мм у ручки двери). В рамке рядом с постом перечислены управляемые группы (напр. <code>S2: 1·Т1·ТВ·Ш1·2</code>).</p>
+            <p class="text-[#334155]">• <strong>Пунктирные L-линии</strong> показывают основную магистраль к главному свету комнаты; бра, шторы и LED привязаны по цветному коду группы на светильнике.</p>
+            <p class="text-[#334155]">• <strong>[M]</strong> Мастер-выключатель у входа (H = 1200 мм) гасит весь свет, кроме холодильника, котла, роутера и датчиков. Всего постов: <strong>${swAll.length}</strong>.</p>
           </div>
         </div>
       </div>
